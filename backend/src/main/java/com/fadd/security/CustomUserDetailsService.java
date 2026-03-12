@@ -1,7 +1,7 @@
 package com.fadd.security;
 
 import com.fadd.models.Usuarios;
-import iteaching.app.repository.UsuarioRepository; // CAMBIAR
+import com.fadd.repository.UsuarioRepository;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;

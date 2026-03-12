@@ -1,7 +1,7 @@
 package com.fadd.config;
 
 import com.fadd.models.Persona;
-import iteaching.app.repository.PersonaRepository; // CAMBIAR
+import com.fadd.repository.PersonaRepository;
 import org.springframework.context.event.EventListener;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
@@ -50,7 +50,7 @@ public class WebSocketEventListener {
                 }
                 onlineUsers.add(p.getId());
                 // Broadcast online status
-                messagingTemplate.convertAndSend("/topic/online", Map.of(
+                messagingTemplate.convertAndSend("/topic/online", (Object) Map.of(
                     "userId", p.getId(),
                     "online", true
                 ));
@@ -69,7 +69,7 @@ public class WebSocketEventListener {
                 boolean stillOnline = sessionUserMap.containsValue(userId);
                 if (!stillOnline) {
                     onlineUsers.remove(userId);
-                    messagingTemplate.convertAndSend("/topic/online", Map.of(
+                    messagingTemplate.convertAndSend("/topic/online", (Object) Map.of(
                         "userId", userId,
                         "online", false
                     ));
