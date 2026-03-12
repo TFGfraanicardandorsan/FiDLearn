@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "configurations": [
+    {
+        "type": "java",
+        "name": "Arrancar Backend",
+        "request": "launch",
+        "mainClass": "com.fadd.fidlearn.FidlearnApplication",
+        "projectName": "fidlearn",
+        "cwd": "${workspaceFolder}/backend",
+        "envFile": "${workspaceFolder}/backend/.env",
+        "args": "--spring.profiles.active=local",
+        "console": "integratedTerminal"
+    }
+]
+}
