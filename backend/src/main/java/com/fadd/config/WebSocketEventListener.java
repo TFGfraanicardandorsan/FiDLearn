@@ -1,6 +1,6 @@
 package com.fadd.config;
 
-import iteaching.app.Models.Persona; // CAMBIAR
+import com.fadd.models.Persona;
 import iteaching.app.repository.PersonaRepository; // CAMBIAR
 import org.springframework.context.event.EventListener;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
