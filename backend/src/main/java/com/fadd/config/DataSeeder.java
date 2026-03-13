@@ -91,7 +91,7 @@ public class DataSeeder implements CommandLineRunner {
             admin.setPassword(passwordEncoder.encode("Admin1234"));
             admin.setNombre("Administrador");
             admin.setApellido("Sistema");
-            admin.setEmail("admin@iteaching2.com");
+            admin.setEmail("admin@FiDLearn2.com");
             admin.setTelefono("000000000");
             admin.setEnabled(true);
             admin.setRole(Usuarios.Role.ROLE_ADMIN);
@@ -107,7 +107,7 @@ public class DataSeeder implements CommandLineRunner {
             estudiante.setPassword(passwordEncoder.encode("Estud123!"));
             estudiante.setNombre("Estudiante");
             estudiante.setApellido("Demo");
-            estudiante.setEmail("estudiante@iteaching2.com");
+            estudiante.setEmail("estudiante@FiDLearn2.com");
             estudiante.setTelefono("000000001");
             estudiante.setEnabled(true);
             estudiante.setRole(Usuarios.Role.ROLE_ESTUDIANTE);
@@ -123,7 +123,7 @@ public class DataSeeder implements CommandLineRunner {
             profesor.setPassword(passwordEncoder.encode("Profe123!"));
             profesor.setNombre("Profesor");
             profesor.setApellido("Demo");
-            profesor.setEmail("profesor@iteaching2.com");
+            profesor.setEmail("profesor@FiDLearn2.com");
             profesor.setTelefono("000000002");
             profesor.setEnabled(true);
             profesor.setRole(Usuarios.Role.ROLE_PROFESOR);
@@ -163,7 +163,7 @@ public class DataSeeder implements CommandLineRunner {
         crearMaterial("Transparencias Tema 1", "PDF con la teoría inicial.", "http://example.com/tema1.pdf", Material.TipoMaterial.DOCUMENTO, asig, c1, profesor);
         
         Carpeta c2 = crearCarpeta("Recursos Adicionales", asig);
-        crearMaterial("Repositorio GitHub", "Código fuente de los ejemplos.", "https://github.com/iteaching/demo", Material.TipoMaterial.ENLACE, asig, c2, profesor);
+        crearMaterial("Repositorio GitHub", "Código fuente de los ejemplos.", "https://github.com/FiDLearn/demo", Material.TipoMaterial.ENLACE, asig, c2, profesor);
 
         // Tareas y Entregas
         Tarea t1 = crearTarea("Entrega Inicial", "Sube un documento con tu propuesta de proyecto.", LocalDateTime.now().plusDays(7), asig, profesor, Tarea.TipoTarea.TAREA);

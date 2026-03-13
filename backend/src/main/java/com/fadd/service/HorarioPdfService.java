@@ -63,7 +63,7 @@ public class HorarioPdfService {
             Font footerFont = new Font(Font.HELVETICA, 8, Font.ITALIC, new Color(156, 163, 175));
 
             // ---- Title ----
-            Paragraph title = new Paragraph("iTeaching - Horario de Clases", titleFont);
+            Paragraph title = new Paragraph("FiDLearn - Horario de Clases", titleFont);
             title.setAlignment(Element.ALIGN_CENTER);
             title.setSpacingAfter(8);
             document.add(title);
@@ -109,7 +109,7 @@ public class HorarioPdfService {
 
             // ---- Footer ----
             Paragraph footer = new Paragraph(
-                    "\niTeaching 2.0 - Documento generado automáticamente",
+                    "\nFiDLearn - Documento generado automáticamente",
                     footerFont
             );
             footer.setAlignment(Element.ALIGN_CENTER);
@@ -202,7 +202,7 @@ public class HorarioPdfService {
             Font cellFont = new Font(Font.HELVETICA, 10, Font.NORMAL, new Color(31, 41, 55));
             Font footerFont = new Font(Font.HELVETICA, 8, Font.ITALIC, new Color(156, 163, 175));
 
-            Paragraph title = new Paragraph("iTeaching - Horario Completo", titleFont);
+            Paragraph title = new Paragraph("FiDLearn - Horario Completo", titleFont);
             title.setAlignment(Element.ALIGN_CENTER);
             title.setSpacingAfter(8);
             document.add(title);
@@ -236,7 +236,7 @@ public class HorarioPdfService {
             }
 
             Paragraph footer = new Paragraph(
-                    "\niTeaching 2.0 - Documento generado automáticamente",
+                    "\nFiDLearn - Documento generado automáticamente",
                     footerFont
             );
             footer.setAlignment(Element.ALIGN_CENTER);
