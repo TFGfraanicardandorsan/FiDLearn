@@ -61,13 +61,6 @@ public class ClaseController {
         return ResponseEntity.ok(claseService.create(request));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','PROFESOR')")
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        claseService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
     /**
      * Descarga el PDF de horario del estudiante autenticado para una asignatura.
      */

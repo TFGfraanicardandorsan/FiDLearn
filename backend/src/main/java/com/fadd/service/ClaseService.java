@@ -76,13 +76,6 @@ public class ClaseService {
         return toDTO(claseRepository.save(clase));
     }
 
-    @Transactional
-    public void delete(Long id) {
-        if (!claseRepository.existsById(id))
-            throw new RuntimeException("Clase no encontrada con id: " + id);
-        claseRepository.deleteById(id);
-    }
-
     private ClaseDTO toDTO(Clase c) {
         ClaseDTO dto = new ClaseDTO();
         dto.setId(c.getId());

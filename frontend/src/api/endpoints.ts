@@ -38,7 +38,7 @@ export const usuariosApi = {
   me: () => api.get<Usuario>('/usuarios/me'),
   search: (q: string) => api.get<Usuario[]>(`/usuarios/search?q=${q}`),
   importCsv: (file: File) => {
-    var formData = new FormData();
+    const formData = new FormData();
     formData.append('file', file);
     return api.post('/usuarios/import-csv', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
@@ -63,7 +63,7 @@ export const asignaturasApi = {
   update: (id: number, data: Partial<Asignatura>) => api.put<Asignatura>(`/asignaturas/${id}`, data),
   delete: (id: number) => api.delete(`/asignaturas/${id}`),
   importCsv: (file: File) => {
-    var formData = new FormData();
+    const formData = new FormData();
     formData.append('file', file);
     return api.post<Asignatura[]>('/asignaturas/import-csv', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
@@ -91,8 +91,6 @@ export const clasesApi = {
   getByProfesor: (username: string) => api.get<Clase[]>(`/clases/profesor/${username}`),
   getByEstado: (estado: string) => api.get<Clase[]>(`/clases/estado/${estado}`),
   create: (data: ClaseCreateRequest) => api.post<Clase>('/clases', data),
-  updateEstado: (id: number, estado: string) => api.patch<Clase>(`/clases/${id}/estado?estado=${estado}`),
-  delete: (id: number) => api.delete(`/clases/${id}`),
   descargarHorarioPdf: (asignaturaId: number) =>
     api.get(`/clases/pdf/asignatura/${asignaturaId}`, { responseType: 'blob' }),
   descargarHorarioCompletoPdf: (asignaturaId: number) =>
@@ -194,7 +192,7 @@ export const carpetasApi = {
 };
 
 // ===== Mensajes =====
-export var mensajesApi = {
+export const mensajesApi = {
   getAll: function () { return api.get<Mensaje[]>('/mensajes'); },
   getConversacion: function (userId: number) { return api.get<Mensaje[]>('/mensajes/conversacion/' + userId); },
   countNoLeidos: function () { return api.get<{ count: number }>('/mensajes/no-leidos/count'); },
@@ -204,7 +202,7 @@ export var mensajesApi = {
 };
 
 // ===== Notificaciones =====
-export var notificacionesApi = {
+export const notificacionesApi = {
   getAll: function () { return api.get<Notificacion[]>('/notificaciones'); },
   getNoLeidas: function () { return api.get<Notificacion[]>('/notificaciones/no-leidas'); },
   countNoLeidas: function () { return api.get<{ count: number }>('/notificaciones/no-leidas/count'); },
@@ -213,7 +211,7 @@ export var notificacionesApi = {
 };
 
 // ===== Asistencia =====
-export var asistenciaApi = {
+export const asistenciaApi = {
   getByAsignatura: function (asignaturaId: number) { return api.get<AsistenciaRecord[]>('/asistencia/asignatura/' + asignaturaId); },
   getByFecha: function (asignaturaId: number, fecha: string) { return api.get<AsistenciaRecord[]>('/asistencia/asignatura/' + asignaturaId + '/fecha/' + fecha); },
   getByEstudiante: function (estudianteId: number, asignaturaId: number) { return api.get<AsistenciaRecord[]>('/asistencia/estudiante/' + estudianteId + '/asignatura/' + asignaturaId); },
@@ -222,13 +220,13 @@ export var asistenciaApi = {
 };
 
 // ===== Progreso =====
-export var progresoApi = {
+export const progresoApi = {
   getByAsignatura: function (asignaturaId: number) { return api.get<Progreso>('/progreso/asignatura/' + asignaturaId); },
   getGlobal: function () { return api.get<Progreso[]>('/progreso/global'); },
 };
 
 // ===== Rubricas =====
-export var rubricasApi = {
+export const rubricasApi = {
   getByTarea: function (tareaId: number) { return api.get<Rubrica>('/rubricas/tarea/' + tareaId); },
   getById: function (id: number) { return api.get<Rubrica>('/rubricas/' + id); },
   crear: function (data: Partial<Rubrica>) { return api.post<Rubrica>('/rubricas', data); },
@@ -236,7 +234,7 @@ export var rubricasApi = {
 };
 
 // ===== Logros =====
-export var logrosApi = {
+export const logrosApi = {
   getAll: function () { return api.get<Logro[]>('/logros'); },
   getMisLogros: function () { return api.get<Logro[]>('/logros/mis-logros'); },
   getByAsignatura: function (asignaturaId: number) { return api.get<Logro[]>('/logros/asignatura/' + asignaturaId); },
