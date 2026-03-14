@@ -792,23 +792,16 @@ export default function AsignaturaDetailPage() {
                     <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Aula</th>
                     <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Hora inicio</th>
                     <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Hora fin</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Estado</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
                   {clases.map(function (c) {
-                    var estadoColor = 'bg-gray-100 text-gray-700';
-                    if (c.estadoClase === 'ACEPTADA') estadoColor = 'bg-green-100 text-green-700';
-                    if (c.estadoClase === 'SOLICITADA') estadoColor = 'bg-yellow-100 text-yellow-700';
-                    if (c.estadoClase === 'RECHAZADA') estadoColor = 'bg-red-100 text-red-700';
-                    if (c.estadoClase === 'COMPLETADA') estadoColor = 'bg-blue-100 text-blue-700';
                     return (
                       <tr key={c.id} className="hover:bg-gray-50">
                         <td className="px-4 py-3 text-sm font-medium text-gray-900">{c.profesorNombre}</td>
                         <td className="px-4 py-3 text-sm text-gray-500">{asignatura ? asignatura.aula : '-'}</td>
                         <td className="px-4 py-3 text-sm text-gray-500">{c.horaComienzo}</td>
                         <td className="px-4 py-3 text-sm text-gray-500">{c.horaFin}</td>
-                        <td className="px-4 py-3"><span className={'rounded-full px-2 py-0.5 text-xs font-medium ' + estadoColor}>{c.estadoClase}</span></td>
                       </tr>
                     );
                   })}

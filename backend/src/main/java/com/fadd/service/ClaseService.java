@@ -4,7 +4,6 @@ import com.fadd.repository.*;
 import com.fadd.models.*;
 import com.fadd.dto.*;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,11 +44,6 @@ public class ClaseService {
         return claseRepository.findByProfesorUsername(username).stream().map(this::toDTO).collect(Collectors.toList());
     }
 
-    // Lo hemos eliminado, Comentar
-    // public List<ClaseDTO> findByEstado(EstadoClase estado) {
-    //     return claseRepository.findByEstadoClase(estado).stream().map(this::toDTO).collect(Collectors.toList());
-    // }
-
     public List<ClaseDTO> findByAsignatura(Long asignaturaId) {
         return claseRepository.findByAsignaturaId(asignaturaId).stream()
                 .map(this::toDTO).collect(Collectors.toList());
@@ -79,26 +73,8 @@ public class ClaseService {
         clase.setGrupo(grupo);
         clase.setAceptacionAlumno(true);
         clase.setAceptacionProfesor(true); // Default to true if created by prof/admin
-        // clase.setEstadoClase(EstadoClase.ACEPTADA);
-
         return toDTO(claseRepository.save(clase));
     }
-
-    // Lo hemos eliminado, Comentar
-    // @Transactional
-    // public ClaseDTO updateEstado(Long id, EstadoClase nuevoEstado) {
-    //     Clase clase = claseRepository.findById(id)
-    //             .orElseThrow(() -> new RuntimeException("Clase no encontrada"));
-    //     clase.setEstadoClase(nuevoEstado);
-
-    //     if (nuevoEstado == EstadoClase.ACEPTADA) {
-    //         clase.setAceptacionProfesor(true);
-    //     } else if (nuevoEstado == EstadoClase.CANCELADA || nuevoEstado == EstadoClase.RECHAZADA) {
-    //         clase.setAceptacionProfesor(false);
-    //     }
-
-    //     return toDTO(claseRepository.save(clase));
-    // }
 
     @Transactional
     public void delete(Long id) {
@@ -116,8 +92,6 @@ public class ClaseService {
         dto.setHoraFin(c.getHoraFin() != null ? c.getHoraFin().toString() : null);
         dto.setAceptacionAlumno(c.getAceptacionAlumno());
         dto.setAceptacionProfesor(c.getAceptacionProfesor());
-        // Comentar
-        // dto.setEstadoClase(c.getEstadoClase() != null ? c.getEstadoClase().name() : null);
         if (c.getAlumno() != null) {
             dto.setAlumnoId(c.getAlumno().getId());
             dto.setAlumnoNombre(c.getAlumno().getNombreCompleto());

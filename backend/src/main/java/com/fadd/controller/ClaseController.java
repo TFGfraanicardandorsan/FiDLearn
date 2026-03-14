@@ -1,10 +1,9 @@
 package com.fadd.controller;
-// Comentar
-// import com.fadd.models.EstadoClase;
 import com.fadd.dto.ClaseCreateRequest;
 import com.fadd.dto.ClaseDTO;
 import com.fadd.service.ClaseService;
 import com.fadd.service.HorarioPdfService;
+import com.fadd.repository.PersonaRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -21,7 +20,7 @@ public class ClaseController {
 
     private final ClaseService claseService;
     private final HorarioPdfService horarioPdfService;
-    private final com.fadd.repository.PersonaRepository personaRepository;
+    private final PersonaRepository personaRepository;
 
     public ClaseController(ClaseService claseService,
                            HorarioPdfService horarioPdfService,
@@ -51,11 +50,6 @@ public class ClaseController {
         return ResponseEntity.ok(claseService.findByProfesor(username));
     }
 
-    // @GetMapping("/estado/{estado}")
-    // public ResponseEntity<List<ClaseDTO>> findByEstado(@PathVariable EstadoClase estado) {
-    //     return ResponseEntity.ok(claseService.findByEstado(estado));
-    // }
-
     @GetMapping("/asignatura/{asignaturaId}")
     public ResponseEntity<List<ClaseDTO>> findByAsignatura(@PathVariable Long asignaturaId) {
         return ResponseEntity.ok(claseService.findByAsignatura(asignaturaId));
@@ -66,12 +60,6 @@ public class ClaseController {
     public ResponseEntity<ClaseDTO> create(@Valid @RequestBody ClaseCreateRequest request) {
         return ResponseEntity.ok(claseService.create(request));
     }
-
-    // @PreAuthorize("hasAnyRole('ADMIN','PROFESOR')")
-    // @PatchMapping("/{id}/estado")
-    // public ResponseEntity<ClaseDTO> updateEstado(@PathVariable Long id, @RequestParam EstadoClase estado) {
-    //     return ResponseEntity.ok(claseService.updateEstado(id, estado));
-    // }
 
     @PreAuthorize("hasAnyRole('ADMIN','PROFESOR')")
     @DeleteMapping("/{id}")

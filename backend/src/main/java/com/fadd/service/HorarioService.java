@@ -87,8 +87,6 @@ public class HorarioService {
             session.setGrupo(rule.getGrupo());
             session.setProfesor(rule.getProfesor());
             session.setRecurrenteId(rule.getId());
-            // Comentar
-            // session.setEstadoClase(EstadoClase.ACEPTADA);
             session.setAceptacionAlumno(true);
             session.setAceptacionProfesor(true);
             

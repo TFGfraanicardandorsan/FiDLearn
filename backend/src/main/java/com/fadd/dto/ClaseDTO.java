@@ -15,7 +15,6 @@ public class ClaseDTO {
     private String horaFin;
     private Boolean aceptacionAlumno;
     private Boolean aceptacionProfesor;
-    private String estadoClase;
     private Long alumnoId;
     private String alumnoNombre;
     private Long profesorId;

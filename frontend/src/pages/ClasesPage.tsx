@@ -2,14 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { clasesApi, usuariosApi, asignaturasApi } from '../api/endpoints';
 import type { Clase, Usuario, Asignatura } from '../types';
 
-const estadoBadge: Record<string, string> = {
-  SOLICITADA: 'bg-yellow-100 text-yellow-800',
-  ACEPTADA: 'bg-green-100 text-green-800',
-  RECHAZADA: 'bg-red-100 text-red-800',
-  CANCELADA: 'bg-gray-100 text-gray-800',
-  COMPLETADA: 'bg-blue-100 text-blue-800',
-};
-
 export default function ClasesPage() {
   const [items, setItems] = useState<Clase[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,25 +47,6 @@ export default function ClasesPage() {
       alert('Error al crear clase');
     } finally {
       setSaving(false);
-    }
-  };
-
-  const changeEstado = async (id: number, estado: string) => {
-    try {
-      await clasesApi.updateEstado(id, estado);
-      loadClases();
-    } catch {
-      alert('Error al cambiar estado');
-    }
-  };
-
-  const handleDelete = async (id: number) => {
-    if (!confirm('¿Eliminar esta clase?')) return;
-    try {
-      await clasesApi.delete(id);
-      setItems((prev) => prev.filter((c) => c.id !== id));
-    } catch {
-      alert('Error al eliminar');
     }
   };
 
@@ -183,8 +156,6 @@ export default function ClasesPage() {
                 <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Profesor</th>
                 <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Estudiante</th>
                 <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Horario</th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Estado</th>
-                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -193,28 +164,7 @@ export default function ClasesPage() {
                   <td className="px-4 py-3 text-sm font-medium text-gray-900">{c.asignaturaNombre}</td>
                   <td className="px-4 py-3 text-sm text-gray-500">{c.profesorNombre}</td>
                   <td className="px-4 py-3 text-sm text-gray-500">{c.alumnoNombre}</td>
-                  <td className="px-4 py-3 text-xs text-gray-500">
-                    {c.horaComienzo} — {c.horaFin}
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${estadoBadge[c.estadoClase] ?? 'bg-gray-100'}`}>
-                      {c.estadoClase}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="flex justify-end gap-1">
-                      {c.estadoClase === 'SOLICITADA' && (
-                        <>
-                          <button onClick={() => changeEstado(c.id, 'ACEPTADA')} className="rounded bg-green-50 px-2 py-1 text-xs text-green-700 hover:bg-green-100">Aceptar</button>
-                          <button onClick={() => changeEstado(c.id, 'RECHAZADA')} className="rounded bg-red-50 px-2 py-1 text-xs text-red-700 hover:bg-red-100">Rechazar</button>
-                        </>
-                      )}
-                      {c.estadoClase === 'ACEPTADA' && (
-                        <button onClick={() => changeEstado(c.id, 'COMPLETADA')} className="rounded bg-blue-50 px-2 py-1 text-xs text-blue-700 hover:bg-blue-100">Completar</button>
-                      )}
-                      <button onClick={() => handleDelete(c.id)} className="rounded bg-red-50 px-2 py-1 text-xs text-red-600 hover:bg-red-100">Eliminar</button>
-                    </div>
-                  </td>
+                  <td className="px-4 py-3 text-xs text-gray-500">{c.horaComienzo} — {c.horaFin}</td>
                 </tr>
               ))}
             </tbody>

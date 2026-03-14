@@ -73,7 +73,6 @@ export interface Clase {
   horaFin: string;
   aceptacionAlumno: boolean;
   aceptacionProfesor: boolean;
-  estadoClase: string;
   alumnoId: number;
   alumnoNombre: string;
   profesorId: number;
