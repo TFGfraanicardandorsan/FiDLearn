@@ -14,18 +14,15 @@ public class ProgresoService {
 
     private final AsignaturaRepository asignaturaRepository;
     private final TareaRepository tareaRepository;
-    private final EntregaRepository entregaRepository;
     private final AsistenciaRepository asistenciaRepository;
     private final PersonaRepository personaRepository;
 
     public ProgresoService(AsignaturaRepository asignaturaRepository,
                            TareaRepository tareaRepository,
-                           EntregaRepository entregaRepository,
                            AsistenciaRepository asistenciaRepository,
                            PersonaRepository personaRepository) {
         this.asignaturaRepository = asignaturaRepository;
         this.tareaRepository = tareaRepository;
-        this.entregaRepository = entregaRepository;
         this.asistenciaRepository = asistenciaRepository;
         this.personaRepository = personaRepository;
     }

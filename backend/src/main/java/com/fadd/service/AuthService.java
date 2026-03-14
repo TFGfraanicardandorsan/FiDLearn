@@ -9,8 +9,6 @@ import com.fadd.repository.UsuarioRepository;
 import com.fadd.security.JwtUtil;
 import com.fadd.security.InputSanitizer;
 import com.fadd.security.PasswordPolicyValidator;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -25,7 +23,6 @@ import java.util.List;
 @Service
 public class AuthService {
 
-    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
     private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final int LOCKOUT_WINDOW_MINUTES = 15;
 
