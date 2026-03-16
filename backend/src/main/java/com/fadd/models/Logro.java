@@ -5,9 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-// Nueva mejora para el marcar la hora del logro
-import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
