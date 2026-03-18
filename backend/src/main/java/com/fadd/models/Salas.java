@@ -20,7 +20,7 @@ public class Salas {
     private Long id;
 
     @Column(name = "sala_id", nullable = false, length = 100, unique = true)
-    private String roomId = UUID.randomUUID().toString();
+    private String salaId = UUID.randomUUID().toString();
 
     @Column(name = "titulo")
     private String titulo;
