@@ -1,4 +1,5 @@
 package com.fadd.repository;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,5 +17,7 @@ public interface AsignacionSalasRepository extends JpaRepository<AsignacionSalas
     List <AsignacionSalas> findByPersonaIdAndEstado(Long personaId, EstadoAsignacion estado);
 
     Optional<AsignacionSalas> findFirstBySalaIdAndModeradorTrue(Long salaId);
+
+    List<AsignacionSalas> findBySalaIdIn(Collection<Long> salaIds);
     
 }
