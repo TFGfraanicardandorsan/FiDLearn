@@ -358,6 +358,30 @@ export default function ChatPage() {
     setSearchResults([]);
   }
 
+  // --- Emoji ---
+  function handleEmojiInsert(emoji: string) {
+    if (textareaRef.current) {
+      const el = textareaRef.current;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      setInputText((prev) => prev.slice(0, start) + emoji + prev.slice(end));
+      setTimeout(() => {
+        if (el) {
+          el.focus();
+          el.selectionStart = el.selectionEnd = start + emoji.length;
+        }
+      }, 0);
+    } else {
+      setInputText((prev) => prev + emoji);
+    }
+    setShowEmojiPicker(false);
+    // Favoritos y recientes
+    setEmojiRecents((prev) => {
+      const arr = [emoji, ...prev.filter(e => e !== emoji)];
+      return arr.slice(0, 10);
+    });
+  }
+
   // --- Send message ---
   function sendMessage() {
     if (!inputText.trim() || !selected || !me) return;
@@ -810,7 +834,7 @@ export default function ChatPage() {
                       )}
                       <EmojiPicker
                         theme={document.body.classList.contains('dark') ? 'dark' : 'light'}
-                        onEmojiClick={(emoji) => handleEmojiInsert(emoji.emoji)}
+                        onEmojiClick={(emoji: any) => handleEmojiInsert(emoji.emoji)}
                         autoFocusSearch={true}
                         width={320}
                         height={300}
@@ -844,29 +868,6 @@ export default function ChatPage() {
                     style={{ minHeight: '20px' }}
                   />
                 </div>
-
-  function handleEmojiInsert(emoji: string) {
-    if (textareaRef.current) {
-      const el = textareaRef.current;
-      const start = el.selectionStart;
-      const end = el.selectionEnd;
-      setInputText((prev) => prev.slice(0, start) + emoji + prev.slice(end));
-      setTimeout(() => {
-        if (el) {
-          el.focus();
-          el.selectionStart = el.selectionEnd = start + emoji.length;
-        }
-      }, 0);
-    } else {
-      setInputText((prev) => prev + emoji);
-    }
-    setShowEmojiPicker(false);
-    // Favoritos y recientes
-    setEmojiRecents((prev) => {
-      const arr = [emoji, ...prev.filter(e => e !== emoji)];
-      return arr.slice(0, 10);
-    });
-  }
 
                 {/* Send button */}
                 <button
