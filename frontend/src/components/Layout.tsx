@@ -11,6 +11,7 @@ const allNavItems = [
   { to: '/calendario', label: 'Calendario', icon: '📆', roles: null },
   { to: '/chat', label: 'Chat', icon: '🟢', roles: null },
   { to: '/mensajes', label: 'Mensajes', icon: '💬', roles: null },
+  { to: '/incidencias', label: 'Incidencias', icon: '🛠️', roles: null },
   { to: '/calificaciones', label: 'Calificaciones', icon: '📊', roles: null },
   { to: '/logros', label: 'Logros', icon: '🏆', roles: null },
   { to: '/usuarios', label: 'Usuarios', icon: '👥', roles: ['ROLE_ADMIN', 'ROLE_PROFESOR'] },

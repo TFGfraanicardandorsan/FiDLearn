@@ -19,6 +19,7 @@ import MensajesPage from './pages/MensajesPage';
 import CalificacionesGlobalPage from './pages/CalificacionesGlobalPage';
 import LogrosPage from './pages/LogrosPage';
 import ChatPage from './pages/ChatPage';
+import IncidenciasPage from './pages/IncidenciasPage';
 
 export default function App() {
   return (
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="calendario" element={<CalendarioPage />} />
             <Route path="mensajes" element={<MensajesPage />} />
             <Route path="chat" element={<ChatPage />} />
+            <Route path="incidencias" element={<IncidenciasPage />} />
             <Route path="calificaciones" element={<CalificacionesGlobalPage />} />
             <Route path="logros" element={<LogrosPage />} />
             <Route path="usuarios" element={<UsuariosPage />} />
