@@ -49,6 +49,7 @@ public class Notificacion {
         TAREA,
         CALIFICACION,
         MENSAJE,
-        LOGRO
+        LOGRO,
+        TUTORIA
     }
 }
