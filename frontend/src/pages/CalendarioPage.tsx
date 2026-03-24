@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { tareasApi, clasesApi, anunciosApi, asignaturasApi } from '../api/endpoints';
 import type { Tarea, Clase, Anuncio, Asignatura } from '../types';
+import ExportCalendarModal from '../components/ExportCalendarModal';
 
 interface CalendarEvent {
   id: string;
@@ -31,6 +32,10 @@ export default function CalendarioPage() {
   var selectedDateState = useState<string | null>(null);
   var selectedDate = selectedDateState[0];
   var setSelectedDate = selectedDateState[1];
+
+  var showExportState = useState(false);
+  var showExport = showExportState[0];
+  var setShowExport = showExportState[1];
 
   useEffect(function () {
     loadEvents();
@@ -135,8 +140,17 @@ export default function CalendarioPage() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Calendario</h2>
-        <p className="text-gray-500 dark:text-gray-400">Deadlines de tareas, evaluaciones y anuncios</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Calendario</h2>
+            <p className="text-gray-500 dark:text-gray-400">Deadlines de tareas, evaluaciones y anuncios</p>
+          </div>
+          <div>
+            <button onClick={() => setShowExport(true)} className="inline-flex items-center gap-2 px-3 py-2 rounded bg-indigo-600 text-white hover:bg-indigo-700">
+              Exportar calendario
+            </button>
+          </div>
+        </div>
       </div>
 
       {loading ? (
@@ -271,6 +285,9 @@ export default function CalendarioPage() {
           </div>
         </div>
       )}
+      <ExportCalendarModal open={showExport} onClose={() => setShowExport(false)} events={events.map(e => ({ id: e.id, title: e.title, date: e.date, type: e.type, asignatura: e.asignatura }))} />
     </div>
   );
 }
+
+// modal state lifted outside JSX

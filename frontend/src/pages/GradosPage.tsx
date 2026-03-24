@@ -60,8 +60,8 @@ export default function GradosPage() {
   }
 
   return (
-    <div className="p-6">
-      <h2 className="text-2xl font-bold mb-4">Grados universitarios</h2>
+    <div className="p-6 text-gray-900 dark:text-gray-100">
+      <h2 className="text-2xl font-bold mb-4 text-gray-900 dark:text-gray-100">Grados universitarios</h2>
       <div className="mb-4 flex gap-2">
         <button
           onClick={() => setShowGradoModal(true)}
@@ -70,33 +70,35 @@ export default function GradosPage() {
           <span role="img" aria-label="Grado">🎓</span> Nuevo grado
         </button>
       </div>
-      <table className="min-w-full mb-4">
-        <thead>
-          <tr>
-            <th className="px-4 py-2 text-left">Nombre</th>
-            <th className="px-4 py-2 text-left">Curso académico</th>
-            <th className="px-4 py-2 text-left">Centro</th>
-            <th className="px-4 py-2 text-left">Asignaturas</th>
-            <th className="px-4 py-2 text-left">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {grados.map(g => (
-            <tr key={g.id} className="border">
-              <td className="px-4 py-2">{g.nombre}</td>
-              <td className="px-4 py-2">{g.cursoAcademico}</td>
-              <td className="px-4 py-2">{g.centroImparticion || 'N/A'}</td>
-              <td className="px-4 py-2">{g.asignaturaIds?.length ?? 0}</td>
-              <td className="px-4 py-2 flex gap-2">
-                <button
-                  className="text-xs text-green-600 hover:underline"
-                  onClick={() => setShowAsignaturaModal({ open: true, grado: g })}
-                >Nueva asignatura</button>
-              </td>
+      <div className="overflow-x-auto mb-4">
+        <table className="min-w-full bg-white dark:bg-gray-800 rounded">
+          <thead className="bg-gray-50 dark:bg-gray-900">
+            <tr>
+              <th className="px-4 py-2 text-left text-gray-700 dark:text-gray-200">Nombre</th>
+              <th className="px-4 py-2 text-left text-gray-700 dark:text-gray-200">Curso académico</th>
+              <th className="px-4 py-2 text-left text-gray-700 dark:text-gray-200">Centro</th>
+              <th className="px-4 py-2 text-left text-gray-700 dark:text-gray-200">Asignaturas</th>
+              <th className="px-4 py-2 text-left text-gray-700 dark:text-gray-200">Acciones</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {grados.map(g => (
+              <tr key={g.id} className="odd:bg-white even:bg-gray-50 dark:odd:bg-gray-800 dark:even:bg-gray-700 border-b last:border-b-0">
+                <td className="px-4 py-2 text-gray-900 dark:text-gray-100">{g.nombre}</td>
+                <td className="px-4 py-2 text-gray-900 dark:text-gray-100">{g.cursoAcademico}</td>
+                <td className="px-4 py-2 text-gray-900 dark:text-gray-100">{g.centroImparticion || 'N/A'}</td>
+                <td className="px-4 py-2 text-gray-900 dark:text-gray-100">{g.asignaturaIds?.length ?? 0}</td>
+                <td className="px-4 py-2 flex gap-2">
+                  <button
+                    className="text-xs text-green-600 dark:text-green-300 hover:underline"
+                    onClick={() => setShowAsignaturaModal({ open: true, grado: g })}
+                  >Nueva asignatura</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {showGradoModal && (
         <GradoModal

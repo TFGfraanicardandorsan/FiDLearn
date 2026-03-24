@@ -2,9 +2,9 @@ import { useState } from 'react';
 import type { Grado } from '../types';
 
 const CURSOS = [
-  { value: '2025-2026', label: '2025-2026' },
-  { value: '2026-2027', label: '2026-2027' },
-  { value: '2027-2028', label: '2027-2028' },
+  { value: '2025/2026', label: '2025/2026' },
+  { value: '2026/2027', label: '2026/2027' },
+  { value: '2027/2028', label: '2027/2028' },
 ];
 
 export interface GradoModalProps {
