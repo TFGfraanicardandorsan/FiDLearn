@@ -10,16 +10,18 @@ import com.fadd.repository.AnuncioRepository;
 import com.fadd.repository.AsignaturaRepository;
 import com.fadd.repository.PersonaRepository;
 import com.fadd.repository.GrupoRepository;
-import com.fadd.service.NotificacionService;
 import com.fadd.repository.GradoRepository;
 
 import com.fadd.security.InputSanitizer;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,10 +33,6 @@ public class AnuncioService {
     private final GrupoRepository grupoRepository;
     private final GradoRepository gradoRepository;
     private final NotificacionService notificacionService;
-
-    @Autowired
-    private NotificationService notificationService;
-
 
     public AnuncioService(AnuncioRepository anuncioRepository,
                           AsignaturaRepository asignaturaRepository,
@@ -121,97 +119,36 @@ public class AnuncioService {
 
         AnuncioDTO result = toDTO(anuncioRepository.save(a));
 
-        // Notificaciones automáticas según el destinatario
+        // Notificaciones automáticas según el destinatario (batch)
         if (a.getEsGeneral() != null && a.getEsGeneral()) {
             // Notificar a todos los usuarios (excepto el autor)
-            personaRepository.findAll().stream()
-                .filter(u -> !u.getId().equals(autor.getId()))
-                .forEach(u -> notificacionService.crearNotificacion(
-                    u,
-                    "Nuevo anuncio general",
-                    a.getTitulo(),
-                    "ANUNCIO",
-                    null
-                ));
+            List<Persona> recipients = personaRepository.findAll().stream()
+                    .filter(u -> !u.getId().equals(autor.getId()))
+                    .collect(Collectors.toList());
+            notificacionService.crearNotificaciones(recipients, "Nuevo anuncio general", a.getTitulo(), "ANUNCIO", null);
         } else if (a.getGrado() != null) {
-            // Notificar a todos los estudiantes y profesores del grado (excepto el autor)
             Grado grado = a.getGrado();
-            // Notificar a estudiantes de todas las asignaturas del grado
-            asignaturaRepository.findAll().stream()
-                .filter(asig -> asig.getGrado().getId().equals(grado.getId()))
-                .flatMap(asig -> asig.getEstudiantes().stream())
-                .filter(u -> !u.getId().equals(autor.getId()))
-                .distinct()
-                .forEach(u -> notificacionService.crearNotificacion(
-                    u,
-                    "Nuevo anuncio para tu grado",
-                    a.getTitulo(),
-                    "ANUNCIO",
-                    null
-                ));
-            // Notificar a profesores del grado (coordinador y profesores de asignaturas)
-            if (grado.getCoordinador() != null && !grado.getCoordinador().getId().equals(autor.getId())) {
-                notificacionService.crearNotificacion(
-                    (Persona) grado.getCoordinador(),
-                    "Nuevo anuncio para tu grado",
-                    a.getTitulo(),
-                    "ANUNCIO",
-                    null
-                );
+            // Estudiantes y profesores de las asignaturas del grado
+            List<Asignatura> asignaturas = asignaturaRepository.findByGradoId(grado.getId());
+            Set<Persona> recipientsSet = new HashSet<>();
+            for (Asignatura as : asignaturas) {
+                recipientsSet.addAll(as.getEstudiantes());
+                recipientsSet.addAll(as.getProfesores());
             }
-            asignaturaRepository.findAll().stream()
-                .filter(asig -> asig.getGrado().getId().equals(grado.getId()))
-                .flatMap(asig -> asig.getProfesores().stream())
-                .filter(u -> !u.getId().equals(autor.getId()))
-                .distinct()
-                .forEach(u -> notificacionService.crearNotificacion(
-                    u,
-                    "Nuevo anuncio para tu grado",
-                    a.getTitulo(),
-                    "ANUNCIO",
-                    null
-                ));
+            if (grado.getCoordinador() != null) recipientsSet.add((Persona) grado.getCoordinador());
+            List<Persona> recipients = recipientsSet.stream().filter(u -> !u.getId().equals(autor.getId())).collect(Collectors.toList());
+            notificacionService.crearNotificaciones(recipients, "Nuevo anuncio para tu grado", a.getTitulo(), "ANUNCIO", null);
         } else if (a.getAsignatura() != null) {
-            // Notificar a estudiantes y profesores de la asignatura (excepto el autor)
             Asignatura asig = a.getAsignatura();
-            asig.getEstudiantes().stream()
-                .filter(u -> !u.getId().equals(autor.getId()))
-                .forEach(u -> notificacionService.crearNotificacion(
-                    u,
-                    "Nuevo anuncio en tu asignatura",
-                    a.getTitulo(),
-                    "ANUNCIO",
-                    null
-                ));
-            asig.getProfesores().stream()
-                .filter(u -> !u.getId().equals(autor.getId()))
-                .forEach(u -> notificacionService.crearNotificacion(
-                    u,
-                    "Nuevo anuncio en tu asignatura",
-                    a.getTitulo(),
-                    "ANUNCIO",
-                    null
-                ));
-            if (asig.getCoordinador() != null && !asig.getCoordinador().getId().equals(autor.getId())) {
-                notificacionService.crearNotificacion(
-                    (Persona) asig.getCoordinador(),
-                    "Nuevo anuncio en tu asignatura",
-                    a.getTitulo(),
-                    "ANUNCIO",
-                    null
-                );
-            }
+            Set<Persona> recipientsSet = new HashSet<>();
+            recipientsSet.addAll(asig.getEstudiantes());
+            recipientsSet.addAll(asig.getProfesores());
+            if (asig.getCoordinador() != null) recipientsSet.add((Persona) asig.getCoordinador());
+            List<Persona> recipients = recipientsSet.stream().filter(u -> !u.getId().equals(autor.getId())).collect(Collectors.toList());
+            notificacionService.crearNotificaciones(recipients, "Nuevo anuncio en tu asignatura", a.getTitulo(), "ANUNCIO", null);
         } else if (a.getGrupo() != null) {
-            // Notificar a los miembros del grupo (excepto el autor)
-            a.getGrupo().getMiembros().stream()
-                .filter(u -> !u.getId().equals(autor.getId()))
-                .forEach(u -> notificacionService.crearNotificacion(
-                    u,
-                    "Nuevo anuncio en tu grupo",
-                    a.getTitulo(),
-                    "ANUNCIO",
-                    null
-                ));
+            List<Persona> recipients = a.getGrupo().getMiembros().stream().filter(u -> !u.getId().equals(autor.getId())).collect(Collectors.toList());
+            notificacionService.crearNotificaciones(recipients, "Nuevo anuncio en tu grupo", a.getTitulo(), "ANUNCIO", null);
         }
         return result;
     }
@@ -224,35 +161,27 @@ public class AnuncioService {
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
         // General
-        List<Anuncio> generales = anuncioRepository.findAll().stream()
-                .filter(a -> a.getEsGeneral() != null && a.getEsGeneral())
-                .toList();
+        List<Anuncio> generales = anuncioRepository.findByEsGeneralTrueOrderByFechaCreacionDesc();
 
         // Grados
-        List<Anuncio> gradoAnuncios = java.util.Collections.emptyList();
+        List<Anuncio> gradoAnuncios = Collections.emptyList();
         if (user.getGrado() != null) {
             Long gid = user.getGrado().getId();
-            gradoAnuncios = anuncioRepository.findAll().stream()
-                    .filter(a -> a.getGrado() != null && a.getGrado().getId().equals(gid))
-                    .toList();
+            gradoAnuncios = anuncioRepository.findByGradoIdInOrderByFechaCreacionDesc(Collections.singletonList(gid));
         }
 
         // Asignaturas (estudiante o profesor)
-        var asignaturaIds = new java.util.HashSet<Long>();
+        var asignaturaIds = new HashSet<Long>();
         user.getAsignaturasInscritas().forEach(asig -> asignaturaIds.add(asig.getId()));
         user.getAsignaturasComoProfesor().forEach(asig -> asignaturaIds.add(asig.getId()));
-        List<Anuncio> asignaturaAnuncios = asignaturaIds.isEmpty() ? java.util.Collections.emptyList() :
-                anuncioRepository.findAll().stream()
-                    .filter(a -> a.getAsignatura() != null && asignaturaIds.contains(a.getAsignatura().getId()))
-                    .toList();
+        List<Anuncio> asignaturaAnuncios = asignaturaIds.isEmpty() ? Collections.emptyList() :
+            anuncioRepository.findByAsignaturaIdInOrderByFechaCreacionDesc(new ArrayList<>(asignaturaIds));
 
         // Grupos (miembro)
         List<Grupo> grupos = grupoRepository.findByMiembros_Id(user.getId());
         var grupoIds = grupos.stream().map(Grupo::getId).collect(Collectors.toSet());
-        List<Anuncio> grupoAnuncios = grupoIds.isEmpty() ? java.util.Collections.emptyList() :
-                anuncioRepository.findAll().stream()
-                    .filter(a -> a.getGrupo() != null && grupoIds.contains(a.getGrupo().getId()))
-                    .toList();
+        List<Anuncio> grupoAnuncios = grupoIds.isEmpty() ? Collections.emptyList() :
+            anuncioRepository.findByGrupoIdInOrderByFechaCreacionDesc(new ArrayList<>(grupoIds));
 
         // Merge
         java.util.Set<Long> seen = new java.util.HashSet<>();
