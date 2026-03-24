@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { gradosApi, asignaturasApi } from '../api/endpoints';
+import { useAuth } from '../context/AuthContext';
 import type { Grado, Asignatura } from '../types';
 import GradoModal from '../components/GradoModal';
 import AsignaturaModal from '../components/AsignaturaModal';
@@ -9,17 +10,20 @@ export default function GradosPage() {
   const [asignaturas, setAsignaturas] = useState<Asignatura[]>([]);
   const [showGradoModal, setShowGradoModal] = useState(false);
   const [editGrado, setEditGrado] = useState<Grado | null>(null);
-  const [showAsignaturaModal, setShowAsignaturaModal] = useState<{ open: boolean, grado: Grado | null }>({ open: false, grado: null });
+  const [showAsignaturaModal, setShowAsignaturaModal] = useState<{ open: boolean; grado: Grado | null }>({ open: false, grado: null });
   const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [singleSelector, setSingleSelector] = useState(false);
   const [loading, setLoading] = useState(false);
+  const auth = useAuth();
+  const isAdmin = !!(auth.user && auth.user.role === 'ROLE_ADMIN');
 
   useEffect(() => {
     refresh();
-    asignaturasApi.getAll().then(r => setAsignaturas(r.data));
+    asignaturasApi.getAll().then((r) => setAsignaturas(r.data)).catch(() => {});
   }, []);
 
   function refresh() {
-    gradosApi.getAll().then(r => setGrados(r.data));
+    gradosApi.getAll().then((r) => setGrados(r.data)).catch(() => {});
   }
 
   function handleCreateGrado(data: Omit<Grado, 'id'>) {
@@ -35,7 +39,7 @@ export default function GradosPage() {
   }
 
   function toggleAsignatura(id: number) {
-    setSelected(prev => {
+    setSelected((prev) => {
       const copy = new Set(prev);
       if (copy.has(id)) copy.delete(id);
       else copy.add(id);
@@ -46,30 +50,59 @@ export default function GradosPage() {
   function saveEdit() {
     if (!editGrado) return;
     const original = new Set(editGrado.asignaturaIds || []);
-    const added = Array.from(selected).filter(x => !original.has(x));
-    const removed = Array.from(original).filter(x => !selected.has(x));
+    const added = Array.from(selected).filter((x) => !original.has(x));
+    const removed = Array.from(original).filter((x) => !selected.has(x));
     setLoading(true);
     Promise.all([
-      ...added.map(aid => gradosApi.addAsignatura(editGrado.id, aid)),
-      ...removed.map(aid => gradosApi.removeAsignatura(editGrado.id, aid)),
-    ]).then(() => {
-      setLoading(false);
-      setEditGrado(null);
-      refresh();
+      ...added.map((aid) => gradosApi.addAsignatura(editGrado.id, aid)),
+      ...removed.map((aid) => gradosApi.removeAsignatura(editGrado.id, aid)),
+    ])
+      .then(() => {
+        setLoading(false);
+        setEditGrado(null);
+        refresh();
+      })
+      .catch(() => setLoading(false));
+  }
+
+  async function handleDeleteSelected() {
+    if (selected.size === 0) {
+      alert('No hay asignaturas seleccionadas para eliminar.');
+      return;
+    }
+    if (!confirm('¿Eliminar todas las asignaturas seleccionadas? Esta acción no se puede deshacer.')) return;
+    // If in single selector mode, disable it so multiple deletions make sense
+    if (singleSelector) setSingleSelector(false);
+    const ids = Array.from(selected);
+    setLoading(true);
+    const results = await Promise.allSettled(ids.map((id) => asignaturasApi.delete(id)));
+    const succeeded = results.filter(r => r.status === 'fulfilled').length;
+    const failed = results.length - succeeded;
+    // Remove succeeded ids from state
+    const succeededIds = ids.filter((_, i) => results[i].status === 'fulfilled');
+    setAsignaturas(prev => prev.filter(a => !succeededIds.includes(a.id)));
+    setSelected(prev => {
+      const copy = new Set(prev);
+      succeededIds.forEach(id => copy.delete(id));
+      return copy;
     });
+    setLoading(false);
+    refresh();
+    alert(`Eliminadas: ${succeeded}. Fallidas: ${failed}`);
   }
 
   return (
     <div className="p-6">
       <h2 className="text-2xl font-bold mb-4">Grados universitarios</h2>
       <div className="mb-4 flex gap-2">
-        <button
-          onClick={() => setShowGradoModal(true)}
-          className="bg-indigo-600 text-white px-4 py-2 rounded flex items-center gap-2"
-        >
-          <span role="img" aria-label="Grado">🎓</span> Nuevo grado
+        <button onClick={() => setShowGradoModal(true)} className="bg-indigo-600 text-white px-4 py-2 rounded flex items-center gap-2">
+          <span role="img" aria-label="Grado">
+            🎓
+          </span>{' '}
+          Nuevo grado
         </button>
       </div>
+
       <table className="min-w-full mb-4">
         <thead>
           <tr>
@@ -81,37 +114,33 @@ export default function GradosPage() {
           </tr>
         </thead>
         <tbody>
-          {grados.map(g => (
+          {grados.map((g) => (
             <tr key={g.id} className="border">
               <td className="px-4 py-2">{g.nombre}</td>
               <td className="px-4 py-2">{g.cursoAcademico}</td>
               <td className="px-4 py-2">{g.centroImparticion || 'N/A'}</td>
               <td className="px-4 py-2">{g.asignaturaIds?.length ?? 0}</td>
               <td className="px-4 py-2 flex gap-2">
-                <button
-                  className="text-xs text-green-600 hover:underline"
-                  onClick={() => setShowAsignaturaModal({ open: true, grado: g })}
-                >Nueva asignatura</button>
+                <button className="text-xs text-green-600 hover:underline" onClick={() => setShowAsignaturaModal({ open: true, grado: g })}>
+                  Nueva asignatura
+                </button>
+                <button className="text-xs text-indigo-600 hover:underline" onClick={() => openEdit(g)}>
+                  Editar
+                </button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
 
-      {showGradoModal && (
-        <GradoModal
-          open={showGradoModal}
-          onClose={() => setShowGradoModal(false)}
-          onSubmit={handleCreateGrado}
-        />
-      )}
+      {showGradoModal && <GradoModal open={showGradoModal} onClose={() => setShowGradoModal(false)} onSubmit={handleCreateGrado} />}
 
       {showAsignaturaModal.open && showAsignaturaModal.grado && (
         <AsignaturaModal
           open={showAsignaturaModal.open}
           onClose={() => setShowAsignaturaModal({ open: false, grado: null })}
           grado={showAsignaturaModal.grado}
-          onSubmit={data => {
+          onSubmit={(data) => {
             asignaturasApi.create(data).then(() => {
               setShowAsignaturaModal({ open: false, grado: null });
               refresh();
@@ -121,33 +150,53 @@ export default function GradosPage() {
       )}
 
       {editGrado && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="bg-white p-6 rounded-lg w-full max-w-md" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold mb-2">Asignaturas para {editGrado.nombre}</h3>
-            <div className="max-h-64 overflow-y-auto mb-4">
-              {asignaturas.map(a => (
-                <label key={a.id} className="block text-sm">
-                  <input
-                    type="checkbox"
-                    checked={selected.has(a.id)}
-                    onChange={() => toggleAsignatura(a.id)}
-                    className="mr-2"
-                  />
-                  {a.nombre}
-                </label>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-2xl p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Asignaturas para {editGrado.nombre}</h3>
+                <p className="text-sm text-gray-500 mt-1">Selecciona las asignaturas asociadas a este grado. Puedes eliminar individualmente las asignaturas.</p>
+              </div>
+            </div>
+
+            <div className="max-h-72 overflow-y-auto mb-4 space-y-2">
+              {asignaturas.map((a) => (
+                <div key={a.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-900 transition">
+                  <label className="flex items-center gap-3 flex-1">
+                    {singleSelector ? (
+                      <input type="radio" name={`asig-single-${editGrado.id}`} checked={selected.has(a.id)} onChange={() => setSelected(new Set([a.id]))} className="mr-2" />
+                    ) : (
+                      <input type="checkbox" checked={selected.has(a.id)} onChange={() => toggleAsignatura(a.id)} className="mr-2" />
+                    )}
+                    <div>
+                      <div className="text-sm font-medium text-gray-800 dark:text-gray-100">{a.nombre}</div>
+                      {a.siglas && <div className="text-xs text-gray-500">{a.siglas}</div>}
+                    </div>
+                  </label>
+
+                  {/* delete button removed per request */}
+                </div>
               ))}
             </div>
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={() => setEditGrado(null)}
-                className="px-3 py-1 border rounded"
-                disabled={loading}
-              >Cancelar</button>
-              <button
-                onClick={saveEdit}
-                className="px-3 py-1 bg-indigo-600 text-white rounded"
-                disabled={loading}
-              >Guardar</button>
+
+            <div className="flex justify-between items-center gap-3">
+              <div>
+                <button
+                  onClick={handleDeleteSelected}
+                  className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700 disabled:opacity-50"
+                  disabled={loading || selected.size === 0}
+                >
+                  Eliminar seleccionadas
+                </button>
+              </div>
+              <div className="flex gap-3">
+                <button onClick={() => setEditGrado(null)} className="px-4 py-2 border rounded-lg text-sm text-gray-700 hover:bg-gray-50" disabled={loading}>
+                  Cancelar
+                </button>
+                <button onClick={saveEdit} className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700" disabled={loading}>
+                  Guardar cambios
+                </button>
+              </div>
             </div>
           </div>
         </div>
