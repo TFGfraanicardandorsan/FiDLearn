@@ -124,6 +124,7 @@ public class SalasTokenService {
                 .claim("room", sala.getJitsiRoom())
                 .claim("moderator", asignacion.isModerador())
                 .claim("context", context)
+                .setHeaderParam("typ","JWT")
                 .signWith(signingKey)
                 .compact();
     }

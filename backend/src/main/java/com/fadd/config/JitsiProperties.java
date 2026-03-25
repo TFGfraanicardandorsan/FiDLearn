@@ -68,10 +68,6 @@ public class JitsiProperties {
     }
 
     public byte[] getSecretBytes() {
-        try {
-            return Base64.getDecoder().decode(secret);
-        } catch (IllegalArgumentException ex) {
-            return secret.getBytes(StandardCharsets.UTF_8);
-        }
+        return secret.getBytes(StandardCharsets.UTF_8);
     }
 }
