@@ -23,6 +23,10 @@ import type {
   Rubrica,
   Logro,
   Grado,
+  Sala,
+  SalaCreateRequest,
+  SalaTokenRequest,
+  SalaTokenResponse,
 } from '../types';
 
 // ===== Auth =====
@@ -253,3 +257,10 @@ export const archivosApi = {
   },
 };
 
+// ===== Salas =====
+export const salasApi = {
+  listarPorAsignatura: (asignaturaId: number) =>
+    api.get<Sala[]>(`/salas/asignaturas/${asignaturaId}`),
+  crear: (data: SalaCreateRequest) => api.post<Sala[]>('/salas', data),
+  generarToken: (data: SalaTokenRequest) => api.post<SalaTokenResponse>('/salas/token', data),
+};

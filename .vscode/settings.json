@@ -1,5 +1,17 @@
 {
     "java.compile.nullAnalysis.mode": "automatic",
     "java.configuration.updateBuildConfiguration": "automatic",
-    "java.debug.settings.onBuildFailureProceed": true
+    "java.debug.settings.onBuildFailureProceed": true,
+    "workbench.colorCustomizations": {
+    "activityBar.border": "#10f188",
+    "sideBar.border": "#10f188",
+    "panel.border": "#10f188",
+    "tab.activeBorder": "#10f188",
+    "titleBar.activeBackground": "#10f188",
+    "titleBar.inactiveBackground": "#10f188",
+    "titleBar.activeForeground": "#000000",
+    "activityBar.background": "#10f188",
+    "activityBar.foreground": "#000000",
+    "activityBar.inactiveForeground":"#000000"
+  }
 }
