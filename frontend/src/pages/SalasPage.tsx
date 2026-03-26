@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { asignaturasApi, salasApi } from '@/api/endpoints';
+import { asignaturasApi, salasApi, usuariosApi } from '@/api/endpoints';
 import {
   Asignatura,
   Sala,
   SalaCreateRequest,
   SalaTokenRequest,
   SalaTokenResponse,
+  Usuario,
 } from '../types';
 
-const JITSI_SCRIPT_URL = 'https://localhost:8443/external_api.js';
-const JITSI_DOMAIN = 'localhost:8443';
+const JITSI_SCRIPT_URL = 'http://localhost:8000/external_api.js';
+const JITSI_DOMAIN = 'localhost';
+// const JITSI_SCRIPT_URL = 'https://localhost:8443/external_api.js';
+// const JITSI_DOMAIN = 'localhost:8443';
+
+
 
 type ExternalJitsiApi = {
   addEventListener: (event: string, listener: () => void) => void;
@@ -38,11 +43,14 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
   const [tokenResponse, setTokenResponse] = useState<SalaTokenResponse | null>(null);
   const [embedUrl, setEmbedUrl] = useState<string | null>(null);
   const [selectedSalaId, setSelectedSalaId] = useState<number | null>(null);
-  const [selectedPersonaId, setSelectedPersonaId] = useState<number | null>(null);
   const [currentAsignaturaId, setCurrentAsignaturaId] = useState<number | null>(initialAsignaturaId);
   const salaSeleccionada = useMemo(
     () => salas.find((s) => s.id === selectedSalaId) ?? null,
     [salas, selectedSalaId]
+  );
+  const [usuarioPersona, setUsuarioPersona] = useState<Usuario | null>(null);
+  const asignacionActual = salaSeleccionada?.asignaciones.find((asignacion) =>
+    usuarioPersona ? asignacion.personaId === usuarioPersona.id : false
   );
 
   const navigate = useNavigate();
@@ -74,25 +82,25 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
     if (!currentAsignaturaId) {
       setSalas([]);
       setSelectedSalaId(null);
-      setSelectedPersonaId(null);
       return;
     }
     salasApi.listarPorAsignatura(currentAsignaturaId).then((res) => {
       setSalas(res.data);
-      if (res.data.length) {
-        const primeraSala = res.data[0];
-        setSelectedSalaId(primeraSala.id);
-        if (primeraSala.asignaciones.length) {
-          setSelectedPersonaId(primeraSala.asignaciones[0].personaId);
+      console.log('Salas cargadas', res.data);
+        if (res.data.length) {
+          setSelectedSalaId(res.data[0].id);
         } else {
-          setSelectedPersonaId(null);
-        }
-      } else {
-        setSelectedSalaId(null);
-        setSelectedPersonaId(null);
+          setSelectedSalaId(null);
       }
     });
   }, [currentAsignaturaId]);
+
+  useEffect(() => {
+    usuariosApi
+      .me()
+      .then((res) => setUsuarioPersona(res.data))
+      .catch(() => setUsuarioPersona(null));
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -153,51 +161,96 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
       return undefined;
     }
 
-    const api = new window.JitsiMeetExternalAPI(JITSI_DOMAIN, {
-      roomName: tokenResponse.jitsiRoom,
-      parentNode: jitsiContainerRef.current,
-      jwt: tokenResponse.token,
-      interfaceConfigOverwrite: {
-        TOOLBAR_BUTTONS: [
-          'microphone',
-          'camera',
-          'closedcaptions',
-          'desktop',
-          'fullscreen',
-          'fodeviceselection',
-          'hangup',
-          'profile',
-          'chat',
-          'recording',
-          'livestreaming',
-          // 'etherpad',
-          'sharedvideo',
-          'settings',
-          'raisehand',
-          'videoquality',
-          'filmstrip',
-          // 'invite',
-          'feedback',
-          'stats',
-          'shortcuts',
-          'tileview',
-          'videobackgroundblur',
-          // 'download',
-          'help',
-          'mute-everyone',
-        ],
-        SHOW_JITSI_WATERMARK: false,
-        SHOW_WATERMARK_FOR_GUESTS: false,
-        DEFAULT_REMOTE_DISPLAY_NAME: 'Estudiante',
-        FILM_STRIP_MAX_HEIGHT: 120,
-      },
-      configOverwrite: {
-        disableDeepLinking: true,
-        prejoinPageEnabled: false,
-        startWithAudioMuted: true,
-        startWithVideoMuted: true,
-      },
-    });
+   const api = new window.JitsiMeetExternalAPI('localhost', {
+  roomName: tokenResponse.jitsiRoom,
+  parentNode: jitsiContainerRef.current,
+  jwt: tokenResponse.token,
+  interfaceConfigOverwrite: {
+    TOOLBAR_BUTTONS: [
+      'microphone',
+      'camera',
+      'closedcaptions',
+      'desktop',
+      'fullscreen',
+      'fodeviceselection',
+      'hangup',
+      'profile',
+      'chat',
+      'recording',
+      'livestreaming',
+      'sharedvideo',
+      'settings',
+      'raisehand',
+      'videoquality',
+      'filmstrip',
+      'feedback',
+      'stats',
+      'shortcuts',
+      'tileview',
+      'videobackgroundblur',
+      'help',
+      'mute-everyone',
+      'polls',
+    ],
+    FILM_STRIP_MAX_HEIGHT: 120,
+  },
+  configOverwrite: {
+    websocket: 'ws://localhost:8000/xmpp-websocket',
+    websocketKeepAlive: true,
+    websocketUseTLS: false,
+    disableDeepLinking: true,
+    prejoinPageEnabled: false,
+    startWithAudioMuted: true,
+    startWithVideoMuted: true,
+  },
+});
+    // CON HTTPS
+    // const api = new window.JitsiMeetExternalAPI(JITSI_DOMAIN, {
+    //   roomName: tokenResponse.jitsiRoom,
+    //   parentNode: jitsiContainerRef.current,
+    //   jwt: tokenResponse.token,
+    //   interfaceConfigOverwrite: {
+    //     TOOLBAR_BUTTONS: [
+    //       'microphone',
+    //       'camera',
+    //       'closedcaptions',
+    //       'desktop',
+    //       'fullscreen',
+    //       'fodeviceselection',
+    //       'hangup',
+    //       'profile',
+    //       'chat',
+    //       'recording',
+    //       'livestreaming',
+    //       // 'etherpad',
+    //       'sharedvideo',
+    //       'settings',
+    //       'raisehand',
+    //       'videoquality',
+    //       'filmstrip',
+    //       // 'invite',
+    //       'feedback',
+    //       'stats',
+    //       'shortcuts',
+    //       'tileview',
+    //       'videobackgroundblur',
+    //       // 'download',
+    //       'help',
+    //       'mute-everyone',
+    //     ],
+    //     SHOW_JITSI_WATERMARK: false,
+    //     SHOW_WATERMARK_FOR_GUESTS: false,
+    //     DEFAULT_REMOTE_DISPLAY_NAME: 'Estudiante',
+    //     FILM_STRIP_MAX_HEIGHT: 120,
+    //   },
+    //   configOverwrite: {
+    //     disableDeepLinking: true,
+    //     prejoinPageEnabled: false,
+    //     startWithAudioMuted: true,
+    //     startWithVideoMuted: true,
+    //   },
+    // });
+
 
     const handleReadyToClose = () => {
       setCallClosed(true);
@@ -228,54 +281,67 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
   }, [scriptState, tokenResponse, navigate]);
 
   const handleToken = useCallback(async () => {
-    if (!selectedSalaId || !selectedPersonaId) {
+    const personaId = usuarioPersona?.id;
+    if (!selectedSalaId || !personaId || !asignacionActual) {
       return;
     }
+    console.log('Solicitando token', {
+      salaId: selectedSalaId,
+      personaId,
+      salaSeleccionadaJitsi: salaSeleccionada?.jitsiRoom,
+      asignacionActual,
+    });
     const payload: SalaTokenRequest = {
       salaId: selectedSalaId,
-      personaId: selectedPersonaId,
+      personaId,
     };
     const {
       data,
     } = await salasApi.generarToken(payload);
+    console.log('Token generado', data);
     const encodedToken = encodeURIComponent(data.token);
     setTokenResponse(data);
     setCallClosed(false);
-    setEmbedUrl(`https://localhost:8443/${data.jitsiRoom}?jwt=${encodedToken}`);
+    setEmbedUrl(`http://localhost:8000/${data.jitsiRoom}?jwt=${encodedToken}`);
+    // setEmbedUrl(`https://localhost:8443/${data.jitsiRoom}?jwt=${encodedToken}`);
+
     setScriptError(null);
-  }, [selectedSalaId, selectedPersonaId]);
+  }, [selectedSalaId, usuarioPersona, asignacionActual]);
 
-  const handleCopyLink = useCallback(() => {
-    if (!embedUrl) {
-      return;
-    }
-    navigator.clipboard.writeText(embedUrl);
-  }, [embedUrl]);
+  // const handleCopyLink = useCallback(() => {
+  //   if (!embedUrl) {
+  //     return;
+  //   }
+  //   navigator.clipboard.writeText(embedUrl);
+  // }, [embedUrl]);
 
-  const handleOpenLink = useCallback(() => {
-    if (!embedUrl) {
-      return;
-    }
-    window.open(embedUrl, '_blank', 'noopener,noreferrer');
-  }, [embedUrl]);
+  // const handleOpenLink = useCallback(() => {
+  //   if (!embedUrl) {
+  //     return;
+  //   }
+  //   window.open(embedUrl, '_blank', 'noopener,noreferrer');
+  // }, [embedUrl]);
 
-  const isSelectionReady = Boolean(selectedSalaId && selectedPersonaId);
+  const estaAsignado = Boolean(asignacionActual);
+  const isSelectionReady = Boolean(selectedSalaId && usuarioPersona && estaAsignado);
   const meetingStatusLabel = tokenResponse
     ? 'Sala lista para tu equipo'
     : 'Genera el token para abrir la sala';
   const callCardStatusLabel = callClosed ? 'Sala cerrada' : meetingStatusLabel;
+  const isModeradorToken = Boolean(tokenResponse?.moderador);
+  const roleBadge = tokenResponse
+    ? isModeradorToken
+      ? { label: 'Moderador', color: 'border-emerald-400 bg-emerald-500/20 text-emerald-300' }
+      : { label: 'Alumno', color: 'border-sky-400 bg-sky-500/20 text-sky-300' }
+    : { label: 'Sin token', color: 'border-amber-400 bg-amber-500/20 text-amber-300' };
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
         <header className="flex flex-col gap-3 rounded-3xl border border-white/5 bg-gradient-to-br from-slate-900/80 to-slate-900/40 p-6 shadow-2xl shadow-emerald-500/10">
-          <p className="text-xs uppercase tracking-[0.6em] text-slate-400">Estudio</p>
-          <h1 className="text-4xl font-semibold leading-tight text-white">
-            Salas JWT protegidas
-          </h1>
+          <h1 className="text-4xl font-semibold leading-tight text-white">Salas</h1>
           <p className="max-w-3xl text-lg text-slate-300">
-            Crea y comparte sesiones privadas con Jitsi utilizando tokens personalizados. Cuando
-            cierres la sala volverás directamente a FiDLearn y nadie podrá entrar sin tu JWT.
+            Unete a una sala para iniciar la llamada en vivo. Solo las personas asignadas a la sala podrán generar el token de acceso.
           </p>
           <div className="flex flex-wrap items-center gap-4 text-sm text-slate-300">
             <span className="flex items-center gap-2 text-slate-200">
@@ -351,31 +417,52 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
                 </div>
               </div>
               {salaSeleccionada && (
-                <div className="space-y-4">
-                  <label className="block text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
-                    Persona asignada
-                  </label>
-                  <div className="rounded-2xl border border-white/10 bg-slate-900/70 px-3 py-1">
-                    <select
-                      className="w-full bg-transparent px-1 py-2 text-sm font-medium text-white outline-none"
-                      value={selectedPersonaId ?? ''}
-                      disabled={salaSeleccionada.asignaciones.length === 0}
-                      onChange={(event) => setSelectedPersonaId(Number(event.target.value))}
-                    >
-                      <option value="" disabled>
-                        {salaSeleccionada.asignaciones.length === 0
-                          ? 'No hay asignaciones'
-                          : 'Selecciona una persona'}
-                      </option>
-                      {salaSeleccionada.asignaciones.map((asignacion) => (
-                        <option key={asignacion.personaId} value={asignacion.personaId}>
-                          {asignacion.personaNombre} ({asignacion.rol})
-                        </option>
-                      ))}
-                    </select>
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
+                    Se genera el token con tu identidad
+                  </p>
+                  <div className="rounded-2xl border border-white/10 bg-slate-900/70 px-3 py-3 text-sm text-slate-300">
+                    {usuarioPersona ? (
+                      <>
+                        <div className="flex items-baseline gap-2">
+                          <span>
+                            {usuarioPersona.nombre} {usuarioPersona.apellido}
+                          </span>
+                          <span className="text-xs uppercase tracking-[0.2em] text-slate-500">
+                            ({usuarioPersona.role})
+                          </span>
+                        </div>
+                        {estaAsignado ? (
+                          <p className="text-xs text-emerald-300">
+                            {asignacionActual?.rol} · estado {asignacionActual?.estado}
+                          </p>
+                        ) : (
+                          <p className="text-xs text-amber-300">
+                            No estás asignado a esta sala. Pide al docente que te agregue o elige otra sala.
+                          </p>
+                        )}
+                        {tokenResponse && (
+                          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
+                            {isModeradorToken ? 'Eres moderador' : 'Acceso como estudiante'}
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <p className="text-xs text-slate-500">Cargando tu asignación...</p>
+                    )}
                   </div>
                 </div>
               )}
+              <div className="flex items-center gap-2">
+                <span
+                  className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] ${roleBadge.color}`}
+                >
+                  {roleBadge.label}
+                </span>
+                {tokenResponse && (
+                  <p className="text-xs text-slate-400">Badge actualizado justo antes de iniciar Jitsi.</p>
+                )}
+              </div>
               <button
                 type="button"
                 className={
@@ -452,7 +539,7 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
                 ))}
               </ul>
             </section>
-
+            {/* ADMIN */}
             <CrearSalaForm />
           </div>
 
@@ -476,10 +563,6 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
                 </div>
               )}
             </div>
-            <p className="mt-4 text-xs text-slate-400">
-              Cuando cierres la sala, volverás automáticamente al panel de salas. Jicofo solo acepta
-              entradas con tu JWT.
-            </p>
           </div>
         </div>
       </div>
@@ -487,6 +570,7 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
   );
 }
 
+//ADMIN COMPONENT - SOLO PARA TESTEO DE CREACION DE SALAS
 export function CrearSalaForm() {
   const [tituloBase, setTituloBase] = useState('Estudio');
   const [porcentaje, setPorcentaje] = useState(30);
@@ -494,12 +578,14 @@ export function CrearSalaForm() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const payload: SalaCreateRequest = {
-      asignaturaId: 1,
+      asignaturaId: 3,
       profesorId: 5,
       porcentajeSalas: porcentaje,
       horaInicio: '2026-03-18T10:00:00',
       horaFin: '2026-03-18T12:00:00',
       tituloBase,
+      capacidadPorSala:12,
+      alumnosEstimados: 30,
     };
     const { data } = await salasApi.crear(payload);
     console.log('Salas creadas', data);

@@ -45,18 +45,22 @@ public class SalasService {
 
         List<Salas> creadas = new ArrayList<>();
 
-        Salas salaProfesor = construirSalaBase(request, asignatura, profesor, true);
+        Salas salaProfesor = construirSalaBase(request, asignatura, profesor,
+            String.format("Clase %s", request.getTituloBase()));
         salaProfesor.setEstado(Salas.EstadoSala.ABIERTA);
         salaProfesor.setEsSalaProfesor(true);
-        creadas.add(salasRepository.save(salaProfesor));
+        Salas guardadaProfesor = salasRepository.save(salaProfesor);
+        asignarParticipantes(guardadaProfesor, profesor, asignatura.getEstudiantes());
+        creadas.add(guardadaProfesor);
 
         for (int i = 0; i < salasEstudio - 1; i++) {
-            Salas salaEstudio = construirSalaBase(request, asignatura, profesor, false);
+                    Salas salaEstudio = construirSalaBase(request, asignatura, profesor,
+                        String.format("Estudio %d", i + 1));
             salaEstudio.setEstado(Salas.EstadoSala.CREADA);
             salaEstudio.setEsSalaProfesor(false);
-            salaEstudio.setTitulo(
-                    InputSanitizer.sanitize(String.format("%s - Estudio %d", request.getTituloBase(), i + 1)));
-            creadas.add(salasRepository.save(salaEstudio));
+            Salas guardadaEstudio = salasRepository.save(salaEstudio);
+            asignarParticipantes(guardadaEstudio, profesor, asignatura.getEstudiantes());
+            creadas.add(guardadaEstudio);
         }
 
         return creadas.stream()
@@ -80,16 +84,15 @@ public class SalasService {
     }
 
     private Salas construirSalaBase(SalaCreateRequestDTO request, Asignatura asignatura,
-                                    Persona profesor, boolean esProfesor) {
+                                    Persona profesor, String titulo) {
         Salas sala = new Salas();
-        sala.setTitulo(
-                InputSanitizer.sanitize(esProfesor ? request.getTituloBase() : request.getTituloBase() + " (estudio)"));
+        sala.setTitulo(InputSanitizer.sanitize(titulo));
         sala.setCapacidad(Optional.ofNullable(request.getCapacidadPorSala()).orElse(10));
         sala.setPorcentajeActivo(request.getPorcentajeSalas());
         sala.setHoraInicio(request.getHoraInicio());
         sala.setHoraFin(request.getHoraFin());
         sala.setAulaVirtual(InputSanitizer.sanitize("Virtual " + UUID.randomUUID()));
-        sala.setJitsiRoom(String.format("fidlearn-%d-%s",
+        sala.setJitsiRoom(String.format("FiDLearn-%d-%s",
                 asignatura.getId(), UUID.randomUUID().toString().substring(0, 8)));
         sala.setAsignatura(asignatura);
         sala.setProfesor(profesor);
@@ -99,6 +102,31 @@ public class SalasService {
     private SalaDTO toDTO(Salas sala) {
         List<AsignacionSalas> asignaciones = asignacionRepository.findBySalaId(sala.getId());
         return toDTO(sala, asignaciones);
+    }
+
+    private void asignarParticipantes(Salas sala, Persona profesor, List<Persona> estudiantes) {
+        if (profesor != null) {
+            crearAsignacion(sala, profesor, profesor.getRole(), true, AsignacionSalas.EstadoAsignacion.UNIDO);
+        }
+        if (estudiantes != null) {
+            for (Persona estudiante : estudiantes) {
+                crearAsignacion(sala, estudiante, estudiante.getRole(), false, AsignacionSalas.EstadoAsignacion.UNIDO);
+            }
+        }
+    }
+
+    private void crearAsignacion(Salas sala, Persona persona, Usuarios.Role rol, boolean moderador,
+            AsignacionSalas.EstadoAsignacion estado) {
+        if (persona == null) {
+            return;
+        }
+        AsignacionSalas asignacion = new AsignacionSalas();
+        asignacion.setSala(sala);
+        asignacion.setPersona(persona);
+        asignacion.setRol(rol);
+        asignacion.setModerador(moderador);
+        asignacion.setEstado(estado);
+        asignacionRepository.save(asignacion);
     }
 
     private SalaDTO toDTO(Salas sala, List<AsignacionSalas> asignaciones) {

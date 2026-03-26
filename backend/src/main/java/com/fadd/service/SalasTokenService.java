@@ -102,17 +102,28 @@ public class SalasTokenService {
 
     private String generarJwt(Salas sala, Persona persona, AsignacionSalas asignacion,
             Instant ahora, Instant expiracion) {
+
+        // Construimos el mapa de usuario, incluyendo el rol de moderador
         Map<String, Object> user = new HashMap<>();
         user.put("name", persona.getNombreCompleto());
         user.put("id", persona.getId());
+        user.put("role", asignacion.isModerador() ? "moderator" : "participant");
+        user.put("moderator", asignacion.isModerador()); // ← CLAVE PARA JITSI
         Optional.ofNullable(persona.getEmail()).ifPresent(email -> user.put("email", email));
         Optional.ofNullable(persona.getAvatar()).ifPresent(avatar -> user.put("avatar", avatar));
 
+        // Contexto de la app
         Map<String, Object> context = new HashMap<>();
         context.put("user", user);
         context.put("app", Map.of("name", jitsiProperties.getAppName()));
-        LOG.info("Signing JWT for room={} issuer={} aud={}", sala.getJitsiRoom(), jitsiProperties.getAppId(),
+        context.put("roomType", sala.getEsSalaProfesor() ? "CLASSROOM" : "STUDY");
+
+        LOG.info("Signing JWT for room={} issuer={} aud={}",
+                sala.getJitsiRoom(),
+                jitsiProperties.getAppId(),
                 jitsiProperties.getDomain());
+
+        // Construimos el token JWT
         return Jwts.builder()
                 .claim("iss", jitsiProperties.getAppId())
                 .claim("sub", jitsiProperties.getDomain())
@@ -122,9 +133,8 @@ public class SalasTokenService {
                 .claim("exp", Date.from(expiracion))
                 .claim("aud", "jitsi")
                 .claim("room", sala.getJitsiRoom())
-                .claim("moderator", asignacion.isModerador())
                 .claim("context", context)
-                .setHeaderParam("typ","JWT")
+                .setHeaderParam("typ", "JWT")
                 .signWith(signingKey)
                 .compact();
     }
