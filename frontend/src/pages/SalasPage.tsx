@@ -1,20 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { asignaturasApi, salasApi, usuariosApi } from '@/api/endpoints';
-import {
-  Asignatura,
-  Sala,
-  SalaCreateRequest,
-  SalaTokenRequest,
-  SalaTokenResponse,
-  Usuario,
-} from '../types';
+import { Asignatura, Sala, SalaCreateRequest, SalaTokenRequest,SalaTokenResponse,Usuario} from '../types';
 
 const JITSI_SCRIPT_URL = 'http://localhost:8000/external_api.js';
 const JITSI_DOMAIN = 'localhost';
 // const JITSI_SCRIPT_URL = 'https://localhost:8443/external_api.js';
 // const JITSI_DOMAIN = 'localhost:8443';
-
 
 
 type ExternalJitsiApi = {
@@ -36,8 +28,7 @@ declare global {
 export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
   const params = useParams<{ id?: string }>();
   const resolvedParamId = params.id ? Number(params.id) : null;
-  const initialAsignaturaId =
-    asignaturaId ?? (Number.isNaN(resolvedParamId ?? NaN) ? null : resolvedParamId);
+  const initialAsignaturaId = asignaturaId ?? (Number.isNaN(resolvedParamId ?? NaN) ? null : resolvedParamId);
   const [asignaturas, setAsignaturas] = useState<Asignatura[]>([]);
   const [salas, setSalas] = useState<Sala[]>([]);
   const [tokenResponse, setTokenResponse] = useState<SalaTokenResponse | null>(null);
@@ -308,20 +299,6 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
     setScriptError(null);
   }, [selectedSalaId, usuarioPersona, asignacionActual]);
 
-  // const handleCopyLink = useCallback(() => {
-  //   if (!embedUrl) {
-  //     return;
-  //   }
-  //   navigator.clipboard.writeText(embedUrl);
-  // }, [embedUrl]);
-
-  // const handleOpenLink = useCallback(() => {
-  //   if (!embedUrl) {
-  //     return;
-  //   }
-  //   window.open(embedUrl, '_blank', 'noopener,noreferrer');
-  // }, [embedUrl]);
-
   const estaAsignado = Boolean(asignacionActual);
   const isSelectionReady = Boolean(selectedSalaId && usuarioPersona && estaAsignado);
   const meetingStatusLabel = tokenResponse
@@ -489,25 +466,6 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
                 <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Enlace JWT</p>
                 <p className="truncate text-sm text-slate-100">{embedUrl ?? 'Sin enlace generado'}</p>
               </div>
-              {/* <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={handleOpenLink}
-                  disabled={!embedUrl}
-                  className="flex-1 min-w-[140px] rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white transition hover:bg-white/20 disabled:opacity-50"
-                >
-                  Abrir en nueva pestaña
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCopyLink}
-                  disabled={!embedUrl}
-                  className="flex-1 min-w-[140px] rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white transition hover:bg-white/20 disabled:opacity-50"
-                >
-                  Copiar enlace
-                </button>
-              </div>
-              */}
               <p className="text-xs text-slate-400">
                 Solo funciona con el JWT generado. Si pierdes el enlace, vuelve a generar el token.
               </p> 
