@@ -7,8 +7,8 @@ const JITSI_SCRIPT_URL = 'https://localhost:8443/external_api.js';
 const JITSI_DOMAIN = 'localhost:8443';
 
 type ExternalJitsiApi = {
-  addEventListener: (event: string, listener: () => void) => void;
-  removeEventListener: (event: string, listener: () => void) => void;
+  addEventListener: (event: string, listener: (payload?: any) => void) => void;
+  removeEventListener: (event: string, listener: (payload?: any) => void) => void;
   executeCommand: (command: string, ...args: unknown[]) => void;
   dispose: () => void;
 };
@@ -36,7 +36,9 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
   const [usuarioPersona, setUsuarioPersona] = useState<Usuario | null>(null);
   const asignacionActual = salaSeleccionada?.asignaciones.find((asignacion) => usuarioPersona ? asignacion.personaId === usuarioPersona.id : false);
   const jitsiContainerRef = useRef<HTMLDivElement>(null);
+  const jitsiApiRef = useRef<ExternalJitsiApi | null>(null);
   const [jitsiReady, setJitsiReady] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const [scriptState, setScriptState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [scriptError, setScriptError] = useState<string | null>(null);
   const [callClosed, setCallClosed] = useState(false);
@@ -48,6 +50,39 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
   useEffect(() => {
     asignaturasApi.getAll().then((res) => setAsignaturas(res.data));
   }, []);
+
+  // Listen for postMessage events from the Jitsi iframe to detect termination earlier
+  useEffect(() => {
+    const onMessage = (ev: MessageEvent) => {
+      try {
+        const payload = typeof ev.data === 'string' ? ev.data : JSON.stringify(ev.data || '');
+        if (!payload) return;
+        if (/readyToClose|terminated|the meeting has been terminated|endConferenceForAll|videoConferenceLeft/i.test(payload)) {
+          setCallClosed(true);
+          try {
+            if (jitsiApiRef.current) {
+              jitsiApiRef.current.executeCommand && jitsiApiRef.current.executeCommand('hangup');
+              jitsiApiRef.current.dispose && jitsiApiRef.current.dispose();
+            }
+          } catch (e) {
+            /* ignore */
+          }
+          try {
+            if (jitsiContainerRef.current) jitsiContainerRef.current.innerHTML = '';
+          } catch (e) {
+            /* ignore */
+          }
+          setJitsiReady(false);
+        }
+      } catch (e) {
+        /* ignore */
+      }
+    };
+
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
 
   useEffect(() => {
     if (asignaturaId && asignaturaId !== currentAsignaturaId) {
@@ -188,9 +223,11 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
         startWithVideoMuted: true,
       },
     });
+    jitsiApiRef.current = api;
 
     const handleReadyToClose = () => {
       setCallClosed(true);
+      // attempt to auto-close any 'meeting terminated' modal in the parent DOM
       try {
         api.executeCommand && api.executeCommand('hangup');
       } catch (e) {
@@ -206,6 +243,7 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
     };
     const handleConferenceLeft = () => {
       setCallClosed(true);
+      // attempt to auto-close any 'meeting terminated' modal in the parent DOM
       try {
         api.executeCommand && api.executeCommand('hangup');
       } catch (e) {
@@ -227,17 +265,57 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
     api.addEventListener('readyToClose', handleReadyToClose);
     api.addEventListener('videoConferenceLeft', handleConferenceLeft);
     api.addEventListener('videoConferenceJoined', handleJoined);
+    api.addEventListener('recordingStatusChanged', (payload) => {
+      try {
+        setIsRecording(Boolean(payload?.on));
+      } catch (e) {
+        setIsRecording(false);
+      }
+    });
 
     return () => {
-      api.removeEventListener('readyToClose', handleReadyToClose);
-      api.removeEventListener('videoConferenceLeft', handleConferenceLeft);
-      api.removeEventListener('videoConferenceJoined', handleJoined);
-      api.executeCommand('hangup');
-      api.dispose();
+      try {
+        api.removeEventListener('readyToClose', handleReadyToClose);
+        api.removeEventListener('videoConferenceLeft', handleConferenceLeft);
+        api.removeEventListener('videoConferenceJoined', handleJoined);
+      } catch (e) {
+        /* ignore */
+      }
+      try {
+        api.executeCommand && api.executeCommand('hangup');
+      } catch (e) {
+        /* ignore */
+      }
+      try {
+        api.dispose && api.dispose();
+      } catch (e) {
+        /* ignore */
+      }
+      jitsiApiRef.current = null;
       setJitsiReady(false);
       setCallClosed(false);
     };
   }, [scriptState, tokenResponse]);
+
+  const handleStartRecording = () => {
+    const api = jitsiApiRef.current;
+    if (!api) return;
+    try {
+      api.executeCommand('startRecording', { mode: 'file' });
+    } catch (e) {
+      console.error('startRecording error', e);
+    }
+  };
+
+  const handleStopRecording = () => {
+    const api = jitsiApiRef.current;
+    if (!api) return;
+    try {
+      api.executeCommand('stopRecording', 'file');
+    } catch (e) {
+      console.error('stopRecording error', e);
+    }
+  };
 
   const handleToken = useCallback(async () => {
     const personaId = usuarioPersona?.id;
@@ -478,6 +556,33 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
                   callClosed ? 'bg-rose-500' : tokenResponse ? 'bg-emerald-400' : 'bg-amber-400'
                 }`}
               />
+            </div>
+            {/* Controles adicionales: grabación */}
+            <div className="mt-4 flex items-center gap-3">
+              {tokenResponse && isModeradorToken && (
+                <>
+                  {isRecording ? (
+                    <button
+                      onClick={handleStopRecording}
+                      disabled={!jitsiReady}
+                      className="px-3 py-2 rounded-lg bg-rose-500 text-white text-sm disabled:opacity-50"
+                    >
+                      Detener grabación
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleStartRecording}
+                      disabled={!jitsiReady}
+                      className="px-3 py-2 rounded-lg bg-emerald-500 text-white text-sm disabled:opacity-50"
+                    >
+                      Iniciar grabación
+                    </button>
+                  )}
+                  <span className="text-sm text-slate-300">
+                    {isRecording ? 'Grabando…' : 'No grabando'}
+                  </span>
+                </>
+              )}
             </div>
             <div className="mt-6 h-[520px] rounded-2xl border border-white/10 bg-black/60 relative">
               {callClosed ? (
