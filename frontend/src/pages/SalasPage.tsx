@@ -35,12 +35,15 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
   );
   const [usuarioPersona, setUsuarioPersona] = useState<Usuario | null>(null);
   const asignacionActual = salaSeleccionada?.asignaciones.find((asignacion) => usuarioPersona ? asignacion.personaId === usuarioPersona.id : false);
-  const navigate = useNavigate();
   const jitsiContainerRef = useRef<HTMLDivElement>(null);
   const [jitsiReady, setJitsiReady] = useState(false);
   const [scriptState, setScriptState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [scriptError, setScriptError] = useState<string | null>(null);
   const [callClosed, setCallClosed] = useState(false);
+  const messages: Record<string, string> = {
+    en: 'Thanks for joining the call.',
+    es: 'Gracias por unirte a la llamada.',
+  };
 
   useEffect(() => {
     asignaturasApi.getAll().then((res) => setAsignaturas(res.data));
@@ -188,11 +191,33 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
 
     const handleReadyToClose = () => {
       setCallClosed(true);
-      navigate('/salas');
+      try {
+        api.executeCommand && api.executeCommand('hangup');
+      } catch (e) {
+        /* ignore */
+      }
+      try {
+        api.dispose && api.dispose();
+      } catch (e) {
+        /* ignore */
+      }
+      if (jitsiContainerRef.current) jitsiContainerRef.current.innerHTML = '';
+      setJitsiReady(false);
     };
     const handleConferenceLeft = () => {
       setCallClosed(true);
-      navigate('/salas');
+      try {
+        api.executeCommand && api.executeCommand('hangup');
+      } catch (e) {
+        /* ignore */
+      }
+      try {
+        api.dispose && api.dispose();
+      } catch (e) {
+        /* ignore */
+      }
+      if (jitsiContainerRef.current) jitsiContainerRef.current.innerHTML = '';
+      setJitsiReady(false);
     };
     const handleJoined = () => {
       setCallClosed(false);
@@ -212,7 +237,7 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
       setJitsiReady(false);
       setCallClosed(false);
     };
-  }, [scriptState, tokenResponse, navigate]);
+  }, [scriptState, tokenResponse]);
 
   const handleToken = useCallback(async () => {
     const personaId = usuarioPersona?.id;
@@ -455,7 +480,21 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
               />
             </div>
             <div className="mt-6 h-[520px] rounded-2xl border border-white/10 bg-black/60 relative">
-              <div ref={jitsiContainerRef} className="h-full w-full" />
+              {callClosed ? (
+                <div className="min-h-[520px] flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-slate-900/80 text-center p-6">
+                  <p
+                    className="text-2xl font-semibold text-white"
+                    dangerouslySetInnerHTML={{
+                      __html:
+                        messages[(navigator.language || 'en').split('-')[0]] ||
+                        messages['en'],
+                    }}
+                  />
+                  <p className="text-sm text-slate-400">Gracias por usar FiDLearn</p>
+                </div>
+              ) : (
+                <div ref={jitsiContainerRef} className="h-full w-full" />
+              )}
               {scriptError && (
                 <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/80 text-center text-sm text-rose-300">
                   {scriptError}
