@@ -3,11 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { asignaturasApi, salasApi, usuariosApi } from '@/api/endpoints';
 import { Asignatura, Sala, SalaCreateRequest, SalaTokenRequest,SalaTokenResponse,Usuario} from '../types';
 
-const JITSI_SCRIPT_URL = 'http://localhost:8000/external_api.js';
-const JITSI_DOMAIN = 'localhost';
-// const JITSI_SCRIPT_URL = 'https://localhost:8443/external_api.js';
-// const JITSI_DOMAIN = 'localhost:8443';
-
+const JITSI_SCRIPT_URL = 'https://localhost:8443/external_api.js';
+const JITSI_DOMAIN = 'localhost:8443';
 
 type ExternalJitsiApi = {
   addEventListener: (event: string, listener: () => void) => void;
@@ -18,10 +15,7 @@ type ExternalJitsiApi = {
 
 declare global {
   interface Window {
-    JitsiMeetExternalAPI?: new (
-      domain: string,
-      options: Record<string, unknown>
-    ) => ExternalJitsiApi;
+    JitsiMeetExternalAPI?: new ( domain: string, options: Record<string, unknown>) => ExternalJitsiApi;
   }
 }
 
@@ -40,10 +34,7 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
     [salas, selectedSalaId]
   );
   const [usuarioPersona, setUsuarioPersona] = useState<Usuario | null>(null);
-  const asignacionActual = salaSeleccionada?.asignaciones.find((asignacion) =>
-    usuarioPersona ? asignacion.personaId === usuarioPersona.id : false
-  );
-
+  const asignacionActual = salaSeleccionada?.asignaciones.find((asignacion) => usuarioPersona ? asignacion.personaId === usuarioPersona.id : false);
   const navigate = useNavigate();
   const jitsiContainerRef = useRef<HTMLDivElement>(null);
   const [jitsiReady, setJitsiReady] = useState(false);
@@ -152,96 +143,48 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
       return undefined;
     }
 
-   const api = new window.JitsiMeetExternalAPI('localhost', {
-  roomName: tokenResponse.jitsiRoom,
-  parentNode: jitsiContainerRef.current,
-  jwt: tokenResponse.token,
-  interfaceConfigOverwrite: {
-    TOOLBAR_BUTTONS: [
-      'microphone',
-      'camera',
-      'closedcaptions',
-      'desktop',
-      'fullscreen',
-      'fodeviceselection',
-      'hangup',
-      'profile',
-      'chat',
-      'recording',
-      'livestreaming',
-      'sharedvideo',
-      'settings',
-      'raisehand',
-      'videoquality',
-      'filmstrip',
-      'feedback',
-      'stats',
-      'shortcuts',
-      'tileview',
-      'videobackgroundblur',
-      'help',
-      'mute-everyone',
-      'polls',
-    ],
-    FILM_STRIP_MAX_HEIGHT: 120,
-  },
-  configOverwrite: {
-    websocket: 'ws://localhost:8000/xmpp-websocket',
-    websocketKeepAlive: true,
-    websocketUseTLS: false,
-    disableDeepLinking: true,
-    prejoinPageEnabled: false,
-    startWithAudioMuted: true,
-    startWithVideoMuted: true,
-  },
-});
-    // CON HTTPS
-    // const api = new window.JitsiMeetExternalAPI(JITSI_DOMAIN, {
-    //   roomName: tokenResponse.jitsiRoom,
-    //   parentNode: jitsiContainerRef.current,
-    //   jwt: tokenResponse.token,
-    //   interfaceConfigOverwrite: {
-    //     TOOLBAR_BUTTONS: [
-    //       'microphone',
-    //       'camera',
-    //       'closedcaptions',
-    //       'desktop',
-    //       'fullscreen',
-    //       'fodeviceselection',
-    //       'hangup',
-    //       'profile',
-    //       'chat',
-    //       'recording',
-    //       'livestreaming',
-    //       // 'etherpad',
-    //       'sharedvideo',
-    //       'settings',
-    //       'raisehand',
-    //       'videoquality',
-    //       'filmstrip',
-    //       // 'invite',
-    //       'feedback',
-    //       'stats',
-    //       'shortcuts',
-    //       'tileview',
-    //       'videobackgroundblur',
-    //       // 'download',
-    //       'help',
-    //       'mute-everyone',
-    //     ],
-    //     SHOW_JITSI_WATERMARK: false,
-    //     SHOW_WATERMARK_FOR_GUESTS: false,
-    //     DEFAULT_REMOTE_DISPLAY_NAME: 'Estudiante',
-    //     FILM_STRIP_MAX_HEIGHT: 120,
-    //   },
-    //   configOverwrite: {
-    //     disableDeepLinking: true,
-    //     prejoinPageEnabled: false,
-    //     startWithAudioMuted: true,
-    //     startWithVideoMuted: true,
-    //   },
-    // });
-
+    const api = new window.JitsiMeetExternalAPI(JITSI_DOMAIN, {
+      roomName: tokenResponse.jitsiRoom,
+      parentNode: jitsiContainerRef.current,
+      jwt: tokenResponse.token,
+      interfaceConfigOverwrite: {
+        TOOLBAR_BUTTONS: [
+          'microphone',
+          'camera',
+          'closedcaptions',
+          'desktop',
+          'fullscreen',
+          'fodeviceselection',
+          'hangup',
+          'profile',
+          'chat',
+          'recording',
+          'livestreaming',
+          // 'etherpad',
+          'sharedvideo',
+          'settings',
+          'raisehand',
+          'videoquality',
+          'filmstrip',
+          // 'invite',
+          'feedback',
+          'stats',
+          'shortcuts',
+          'tileview',
+          'videobackgroundblur',
+          // 'download',
+          'help',
+          'mute-everyone',
+        ],
+        FILM_STRIP_MAX_HEIGHT: 120,
+      },
+      configOverwrite: {
+        disableDeepLinking: true,
+        prejoinPageEnabled: false,
+        startWithAudioMuted: true,
+        startWithVideoMuted: true,
+      },
+    });
 
     const handleReadyToClose = () => {
       setCallClosed(true);
@@ -293,9 +236,7 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
     const encodedToken = encodeURIComponent(data.token);
     setTokenResponse(data);
     setCallClosed(false);
-    setEmbedUrl(`http://localhost:8000/${data.jitsiRoom}?jwt=${encodedToken}`);
-    // setEmbedUrl(`https://localhost:8443/${data.jitsiRoom}?jwt=${encodedToken}`);
-
+    setEmbedUrl(`https://localhost:8443/${data.jitsiRoom}?jwt=${encodedToken}`);
     setScriptError(null);
   }, [selectedSalaId, usuarioPersona, asignacionActual]);
 
