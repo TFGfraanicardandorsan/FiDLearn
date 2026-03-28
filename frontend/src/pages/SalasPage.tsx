@@ -38,7 +38,6 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
   const jitsiContainerRef = useRef<HTMLDivElement>(null);
   const jitsiApiRef = useRef<ExternalJitsiApi | null>(null);
   const [jitsiReady, setJitsiReady] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
   const [scriptState, setScriptState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [scriptError, setScriptError] = useState<string | null>(null);
   const [callClosed, setCallClosed] = useState(false);
@@ -180,51 +179,102 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
     ) {
       return undefined;
     }
+    
+    // const api = new window.JitsiMeetExternalAPI(JITSI_DOMAIN, {
+    //   roomName: tokenResponse.jitsiRoom,
+    //   parentNode: jitsiContainerRef.current,
+    //   jwt: tokenResponse.token,
+    //   interfaceConfigOverwrite: {
+    //     TOOLBAR_BUTTONS: [
+    //       'microphone',
+    //       'camera',
+    //       'closedcaptions',
+    //       'desktop',
+    //       'fullscreen',
+    //       'fodeviceselection',
+    //       'hangup',
+    //       'profile',
+    //       'chat',
+    //       'recording',
+    //       // 'localRecording',
+    //       // 'livestreaming',
+    //       // 'etherpad',
+    //       'sharedvideo',
+    //       'settings',
+    //       'raisehand',
+    //       'videoquality',
+    //       'filmstrip',
+    //       // 'invite',
+    //       'feedback',
+    //       'stats',
+    //       'shortcuts',
+    //       'tileview',
+    //       'videobackgroundblur',
+    //       // 'download',
+    //       'help',
+    //       'mute-everyone',
+    //     ],
+    //     FILM_STRIP_MAX_HEIGHT: 120,
+    //   },
+    //   configOverwrite: {
+    //     disableDeepLinking: true,
+    //     prejoinPageEnabled: false,
+    //     startWithAudioMuted: true,
+    //     startWithVideoMuted: true,
+    //   },
+    // });
+    // jitsiApiRef.current = api;
+// Asumiendo que tu tokenResponse te dice si es moderador:
+// Creamos la lista de botones base
+let toolbarButtons = [
+  'microphone',
+  'camera',
+  'closedcaptions',
+  'desktop',
+  'fullscreen',
+  'fodeviceselection',
+  'hangup',
+  'profile',
+  'chat',
+  'sharedvideo',
+  'settings',
+  'raisehand',
+  'videoquality',
+  'filmstrip',
+  'feedback',
+  'stats',
+  'shortcuts',
+  'tileview',
+  'videobackgroundblur',
+  'mute-everyone',
+];
 
-    const api = new window.JitsiMeetExternalAPI(JITSI_DOMAIN, {
-      roomName: tokenResponse.jitsiRoom,
-      parentNode: jitsiContainerRef.current,
-      jwt: tokenResponse.token,
-      interfaceConfigOverwrite: {
-        TOOLBAR_BUTTONS: [
-          'microphone',
-          'camera',
-          'closedcaptions',
-          'desktop',
-          'fullscreen',
-          'fodeviceselection',
-          'hangup',
-          'profile',
-          'chat',
-          'recording',
-          'livestreaming',
-          // 'etherpad',
-          'sharedvideo',
-          'settings',
-          'raisehand',
-          'videoquality',
-          'filmstrip',
-          // 'invite',
-          'feedback',
-          'stats',
-          'shortcuts',
-          'tileview',
-          'videobackgroundblur',
-          // 'download',
-          'help',
-          'mute-everyone',
-        ],
-        FILM_STRIP_MAX_HEIGHT: 120,
-      },
-      configOverwrite: {
-        disableDeepLinking: true,
-        prejoinPageEnabled: false,
-        startWithAudioMuted: true,
-        startWithVideoMuted: true,
-      },
-    });
-    jitsiApiRef.current = api;
+// Solo añadimos grabación si es moderador
+if (isModeradorToken) {
+  toolbarButtons.push('recording');
+}
 
+// Inicializamos la API de Jitsi
+const api = new window.JitsiMeetExternalAPI(JITSI_DOMAIN, {
+  roomName: tokenResponse.jitsiRoom,
+  parentNode: jitsiContainerRef.current,
+  jwt: tokenResponse.token,
+  interfaceConfigOverwrite: {
+    TOOLBAR_BUTTONS: toolbarButtons,
+    FILM_STRIP_MAX_HEIGHT: 120,
+  },
+  configOverwrite: {
+    localRecording: {
+      disableSelfRecording: !isModeradorToken
+  },
+    disableDeepLinking: true,
+    prejoinPageEnabled: false,
+    startWithAudioMuted: true,
+    startWithVideoMuted: true,
+  },
+});
+
+jitsiApiRef.current = api;
     const handleReadyToClose = () => {
       setCallClosed(true);
       // attempt to auto-close any 'meeting terminated' modal in the parent DOM
@@ -262,17 +312,12 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
       setJitsiReady(true);
     };
 
+
     api.addEventListener('readyToClose', handleReadyToClose);
+ 
     api.addEventListener('videoConferenceLeft', handleConferenceLeft);
     api.addEventListener('videoConferenceJoined', handleJoined);
-    api.addEventListener('recordingStatusChanged', (payload) => {
-      try {
-        setIsRecording(Boolean(payload?.on));
-      } catch (e) {
-        setIsRecording(false);
-      }
-    });
-
+   
     return () => {
       try {
         api.removeEventListener('readyToClose', handleReadyToClose);
@@ -297,25 +342,6 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
     };
   }, [scriptState, tokenResponse]);
 
-  const handleStartRecording = () => {
-    const api = jitsiApiRef.current;
-    if (!api) return;
-    try {
-      api.executeCommand('startRecording', { mode: 'file' });
-    } catch (e) {
-      console.error('startRecording error', e);
-    }
-  };
-
-  const handleStopRecording = () => {
-    const api = jitsiApiRef.current;
-    if (!api) return;
-    try {
-      api.executeCommand('stopRecording', 'file');
-    } catch (e) {
-      console.error('stopRecording error', e);
-    }
-  };
 
   const handleToken = useCallback(async () => {
     const personaId = usuarioPersona?.id;
@@ -556,33 +582,6 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
                   callClosed ? 'bg-rose-500' : tokenResponse ? 'bg-emerald-400' : 'bg-amber-400'
                 }`}
               />
-            </div>
-            {/* Controles adicionales: grabación */}
-            <div className="mt-4 flex items-center gap-3">
-              {tokenResponse && isModeradorToken && (
-                <>
-                  {isRecording ? (
-                    <button
-                      onClick={handleStopRecording}
-                      disabled={!jitsiReady}
-                      className="px-3 py-2 rounded-lg bg-rose-500 text-white text-sm disabled:opacity-50"
-                    >
-                      Detener grabación
-                    </button>
-                  ) : (
-                    <button
-                      onClick={handleStartRecording}
-                      disabled={!jitsiReady}
-                      className="px-3 py-2 rounded-lg bg-emerald-500 text-white text-sm disabled:opacity-50"
-                    >
-                      Iniciar grabación
-                    </button>
-                  )}
-                  <span className="text-sm text-slate-300">
-                    {isRecording ? 'Grabando…' : 'No grabando'}
-                  </span>
-                </>
-              )}
             </div>
             <div className="mt-6 h-[520px] rounded-2xl border border-white/10 bg-black/60 relative">
               {callClosed ? (
