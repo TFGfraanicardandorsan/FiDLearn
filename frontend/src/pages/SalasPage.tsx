@@ -312,9 +312,7 @@ jitsiApiRef.current = api;
       setJitsiReady(true);
     };
 
-
-    api.addEventListener('readyToClose', handleReadyToClose);
- 
+    api.addEventListener('readyToClose', handleReadyToClose); 
     api.addEventListener('videoConferenceLeft', handleConferenceLeft);
     api.addEventListener('videoConferenceJoined', handleJoined);
    
