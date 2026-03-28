@@ -8,6 +8,10 @@ import com.fadd.security.InputSanitizer;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.Normalizer;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -92,12 +96,23 @@ public class SalasService {
         sala.setHoraInicio(request.getHoraInicio());
         sala.setHoraFin(request.getHoraFin());
         sala.setAulaVirtual(InputSanitizer.sanitize("Virtual " + UUID.randomUUID()));
-        sala.setJitsiRoom(String.format("FiDLearn-%d-%s",
-                asignatura.getId(), UUID.randomUUID().toString().substring(0, 8)));
+        String nombreAsignatura = normalizarSlug(Optional.ofNullable(asignatura.getNombre()).orElse("asignatura"));
+        String fechaHoy = LocalDate.now(ZoneId.of("Europe/Madrid"))
+            .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+        String sufijo = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        sala.setJitsiRoom(String.format("%s-%s-%s", nombreAsignatura, fechaHoy, sufijo));
         sala.setAsignatura(asignatura);
         sala.setProfesor(profesor);
         return sala;
     }
+
+        private String normalizarSlug(String valor) {
+        String normalizado = Normalizer.normalize(valor, Normalizer.Form.NFD)
+            .replaceAll("\\p{M}", "");
+        normalizado = normalizado.replaceAll("[^a-zA-Z0-9]+", "-");
+        normalizado = normalizado.replaceAll("(^-|-$)", "");
+        return normalizado.toLowerCase(Locale.ROOT);
+        }
 
     private SalaDTO toDTO(Salas sala) {
         List<AsignacionSalas> asignaciones = asignacionRepository.findBySalaId(sala.getId());

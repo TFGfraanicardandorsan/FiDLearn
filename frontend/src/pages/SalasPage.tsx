@@ -275,6 +275,7 @@ const api = new window.JitsiMeetExternalAPI(JITSI_DOMAIN, {
 });
 
 jitsiApiRef.current = api;
+
     const handleReadyToClose = () => {
       setCallClosed(true);
       // attempt to auto-close any 'meeting terminated' modal in the parent DOM
@@ -618,7 +619,7 @@ export function CrearSalaForm() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const payload: SalaCreateRequest = {
-      asignaturaId: 3,
+      asignaturaId: 1,
       profesorId: 5,
       porcentajeSalas: porcentaje,
       horaInicio: '2026-03-18T10:00:00',
