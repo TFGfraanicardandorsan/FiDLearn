@@ -76,6 +76,13 @@ export const asignaturasApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
+  importEstudiantesCsv: (asignaturaId: number, file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post<Asignatura>(`/asignaturas/${asignaturaId}/estudiantes/import-csv`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
   addProfesor: (asignaturaId: number, personaId: number) =>
     api.post<Asignatura>(`/asignaturas/${asignaturaId}/profesores/${personaId}`),
   removeProfesor: (asignaturaId: number, personaId: number) =>

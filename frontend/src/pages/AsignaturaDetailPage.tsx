@@ -44,6 +44,16 @@ var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[
 ];
 
 export default function AsignaturaDetailPage() {
+    // Estado para asignar profesor
+    var profesorSearchState = useState('');
+    var profesorSearch = profesorSearchState[0];
+    var setProfesorSearch = profesorSearchState[1];
+    var profesorResultsState = useState([] as Usuario[]);
+    var profesorResults = profesorResultsState[0];
+    var setProfesorResults = profesorResultsState[1];
+    var asignandoProfesorState = useState(false);
+    var asignandoProfesor = asignandoProfesorState[0];
+    var setAsignandoProfesor = asignandoProfesorState[1];
   var params = useParams<{ id: string }>();
   var id = params.id;
   var navigate = useNavigate();
@@ -224,7 +234,21 @@ export default function AsignaturaDetailPage() {
   var rubricaFormState = useState({ nombre: '', descripcion: '', tareaId: 0, criterios: [] as CriterioRubrica[] });
   var rubricaForm = rubricaFormState[0];
   var setRubricaForm = rubricaFormState[1];
-  
+
+  // Estudiantes
+  var estudiantesListState = useState<Usuario[]>([]);
+  var estudiantesList = estudiantesListState[0];
+  var setEstudiantesList = estudiantesListState[1];
+  var selectedEstudianteIdState = useState<number | ''>('');
+  var selectedEstudianteId = selectedEstudianteIdState[0];
+  var setSelectedEstudianteId = selectedEstudianteIdState[1];
+  var csvFileState = useState<File | null>(null);
+  var csvFile = csvFileState[0];
+  var setCsvFile = csvFileState[1];
+  var savingCsvState = useState(false);
+  var savingCsv = savingCsvState[0];
+  var setSavingCsv = savingCsvState[1];
+
   // Logros
   var logrosState = useState<Logro[]>([]);
   var logros = logrosState[0];
@@ -291,49 +315,54 @@ export default function AsignaturaDetailPage() {
         .finally(function () { setLoading(false); });
     }
     // Fetch current user ID (for grupo membership checks)
-    usuariosApi.me().then(function (r) { setMeId(r.data.id); }).catch(function () {});
+    usuariosApi.me().then(function (r) { setMeId(r.data.id); }).catch(function () { });
     // Fetch degrees for the dropdown
-    gradosApi.getAll().then(function (r) { 
-      setGradosList(r.data); 
+    gradosApi.getAll().then(function (r) {
+      setGradosList(r.data);
       if (isNew && r.data.length > 0) {
         update('gradoId', r.data[0].id);
       }
-    }).catch(function () {});
+    }).catch(function () { });
   }, [id, isNew]);
 
   // Load tab data when switching
   useEffect(function () {
     if (!id || isNew) return;
     var numId = Number(id);
-    if (tab === 'anuncios') anunciosApi.getByAsignatura(numId).then(function (r) { setAnuncios(r.data); }).catch(function () {});
+    if (tab === 'anuncios') anunciosApi.getByAsignatura(numId).then(function (r) { setAnuncios(r.data); }).catch(function () { });
     if (tab === 'materiales') {
-      materialesApi.getByAsignatura(numId).then(function (r) { setMateriales(r.data); }).catch(function () {});
-      carpetasApi.getByAsignatura(numId).then(function (r) { setCarpetas(r.data); }).catch(function () {});
+      materialesApi.getByAsignatura(numId).then(function (r) { setMateriales(r.data); }).catch(function () { });
+      carpetasApi.getByAsignatura(numId).then(function (r) { setCarpetas(r.data); }).catch(function () { });
     }
-    if (tab === 'tareas') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () {});
-    if (tab === 'evaluaciones') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () {});
-    if (tab === 'simulacros') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () {});
+    if (tab === 'tareas') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
+    if (tab === 'evaluaciones') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
+    if (tab === 'simulacros') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
     if (tab === 'horarios') clasesApi.getAll().then(function (r) {
       setClases(r.data.filter(function (c) { return c.asignaturaId === numId; }));
-    }).catch(function () {});
-    if (tab === 'foro') foroApi.getTemasByAsignatura(numId).then(function (r) { setTemas(r.data); }).catch(function () {});
-    if (tab === 'grupos') gruposApi.getByAsignatura(numId).then(function (r) { setGrupos(r.data); }).catch(function () {});
+    }).catch(function () { });
+    if (tab === 'foro') foroApi.getTemasByAsignatura(numId).then(function (r) { setTemas(r.data); }).catch(function () { });
+    if (tab === 'grupos') gruposApi.getByAsignatura(numId).then(function (r) { setGrupos(r.data); }).catch(function () { });
     if (tab === 'calificaciones') {
-      entregasApi.getMisEntregas().then(function (r) { setMisEntregas(r.data); }).catch(function () {});
-      valoracionesApi.getByAsignatura(numId).then(function (r) { setValoraciones(r.data); }).catch(function () {});
+      entregasApi.getMisEntregas().then(function (r) { setMisEntregas(r.data); }).catch(function () { });
+      valoracionesApi.getByAsignatura(numId).then(function (r) { setValoraciones(r.data); }).catch(function () { });
     }
     if (tab === 'asistencia') {
-      asistenciaApi.getByAsignatura(numId).then(function (r) { setAsistenciaList(r.data); }).catch(function () {});
+      asistenciaApi.getByAsignatura(numId).then(function (r) { setAsistenciaList(r.data); }).catch(function () { });
     }
     if (tab === 'progreso') {
-      progresoApi.getByAsignatura(numId).then(function (r) { setProgreso(r.data); }).catch(function () {});
+      progresoApi.getByAsignatura(numId).then(function (r) { setProgreso(r.data); }).catch(function () { });
     }
     if (tab === 'rubricas') {
-      tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () {});
+      tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
       loadRubricas(numId);
     }
     if (tab === 'logros') {
-      logrosApi.getByAsignatura(numId).then(function (r) { setLogros(r.data); }).catch(function () {});
+      logrosApi.getByAsignatura(numId).then(function (r) { setLogros(r.data); }).catch(function () { });
+    }
+    if (tab === 'estudiantes' && isAdmin) {
+      usuariosApi.getAll().then(function (r) {
+        setEstudiantesList(r.data.filter(function(u: Usuario) { return u.role === 'ROLE_ESTUDIANTE'; }));
+      }).catch(function() {});
     }
     if (tab === 'tutorias') {
       tutoriasApi.getHorariosByAsignatura(numId).then(function (r) { setHorariosTutoria(r.data); }).catch(function () {});
@@ -385,16 +414,16 @@ export default function AsignaturaDetailPage() {
       var promises = res.data.map(function (t) {
         return rubricasApi.getByTarea(t.id).then(function (rr) {
           if (rr.data) allRubricas.push(rr.data);
-        }).catch(function () {});
+        }).catch(function () { });
       });
       Promise.all(promises).then(function () { setRubricasList(allRubricas); });
-    }).catch(function () {});
+    }).catch(function () { });
   }
 
   function handleRegistrarAsistencia(estudianteId: number, estado: string) {
     asistenciaApi.registrar({ estudianteId: estudianteId, asignaturaId: Number(id), fecha: asistenciaFecha, estado: estado, observacion: '' })
       .then(function () { loadAsistencia(); })
-      .catch(function () {});
+      .catch(function () { });
   }
 
   function handleCreateRubrica(e: FormEvent) {
@@ -447,19 +476,19 @@ export default function AsignaturaDetailPage() {
     const currentTarea = selectedTarea;
     if (!currentTarea) return;
 
-    var promise = selectedFile 
-      ? archivosApi.upload(selectedFile).then(function(res) { return res.data.url; })
+    var promise = selectedFile
+      ? archivosApi.upload(selectedFile).then(function (res) { return res.data.url; })
       : Promise.resolve(entregaForm.urlAdjunto);
 
-    promise.then(function(finalUrl) {
+    promise.then(function (finalUrl) {
       entregasApi.submit(Object.assign({}, entregaForm, { tareaId: currentTarea.id, urlAdjunto: finalUrl }))
-        .then(function () { 
-          setShowEntregaForm(false); 
-          setEntregaForm({ contenido: '', urlAdjunto: '' }); 
+        .then(function () {
+          setShowEntregaForm(false);
+          setEntregaForm({ contenido: '', urlAdjunto: '' });
           setSelectedFile(null);
-          handleSelectTarea(currentTarea); 
+          handleSelectTarea(currentTarea);
         });
-    }).catch(function() {
+    }).catch(function () {
       alert('Error al subir el archivo o enviar la entrega');
     });
   }
@@ -514,6 +543,44 @@ export default function AsignaturaDetailPage() {
 
   function loadValoraciones() { valoracionesApi.getByAsignatura(Number(id)).then(function (r) { setValoraciones(r.data); }); }
 
+  function handleAddEstudiante(e: FormEvent) {
+    e.preventDefault();
+    if (!selectedEstudianteId || !asignatura) return;
+    asignaturasApi.addEstudiante(Number(id), Number(selectedEstudianteId))
+      .then(function(res) {
+        setAsignatura(res.data);
+        setSelectedEstudianteId('');
+      })
+      .catch(function(err: any) { alert((err.response && err.response.data && err.response.data.message) || 'Error al añadir estudiante'); });
+  }
+
+  function handleRemoveEstudiante(estudianteId: number) {
+    if (!confirm('¿Desmatricular estudiante?')) return;
+    asignaturasApi.removeEstudiante(Number(id), estudianteId)
+      .then(function(res) {
+        setAsignatura(res.data);
+      })
+      .catch(function() { alert('Error al remover estudiante'); });
+  }
+
+  function handleImportCsv(e: FormEvent) {
+    e.preventDefault();
+    if (!csvFile || !asignatura) return;
+    setSavingCsv(true);
+    asignaturasApi.importEstudiantesCsv(Number(id), csvFile)
+      .then(function(res) {
+        setAsignatura(res.data);
+        setCsvFile(null);
+        alert('Estudiantes importados correctamente');
+      })
+      .catch(function(err: any) {
+        alert((err.response && err.response.data && err.response.data.message) || 'Error al importar CSV');
+      })
+      .finally(function() {
+        setSavingCsv(false);
+      });
+  }
+
   function handleCreateValoracion(e: FormEvent) {
     e.preventDefault();
     setValSaving(true);
@@ -567,10 +634,10 @@ export default function AsignaturaDetailPage() {
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">Grado</label>
-            <select 
-              value={form.gradoId || ''} 
-              onChange={function (e) { update('gradoId', Number(e.target.value)); }} 
-              required 
+            <select
+              value={form.gradoId || ''}
+              onChange={function (e) { update('gradoId', Number(e.target.value)); }}
+              required
               className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
               <option value="" disabled>Selecciona un grado</option>
@@ -619,6 +686,71 @@ export default function AsignaturaDetailPage() {
         <div className="mt-3 flex gap-2">
           <span className="rounded-full bg-white bg-opacity-20 px-3 py-1 text-xs">{asignatura && asignatura.profesorIds ? asignatura.profesorIds.length : 0} profesores</span>
           <span className="rounded-full bg-white bg-opacity-20 px-3 py-1 text-xs">{asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0} estudiantes</span>
+          {/* Admin: asignar profesor */}
+          {isAdmin && asignatura && (
+            <div className="relative flex items-center gap-2">
+              <input
+                type="text"
+                placeholder="Buscar profesor..."
+                value={profesorSearch}
+                onChange={function (e) {
+                  setProfesorSearch(e.target.value);
+                  if (e.target.value.length > 2) {
+                    usuariosApi.search(e.target.value).then(function (r) {
+                      setProfesorResults(r.data.filter(function (u) { return u.role === 'ROLE_PROFESOR'; }));
+                    });
+                  } else {
+                    setProfesorResults([]);
+                  }
+                }}
+                className="rounded-lg border border-gray-300 px-2 py-1 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+              {profesorResults.length > 0 && (
+                <div className="absolute mt-8 z-10 w-64 rounded-lg bg-white shadow-lg border border-gray-200">
+                  {profesorResults.map(function (p) {
+                    const alreadyAssigned = asignatura.profesorIds.includes(p.id);
+                    return (
+                      <div key={p.id} className="flex items-center justify-between px-3 py-2 border-b last:border-b-0">
+                        <span className="text-xs text-gray-700">{p.nombre} {p.apellido}</span>
+                        <div className="flex gap-1">
+                          <button
+                            disabled={alreadyAssigned || asignandoProfesor}
+                            className={`ml-2 rounded bg-indigo-600 px-2 py-1 text-xs text-white hover:bg-indigo-700 disabled:bg-gray-300`}
+                            onClick={function () {
+                              setAsignandoProfesor(true);
+                              asignaturasApi.addProfesor(asignatura.id, p.id)
+                                .then(function () {
+                                  setProfesorSearch('');
+                                  setProfesorResults([]);
+                                  asignaturasApi.getById(asignatura.id).then(function (r) { setAsignatura(r.data); });
+                                })
+                                .finally(function () { setAsignandoProfesor(false); });
+                            }}
+                          >{alreadyAssigned ? 'Asignado' : 'Asignar'}</button>
+                          {alreadyAssigned && (
+                            <button
+                              disabled={asignandoProfesor}
+                              className="ml-2 rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700 disabled:bg-gray-300"
+                              onClick={function () {
+                                setAsignandoProfesor(true);
+                                asignaturasApi.removeProfesor(asignatura.id, p.id)
+                                  .then(function () {
+                                    setProfesorSearch('');
+                                    setProfesorResults([]);
+                                    asignaturasApi.getById(asignatura.id).then(function (r) { setAsignatura(r.data); });
+                                  })
+                                  .finally(function () { setAsignandoProfesor(false); });
+                              }}
+                            >Quitar</button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -664,10 +796,10 @@ export default function AsignaturaDetailPage() {
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">Grado</label>
-            <select 
-              value={form.gradoId || ''} 
-              onChange={function (e) { update('gradoId', Number(e.target.value)); }} 
-              required 
+            <select
+              value={form.gradoId || ''}
+              onChange={function (e) { update('gradoId', Number(e.target.value)); }}
+              required
               className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
               <option value="" disabled>Selecciona un grado</option>
@@ -959,10 +1091,10 @@ export default function AsignaturaDetailPage() {
               <textarea value={entregaForm.contenido} onChange={function (e) { setEntregaForm(Object.assign({}, entregaForm, { contenido: e.target.value })); }} placeholder="Tu respuesta..." rows={4} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
               <div className="space-y-1">
                 <label className="block text-xs font-medium text-gray-500">Archivo adjunto</label>
-                <input 
-                  type="file" 
-                  onChange={function(e) { if(e.target.files) setSelectedFile(e.target.files[0]); }} 
-                  className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" 
+                <input
+                  type="file"
+                  onChange={function (e) { if (e.target.files) setSelectedFile(e.target.files[0]); }}
+                  className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
                 />
               </div>
               <div className="text-xs text-gray-400 text-center">O bien, indica una URL:</div>
@@ -1287,11 +1419,11 @@ export default function AsignaturaDetailPage() {
               </select>
 
               <div className="flex items-center gap-2 px-1">
-                <input 
-                  type="checkbox" 
-                  id="inscribible-check" 
-                  checked={grupoForm.inscribible} 
-                  onChange={function(e) { setGrupoForm(Object.assign({}, grupoForm, { inscribible: e.target.checked })); }} 
+                <input
+                  type="checkbox"
+                  id="inscribible-check"
+                  checked={grupoForm.inscribible}
+                  onChange={function (e) { setGrupoForm(Object.assign({}, grupoForm, { inscribible: e.target.checked })); }}
                   className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                 />
                 <label htmlFor="inscribible-check" className="text-sm text-gray-700">Libre acceso (estudiantes pueden apuntarse solos)</label>
@@ -1729,6 +1861,72 @@ export default function AsignaturaDetailPage() {
               })}
             </div>
           )}
+        </div>
+      )}
+
+      {/* ===== ESTUDIANTES TAB ===== */}
+      {tab === 'estudiantes' && isAdmin && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Gestionar estudiantes de la asignatura</h3>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form onSubmit={handleAddEstudiante} className="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm flex flex-col gap-4">
+              <h4 className="font-semibold text-gray-900 dark:text-white">Añadir manualmente</h4>
+              <div className="flex-1">
+                <select
+                  value={selectedEstudianteId}
+                  onChange={function (e) { setSelectedEstudianteId(Number(e.target.value)); }}
+                  required
+                  className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                >
+                  <option value="" disabled>Seleccionar estudiante...</option>
+                  {estudiantesList.filter(function(e) { return !(asignatura && asignatura.estudianteIds && asignatura.estudianteIds.indexOf(e.id) !== -1); }).map(function(est) {
+                    return <option key={est.id} value={est.id}>{est.nombre} {est.apellido} ({est.email})</option>;
+                  })}
+                </select>
+              </div>
+              <button type="submit" className="self-end rounded-lg bg-indigo-600 px-6 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Añadir</button>
+            </form>
+
+            <form onSubmit={handleImportCsv} className="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm flex flex-col gap-4">
+              <h4 className="font-semibold text-gray-900 dark:text-white">Importar por CSV</h4>
+              <p className="text-xs text-gray-500">Sube un archivo CSV. La primera columna debe contener el <strong>email</strong> del estudiante.</p>
+              <div className="flex-1">
+                <input 
+                  type="file" 
+                  accept=".csv"
+                  onChange={function(e) { if(e.target.files) setCsvFile(e.target.files[0]); }} 
+                  required
+                  className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-white" 
+                />
+              </div>
+              <button type="submit" disabled={savingCsv} className="self-end rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50 transition">{savingCsv ? 'Importando...' : 'Importar CSV'}</button>
+            </form>
+          </div>
+
+          <div className="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm">
+            <h4 className="mb-4 text-md font-semibold text-gray-900 dark:text-white">Estudiantes matriculados ({asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0})</h4>
+            {asignatura && asignatura.estudianteIds && asignatura.estudianteIds.length === 0 ? (
+              <p className="text-center text-sm text-gray-500">No hay estudiantes en esta asignatura</p>
+            ) : (
+              <ul className="divide-y divide-gray-100 dark:divide-gray-700">
+                {asignatura && asignatura.estudianteIds && asignatura.estudianteIds.map(function(estId) {
+                  var estData = estudiantesList.find(function(u) { return u.id === estId; });
+                  return (
+                    <li key={estId} className="py-3 flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-gray-900 dark:text-white">{estData ? estData.nombre + ' ' + estData.apellido : 'Estudiante #' + estId}</p>
+                        {estData && <p className="text-sm text-gray-500 dark:text-gray-400">{estData.email}</p>}
+                      </div>
+                      <button onClick={function() { handleRemoveEstudiante(estId); }} className="text-sm text-red-500 hover:text-red-700 font-medium">Desmatricular</button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
         </div>
       )}
 
