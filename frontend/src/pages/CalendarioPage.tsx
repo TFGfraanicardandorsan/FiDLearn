@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { tareasApi, clasesApi, anunciosApi, asignaturasApi } from '../api/endpoints';
-import type { Tarea, Clase, Anuncio, Asignatura } from '../types';
+import { tareasApi, anunciosApi, asignaturasApi, tutoriasApi } from '../api/endpoints';
+import type { Tarea, Anuncio, Asignatura } from '../types';
+
 
 interface CalendarEvent {
   id: string;
@@ -86,7 +87,22 @@ export default function CalendarioPage() {
       });
 
       Promise.all(allPromises).then(function () {
-        setEvents(allEvents);
+        // Also load tutoring events (confirmed only)
+        tutoriasApi.getMisSolicitudes().then(function (res) {
+          res.data.forEach(function (s) {
+            if (s.estado === 'CONFIRMADA') {
+              allEvents.push({
+                id: 'tutoria-' + s.id,
+                title: '📅 Tutoría con ' + s.profesorNombre,
+                date: s.fecha,
+                type: 'TUTORIA',
+                color: 'bg-purple-500',
+                asignatura: s.asignaturaNombre,
+              });
+            }
+          });
+          setEvents(allEvents.slice());
+        }).catch(function () { setEvents(allEvents.slice()); });
       }).finally(function () {
         setLoading(false);
       });
@@ -218,6 +234,7 @@ export default function CalendarioPage() {
                 <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-yellow-500"></span><span className="text-gray-600 dark:text-gray-400">Simulacro</span></div>
                 <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-green-500"></span><span className="text-gray-600 dark:text-gray-400">Anuncio</span></div>
                 <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-orange-500"></span><span className="text-gray-600 dark:text-gray-400">Anuncio importante</span></div>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-purple-500"></span><span className="text-gray-600 dark:text-gray-400">Tutoría confirmada</span></div>
               </div>
             </div>
 
