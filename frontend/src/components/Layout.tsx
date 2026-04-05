@@ -7,6 +7,7 @@ import type { Notificacion } from '../types';
 
 const allNavItems = [
   { to: '/', label: 'Dashboard', icon: '🏠', roles: null },
+  { to: '/anuncios', label: 'Mis anuncios', icon: '📢', roles: null },
   { to: '/asignaturas', label: 'Asignaturas', icon: '📚', roles: null },
   { to: '/calendario', label: 'Calendario', icon: '📆', roles: null },
   { to: '/chat', label: 'Chat', icon: '🟢', roles: null },

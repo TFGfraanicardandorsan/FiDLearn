@@ -140,6 +140,35 @@ public class AsignaturaService {
         return toDTO(asignaturaRepository.save(a));
     }
 
+    @Transactional
+    public AsignaturaDTO importEstudiantesCsv(Long asignaturaId, InputStream inputStream) {
+        Asignatura a = asignaturaRepository.findById(asignaturaId != null ? asignaturaId : 0L)
+                .orElseThrow(() -> new RuntimeException("Asignatura no encontrada"));
+
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, "UTF-8"))) {
+            String line;
+            boolean header = true;
+            while ((line = reader.readLine()) != null) {
+                if (header) { header = false; continue; }
+                String[] parts = line.split(";", -1);
+                if (parts.length == 1 && line.contains(",")) {
+                    parts = line.split(",", -1);
+                }
+                if (parts.length < 1 || parts[0].trim().isEmpty()) continue;
+
+                String email = parts[0].trim();
+                personaRepository.findByEmail(email).ifPresent(p -> {
+                    if (p.getRole() == Usuarios.Role.ROLE_ESTUDIANTE) {
+                        a.getEstudiantes().add(p);
+                    }
+                });
+            }
+            return toDTO(asignaturaRepository.save(a));
+        } catch (Exception e) {
+            throw new RuntimeException("Error al procesar el CSV de estudiantes");
+        }
+    }
+
     // ===== Self-enrollment for students =====
 
     @Transactional

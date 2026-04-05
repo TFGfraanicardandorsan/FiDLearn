@@ -1,4 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
+import EmojiPicker from 'emoji-picker-react';
+// import { useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { mensajesApi, usuariosApi } from '../api/endpoints';
 import type { Mensaje, Usuario } from '../types';
@@ -10,6 +12,7 @@ import Stomp from 'stompjs';
  * Usa WebSocket (STOMP sobre SockJS) para mensajería instantánea
  */
 export default function ChatPage() {
+  // Insertar emoji en la posición del cursor
   var auth = useAuth();
   var user = auth.user;
 
@@ -18,6 +21,25 @@ export default function ChatPage() {
   var me = meState[0]; var setMe = meState[1];
 
   var contactsState = useState([] as ContactInfo[]);
+
+  // Emoji picker state
+  var [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  var [emojiPickerPosition, setEmojiPickerPosition] = useState({ x: 0, y: 0 });
+  var [emojiFavorites, setEmojiFavorites] = useState([] as string[]);
+  var [emojiRecents, setEmojiRecents] = useState([] as string[]);
+  var textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  // Cerrar el selector al hacer clic fuera
+  useEffect(() => {
+    if (!showEmojiPicker) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (document.getElementById('emoji-picker-popup') && !document.getElementById('emoji-picker-popup')!.contains(e.target as Node)) {
+        setShowEmojiPicker(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showEmojiPicker]);
   var contacts = contactsState[0]; var setContacts = contactsState[1];
 
   var selectedState = useState(null as ContactInfo | null);
@@ -336,6 +358,30 @@ export default function ChatPage() {
     setSearchResults([]);
   }
 
+  // --- Emoji ---
+  function handleEmojiInsert(emoji: string) {
+    if (textareaRef.current) {
+      const el = textareaRef.current;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      setInputText((prev) => prev.slice(0, start) + emoji + prev.slice(end));
+      setTimeout(() => {
+        if (el) {
+          el.focus();
+          el.selectionStart = el.selectionEnd = start + emoji.length;
+        }
+      }, 0);
+    } else {
+      setInputText((prev) => prev + emoji);
+    }
+    setShowEmojiPicker(false);
+    // Favoritos y recientes
+    setEmojiRecents((prev) => {
+      const arr = [emoji, ...prev.filter(e => e !== emoji)];
+      return arr.slice(0, 10);
+    });
+  }
+
   // --- Send message ---
   function sendMessage() {
     if (!inputText.trim() || !selected || !me) return;
@@ -506,7 +552,6 @@ export default function ChatPage() {
           </div>
         </div>
 
-        {/* Search results overlay */}
         {searchResults.length > 0 && (
           <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 max-h-64 overflow-y-auto">
             <p className="px-4 py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide bg-gray-50 dark:bg-gray-900">Nuevo chat</p>
@@ -626,9 +671,7 @@ export default function ChatPage() {
           </div>
         ) : (
           <>
-            {/* Chat header */}
             <div className="px-4 py-2.5 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center gap-3 shadow-sm">
-              {/* Back button (mobile) */}
               <button
                 onClick={function () { setShowMobileContacts(true); setSelected(null); }}
                 className="lg:hidden p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
@@ -742,18 +785,72 @@ export default function ChatPage() {
             <div className="px-3 py-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
               <div className="flex items-end gap-2">
                 {/* Emoji button */}
-                <button
-                  className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition flex-shrink-0"
-                  title="Emojis (próximamente)"
-                >
-                  <svg className="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </button>
+                <div className="relative">
+                  <button
+                    className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition flex-shrink-0"
+                    title="Emojis"
+                    type="button"
+                    onClick={e => {
+                      setShowEmojiPicker((v) => !v);
+                      // Ubicación ajustable (arriba del input)
+                      const rect = (e.target as HTMLElement).getBoundingClientRect();
+                      setEmojiPickerPosition({ x: rect.left, y: rect.top - 350 });
+                    }}
+                  >
+                    <svg className="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </button>
+                  {showEmojiPicker && (
+                    <div
+                      id="emoji-picker-popup"
+                      className="animate-fade-in absolute z-50 shadow-lg rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800"
+                      style={{ left: 0, bottom: '60px', width: 320, maxHeight: 350, overflow: 'auto' }}
+                    >
+                      {/* Favoritos y recientes */}
+                      {(emojiFavorites.length > 0 || emojiRecents.length > 0) && (
+                        <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700 flex gap-2">
+                          {emojiFavorites.length > 0 && (
+                            <div>
+                              <div className="text-xs text-gray-500 mb-1">Favoritos</div>
+                              <div className="flex gap-1 flex-wrap">
+                                {emojiFavorites.map(e => (
+                                  <button key={e} className="text-lg" onClick={() => handleEmojiInsert(e)}>{e}</button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                          {emojiRecents.length > 0 && (
+                            <div>
+                              <div className="text-xs text-gray-500 mb-1">Recientes</div>
+                              <div className="flex gap-1 flex-wrap">
+                                {emojiRecents.map(e => (
+                                  <button key={e} className="text-lg" onClick={() => handleEmojiInsert(e)}>{e}</button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      <EmojiPicker
+                        theme={document.body.classList.contains('dark') ? 'dark' : 'light'}
+                        onEmojiClick={(emoji: any) => handleEmojiInsert(emoji.emoji)}
+                        autoFocusSearch={true}
+                        width={320}
+                        height={300}
+                        lazyLoadEmojis={true}
+                        skinTonesDisabled={false}
+                        searchDisabled={false}
+                        previewConfig={{ showPreview: false }}
+                      />
+                    </div>
+                  )}
+                </div>
 
                 {/* Text input */}
                 <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-2xl px-4 py-2 flex items-end">
                   <textarea
+                    ref={textareaRef}
                     placeholder="Escribe un mensaje"
                     value={inputText}
                     onChange={function (e) {
