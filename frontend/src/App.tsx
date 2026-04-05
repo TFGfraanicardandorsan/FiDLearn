@@ -20,6 +20,7 @@ import CalificacionesGlobalPage from './pages/CalificacionesGlobalPage';
 import LogrosPage from './pages/LogrosPage';
 import ChatPage from './pages/ChatPage';
 import { SalasPage } from './pages/SalasPage';
+import AnunciosPage from './pages/AnunciosPage';
 
 export default function App() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
             }
           >
             <Route index element={<DashboardPage />} />
+            <Route path="anuncios" element={<AnunciosPage />} />
             <Route path="asignaturas" element={<AsignaturasPage />} />
             <Route path="salas" element={<SalasPage />} />
             <Route path="asignaturas/:id" element={<AsignaturaDetailPage />} />

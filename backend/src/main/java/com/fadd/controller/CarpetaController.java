@@ -41,8 +41,8 @@ public class CarpetaController {
 
     @PreAuthorize("hasAnyRole('ADMIN','PROFESOR')")
     @PostMapping
-    public ResponseEntity<CarpetaDTO> create(@Valid @RequestBody CarpetaDTO dto) {
-        return ResponseEntity.ok(carpetaService.create(dto));
+    public ResponseEntity<CarpetaDTO> create(@Valid @RequestBody CarpetaDTO dto, org.springframework.security.core.Authentication auth) {
+        return ResponseEntity.ok(carpetaService.create(dto, auth.getName()));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','PROFESOR')")

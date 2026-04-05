@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.Collections;
 
 @Service
 public class MensajeService {
@@ -70,9 +71,9 @@ public class MensajeService {
 
         MensajeDTO result = toDTO(mensajeRepository.save(mensaje));
 
-        // Create notification for recipient
-        notificacionService.crearNotificacion(
-            destinatario,
+        // Create notification for recipient (use batch API for consistency)
+        notificacionService.crearNotificaciones(
+            Collections.singletonList(destinatario),
             "Nuevo mensaje de " + remitente.getNombreCompleto(),
             dto.getContenido().length() > 100 ? dto.getContenido().substring(0, 100) + "..." : dto.getContenido(),
             "MENSAJE",

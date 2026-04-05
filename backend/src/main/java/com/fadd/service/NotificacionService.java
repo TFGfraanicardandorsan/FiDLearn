@@ -5,6 +5,7 @@ import com.fadd.models.Persona;
 import com.fadd.dto.NotificacionDTO;
 import com.fadd.repository.NotificacionRepository;
 import org.springframework.stereotype.Service;
+import com.fadd.enums.TipoNotificacion;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -57,12 +58,38 @@ public class NotificacionService {
         Notificacion n = new Notificacion();
         n.setTitulo(titulo);
         n.setMensaje(mensaje);
-        n.setTipo(Notificacion.TipoNotificacion.valueOf(tipo));
+        // Safe parse of enum, default to INFO if invalid
+        try {
+            n.setTipo(TipoNotificacion.valueOf(tipo));
+        } catch (Exception e) {
+            n.setTipo(TipoNotificacion.INFO);
+        }
         n.setFechaCreacion(LocalDateTime.now());
         n.setLeida(false);
         n.setEnlace(enlace);
         n.setUsuario(usuario);
         notificacionRepository.save(n);
+    }
+
+    /**
+     * Crea notificaciones en batch para una lista de usuarios.
+     */
+    public void crearNotificaciones(List<Persona> usuarios, String titulo, String mensaje, String tipo, String enlace) {
+        if (usuarios == null || usuarios.isEmpty()) return;
+        final TipoNotificacion tipoEnum;
+        tipoEnum = TipoNotificacion.valueOf(tipo);
+        List<Notificacion> list = usuarios.stream().map(u -> {
+        Notificacion n = new Notificacion();
+        n.setTitulo(titulo);
+        n.setMensaje(mensaje);
+        n.setTipo(tipoEnum);
+        n.setFechaCreacion(LocalDateTime.now());
+        n.setLeida(false);
+        n.setEnlace(enlace);
+        n.setUsuario(u);
+        return n;
+        }).collect(Collectors.toList());
+        notificacionRepository.saveAll(list);
     }
 
     private NotificacionDTO toDTO(Notificacion n) {

@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import org.springframework.scheduling.annotation.Async;
 
 @Service
 public class NotificationService {
@@ -13,6 +14,7 @@ public class NotificationService {
     @Autowired(required = false)
     private JavaMailSender mailSender;
 
+    @Async("taskExecutor")
     public void sendNotification(String to, String subject, String text) {
         if (mailSender == null) {
             // running without mail support (local profile); ignore
@@ -25,30 +27,35 @@ public class NotificationService {
         mailSender.send(message);
     }
 
+    @Async("taskExecutor")
     public void notifyGrade(String to, String asignatura, String tarea, String calificacion) {
         String subject = "Nueva calificación en " + asignatura;
         String text = "Has recibido una calificación de " + calificacion + " en la tarea '" + tarea + "'.";
         sendNotification(to, subject, text);
     }
 
+    @Async("taskExecutor")
     public void notifyAchievement(String to, String logro) {
         String subject = "¡Nuevo logro desbloqueado!";
         String text = "Has conseguido el logro: " + logro;
         sendNotification(to, subject, text);
     }
 
+    @Async("taskExecutor")
     public void notifyMessage(String to, String remitente, String contenido) {
         String subject = "Nuevo mensaje de " + remitente;
         String text = "Has recibido un mensaje: " + contenido;
         sendNotification(to, subject, text);
     }
 
+    @Async("taskExecutor")
     public void notifyContentAdded(String to, String asignatura, String contenido) {
         String subject = "Nuevo contenido en " + asignatura;
         String text = "Se ha añadido contenido: " + contenido;
         sendNotification(to, subject, text);
     }
 
+    @Async("taskExecutor")
     public void notifyMaterialUploaded(String to, String asignatura, String material) {
         String subject = "Nuevo material en " + asignatura;
         String text = "Se ha subido el material: " + material;

@@ -14,15 +14,57 @@ import java.util.List;
 @RequestMapping("/api/anuncios")
 public class AnuncioController {
 
+    /**
+     * Crear un anuncio agrupado.
+     * Ejemplos de payload:
+     *
+     * General (solo admin):
+     * {
+     *   "titulo": "Aviso general",
+     *   "contenido": "Mensaje para todos los usuarios",
+     *   "esGeneral": true
+     * }
+     *
+     * Para un grado (solo coordinador de grado o admin):
+     * {
+     *   "titulo": "Aviso para grado",
+     *   "contenido": "Mensaje para el grado X",
+     *   "gradoId": 1
+     * }
+     *
+     * Para una asignatura (solo coordinador de asignatura o admin):
+     * {
+     *   "titulo": "Aviso para asignatura",
+     *   "contenido": "Mensaje para la asignatura Y",
+     *   "asignaturaId": 2
+     * }
+     *
+     * Para un grupo (solo coordinador de asignatura o admin):
+     * {
+     *   "titulo": "Aviso para grupo",
+     *   "contenido": "Mensaje para el grupo Z",
+     *   "grupoId": 3
+     * }
+     */
+
     private final AnuncioService anuncioService;
 
     public AnuncioController(AnuncioService anuncioService) {
         this.anuncioService = anuncioService;
     }
 
+
     @GetMapping("/asignatura/{asignaturaId}")
     public ResponseEntity<List<AnuncioDTO>> findByAsignatura(@PathVariable Long asignaturaId) {
         return ResponseEntity.ok(anuncioService.findByAsignatura(asignaturaId));
+    }
+
+    /**
+     * Obtener todos los anuncios relevantes para el usuario autenticado (general, grados, asignaturas, grupos)
+     */
+    @GetMapping("/mis-anuncios")
+    public ResponseEntity<List<AnuncioDTO>> findAllForCurrentUser(Authentication auth) {
+        return ResponseEntity.ok(anuncioService.findAllForUser(auth.getName()));
     }
 
     @GetMapping("/{id}")

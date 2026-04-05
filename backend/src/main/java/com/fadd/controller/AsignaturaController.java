@@ -99,6 +99,21 @@ public class AsignaturaController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/{asignaturaId}/estudiantes/import-csv")
+    public ResponseEntity<AsignaturaDTO> importEstudiantesCsv(
+            @PathVariable Long asignaturaId,
+            @RequestParam("file") MultipartFile file) {
+        try {
+            AsignaturaDTO updated = asignaturaService.importEstudiantesCsv(asignaturaId, file.getInputStream());
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException("Error al importar estudiantes en lote");
+        }
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{asignaturaId}/estudiantes/{personaId}")
     public ResponseEntity<AsignaturaDTO> removeEstudiante(
             @PathVariable Long asignaturaId, @PathVariable Long personaId) {

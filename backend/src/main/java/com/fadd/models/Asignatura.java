@@ -52,6 +52,11 @@ public class Asignatura {
     @Column(name = "url")
     private String url;
 
+    /** Coordinador de la asignatura (solo un profesor puede serlo) */
+    @ManyToOne
+    @JoinColumn(name = "coordinador_id")
+    private Usuarios coordinador;
+
 
 
     /** Usuario que creó el curso (administrador) */
