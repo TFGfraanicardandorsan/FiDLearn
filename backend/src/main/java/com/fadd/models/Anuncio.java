@@ -35,9 +35,23 @@ public class Anuncio {
     @Column(name = "importante")
     private Boolean importante = false;
 
+
+    /** Destinatario: puede ser grado, asignatura, grupo o general */
     @ManyToOne
-    @JoinColumn(name = "asignatura_id", nullable = false)
+    @JoinColumn(name = "grado_id")
+    private Grado grado;
+
+    @ManyToOne
+    @JoinColumn(name = "asignatura_id")
     private Asignatura asignatura;
+
+    @ManyToOne
+    @JoinColumn(name = "grupo_id")
+    private Grupo grupo;
+
+    /** Si es general (para todos los usuarios) */
+    @Column(name = "es_general")
+    private Boolean esGeneral = false;
 
     @ManyToOne
     @JoinColumn(name = "autor_id", nullable = false)
