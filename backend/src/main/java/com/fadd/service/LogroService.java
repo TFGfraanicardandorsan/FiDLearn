@@ -109,8 +109,8 @@ public class LogroService {
             persona.getLogros().add(logro);
             personaRepository.save(persona);
 
-            notificacionService.crearNotificacion(
-                persona,
+            notificacionService.crearNotificaciones(
+                java.util.Collections.singletonList(persona),
                 "¡Logro desbloqueado! " + logro.getIcono(),
                 logro.getNombre() + ": " + logro.getDescripcion(),
                 "LOGRO",
@@ -182,7 +182,14 @@ public class LogroService {
             .orElseThrow(() -> new RuntimeException("Logro no encontrado"));
         persona.getLogros().add(logro);
         personaRepository.save(persona);
-        // Notificar logro
+        // Notificar logro (DB + email async)
+        notificacionService.crearNotificaciones(
+            java.util.Collections.singletonList(persona),
+            "¡Logro otorgado!",
+            logro.getNombre() + ": " + logro.getDescripcion(),
+            "LOGRO",
+            "/logros"
+        );
         notificationService.notifyAchievement(persona.getEmail(), logro.getNombre());
     }
 }

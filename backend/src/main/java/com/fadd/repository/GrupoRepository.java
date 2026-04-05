@@ -10,4 +10,5 @@ import java.util.List;
 public interface GrupoRepository extends JpaRepository<Grupo, Long> {
     List<Grupo> findByAsignaturaId(Long asignaturaId);
     List<Grupo> findByAsignaturaIdAndTipo(Long asignaturaId, Grupo.TipoGrupo tipo);
+    List<Grupo> findByMiembros_Id(Long personaId);
 }

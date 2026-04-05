@@ -23,7 +23,14 @@ import type {
   Rubrica,
   Logro,
   Grado,
+  Incidencia,
+  CreateIncidencia,
+  HorarioTutoria,
+  CreateHorarioTutoria,
+  SolicitudTutoria,
+  CreateSolicitudTutoria,
 } from '../types';
+
 
 // ===== Auth =====
 export const authApi = {
@@ -69,6 +76,13 @@ export const asignaturasApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
+  importEstudiantesCsv: (asignaturaId: number, file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post<Asignatura>(`/asignaturas/${asignaturaId}/estudiantes/import-csv`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
   addProfesor: (asignaturaId: number, personaId: number) =>
     api.post<Asignatura>(`/asignaturas/${asignaturaId}/profesores/${personaId}`),
   removeProfesor: (asignaturaId: number, personaId: number) =>
@@ -108,6 +122,47 @@ export const valoracionesApi = {
   delete: (id: number) => api.delete(`/valoraciones/${id}`),
 };
 
+// ===== Incidencias =====
+export const incidenciasApi = {
+  getAll: () => api.get<Incidencia[]>('/incidencias'),
+  getById: (id: number) => api.get<Incidencia>(`/incidencias/${id}`),
+  create: (data: CreateIncidencia) => api.post<Incidencia>('/incidencias', data),
+  addComentario: (id: number, comentario: string) => api.post<Incidencia>(`/incidencias/${id}/comentarios`, { comentario }),
+  addAdjunto: (id: number, url: string, filename: string) => api.post<Incidencia>(`/incidencias/${id}/adjuntos`, { url, filename }),
+  updateStatus: (id: number, status: string) => api.put<Incidencia>(`/incidencias/${id}/status?status=${status}`),
+  updatePriority: (id: number, priority: string) => api.put<Incidencia>(`/incidencias/${id}/priority?priority=${priority}`),
+  updateTags: (id: number, tags: string) => api.put<Incidencia>(`/incidencias/${id}/tags`, { tags }),
+};
+
+// ===== Tutorías =====
+export const tutoriasApi = {
+  // Horarios (office-hours windows published by teachers)
+  getHorariosByAsignatura: (asignaturaId: number) =>
+    api.get<HorarioTutoria[]>(`/tutorias/horarios/asignatura/${asignaturaId}`),
+  getMisHorarios: () =>
+    api.get<HorarioTutoria[]>('/tutorias/horarios/mis-horarios'),
+  crearHorario: (data: CreateHorarioTutoria) =>
+    api.post<HorarioTutoria>('/tutorias/horarios', data),
+  deleteHorario: (id: number) =>
+    api.delete(`/tutorias/horarios/${id}`),
+
+  // Solicitudes (bookings by students)
+  getMisSolicitudes: () =>
+    api.get<SolicitudTutoria[]>('/tutorias/solicitudes/mis-solicitudes'),
+  getMisReuniones: () =>
+    api.get<SolicitudTutoria[]>('/tutorias/solicitudes/mis-reuniones'),
+  getSolicitudesByHorario: (horarioId: number) =>
+    api.get<SolicitudTutoria[]>(`/tutorias/solicitudes/horario/${horarioId}`),
+  getSolicitudesByAsignatura: (asignaturaId: number) =>
+    api.get<SolicitudTutoria[]>(`/tutorias/solicitudes/asignatura/${asignaturaId}`),
+  solicitarTutoria: (data: CreateSolicitudTutoria) =>
+    api.post<SolicitudTutoria>('/tutorias/solicitudes', data),
+  confirmarSolicitud: (id: number) =>
+    api.patch<SolicitudTutoria>(`/tutorias/solicitudes/${id}/confirmar`),
+  cancelarSolicitud: (id: number) =>
+    api.patch<SolicitudTutoria>(`/tutorias/solicitudes/${id}/cancelar`),
+};
+
 // ===== Materiales =====
 export const materialesApi = {
   getAll: () => api.get<Material[]>('/materiales'),
@@ -132,6 +187,7 @@ export const anunciosApi = {
   getById: (id: number) => api.get<Anuncio>(`/anuncios/${id}`),
   create: (data: Partial<Anuncio>) => api.post<Anuncio>('/anuncios', data),
   delete: (id: number) => api.delete(`/anuncios/${id}`),
+  getAllForUser: () => api.get<Anuncio[]>(`/anuncios/mis-anuncios`),
 };
 
 // ===== Tareas =====

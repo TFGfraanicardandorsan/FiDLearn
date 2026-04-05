@@ -26,4 +26,9 @@ public class Grado {
 
     @Column(length = 255)
     private String centroImparticion;
+
+    /** Coordinador del grado (solo un profesor puede serlo) */
+    @ManyToOne
+    @JoinColumn(name = "coordinador_id")
+    private Usuarios coordinador;
 }
