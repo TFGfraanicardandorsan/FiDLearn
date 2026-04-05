@@ -62,8 +62,8 @@ public class SalasTokenService {
         AsignacionSalas asignacion = asignacionRepository.findBySalaIdAndPersonaId(sala.getId(), persona.getId())
                 .orElseThrow(() -> new RuntimeException("La persona no está asignada a esta sala"));
 
-        if (asignacion.getEstado() == EstadoAsignacion.ABANDONADO) {
-            throw new RuntimeException("La asignación fue abandonada");
+        if (asignacion.getEstado() == EstadoAsignacion.UNIDO) {
+            throw new IllegalArgumentException("Ya estás dentro de esta reunión. Debes salir antes de generar otro token");
         }
 
         Instant ahora = Instant.now();
@@ -87,6 +87,24 @@ public class SalasTokenService {
         salasTokenRepository.save(entity);
 
         return respuestaDesdeToken(entity, asignacion);
+    }
+
+    @Transactional
+    public void marcarIngreso(Long salaId, Long personaId) {
+        AsignacionSalas asignacion = asignacionRepository.findBySalaIdAndPersonaId(salaId, personaId)
+                .orElseThrow(() -> new RuntimeException("La persona no está asignada a esta sala"));
+
+        asignacion.setEstado(EstadoAsignacion.UNIDO);
+        asignacionRepository.save(asignacion);
+    }
+
+    @Transactional
+    public void marcarSalida(Long salaId, Long personaId) {
+        AsignacionSalas asignacion = asignacionRepository.findBySalaIdAndPersonaId(salaId, personaId)
+                .orElseThrow(() -> new RuntimeException("La persona no está asignada a esta sala"));
+
+        asignacion.setEstado(EstadoAsignacion.ABANDONADO);
+        asignacionRepository.save(asignacion);
     }
 
     private SalaTokenResponse respuestaDesdeToken(SalasToken token, AsignacionSalas asignacion) {

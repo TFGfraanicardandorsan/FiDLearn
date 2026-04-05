@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { asignaturasApi, salasApi, usuariosApi } from '@/api/endpoints';
 import { Asignatura, Sala, SalaCreateRequest, SalaTokenRequest,SalaTokenResponse,Usuario} from '../types';
 
@@ -41,6 +41,21 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
   const [scriptState, setScriptState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [scriptError, setScriptError] = useState<string | null>(null);
   const [callClosed, setCallClosed] = useState(false);
+  const notificarEstadoSesion = useCallback(async (estaUnido: boolean) => {
+    if (!selectedSalaId || !usuarioPersona?.id) {
+      return;
+    }
+
+    try {
+      if (estaUnido) {
+        await salasApi.marcarIngreso({ salaId: selectedSalaId, personaId: usuarioPersona.id });
+      } else {
+        await salasApi.marcarSalida({ salaId: selectedSalaId, personaId: usuarioPersona.id });
+      }
+    } catch (error) {
+      console.warn('No se pudo actualizar el estado de la sesión de Jitsi', error);
+    }
+  }, [selectedSalaId, usuarioPersona?.id]);
   const messages: Record<string, string> = {
     en: 'Thanks for joining the call.',
     es: 'Gracias por unirte a la llamada.',
@@ -57,6 +72,7 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
         const payload = typeof ev.data === 'string' ? ev.data : JSON.stringify(ev.data || '');
         if (!payload) return;
         if (/readyToClose|terminated|the meeting has been terminated|endConferenceForAll|videoConferenceLeft/i.test(payload)) {
+          void notificarEstadoSesion(false);
           setCallClosed(true);
           try {
             if (jitsiApiRef.current) {
@@ -80,7 +96,7 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, []);
+  }, [notificarEstadoSesion]);
 
 
   useEffect(() => {
@@ -277,6 +293,7 @@ const api = new window.JitsiMeetExternalAPI(JITSI_DOMAIN, {
 jitsiApiRef.current = api;
 
     const handleReadyToClose = () => {
+      void notificarEstadoSesion(false);
       setCallClosed(true);
       // attempt to auto-close any 'meeting terminated' modal in the parent DOM
       try {
@@ -293,6 +310,7 @@ jitsiApiRef.current = api;
       setJitsiReady(false);
     };
     const handleConferenceLeft = () => {
+      void notificarEstadoSesion(false);
       setCallClosed(true);
       // attempt to auto-close any 'meeting terminated' modal in the parent DOM
       try {
@@ -309,6 +327,7 @@ jitsiApiRef.current = api;
       setJitsiReady(false);
     };
     const handleJoined = () => {
+      void notificarEstadoSesion(true);
       setCallClosed(false);
       setJitsiReady(true);
     };
@@ -339,7 +358,7 @@ jitsiApiRef.current = api;
       setJitsiReady(false);
       setCallClosed(false);
     };
-  }, [scriptState, tokenResponse]);
+  }, [scriptState, tokenResponse, notificarEstadoSesion]);
 
 
   const handleToken = useCallback(async () => {
@@ -347,6 +366,7 @@ jitsiApiRef.current = api;
     if (!selectedSalaId || !personaId || !asignacionActual) {
       return;
     }
+    setScriptError(null);
     console.log('Solicitando token', {
       salaId: selectedSalaId,
       personaId,
@@ -357,18 +377,24 @@ jitsiApiRef.current = api;
       salaId: selectedSalaId,
       personaId,
     };
-    const {
-      data,
-    } = await salasApi.generarToken(payload);
-    console.log('Token generado', data);
-    const encodedToken = encodeURIComponent(data.token);
-    setTokenResponse(data);
-    setCallClosed(false);
-    setEmbedUrl(`https://localhost:8443/${data.jitsiRoom}?jwt=${encodedToken}`);
-    setScriptError(null);
-  }, [selectedSalaId, usuarioPersona, asignacionActual]);
+    try {
+      const {
+        data,
+      } = await salasApi.generarToken(payload);
+      console.log('Token generado', data);
+      const encodedToken = encodeURIComponent(data.token);
+      setTokenResponse(data);
+      setCallClosed(false);
+      setEmbedUrl(`https://localhost:8443/${data.jitsiRoom}?jwt=${encodedToken}`);
+    } catch (error: any) {
+      const message = error?.response?.data?.message || 'No se pudo generar el token de la sala';
+      setScriptError(message);
+      console.error('Error al generar token', error);
+    }
+  }, [selectedSalaId, usuarioPersona, asignacionActual, salaSeleccionada?.jitsiRoom]);
 
   const estaAsignado = Boolean(asignacionActual);
+  const yaEstaEnReunion = asignacionActual?.estado === 'UNIDO';
   const isSelectionReady = Boolean(selectedSalaId && usuarioPersona && estaAsignado);
   const meetingStatusLabel = tokenResponse
     ? 'Sala lista para tu equipo'
@@ -398,7 +424,6 @@ jitsiApiRef.current = api;
               />
               {callClosed ? 'Sala cerrada' : jitsiReady ? 'Sala en directo' : 'Preparando sala'}
             </span>
-            <span className="text-xs uppercase tracking-[0.4em] text-slate-400">JWT only</span>
             <span className="rounded-full border border-white/20 px-3 py-1 text-xs text-slate-200">
               API: {scriptState}
             </span>
@@ -509,12 +534,17 @@ jitsiApiRef.current = api;
                   <p className="text-xs text-slate-400">Badge actualizado justo antes de iniciar Jitsi.</p>
                 )}
               </div>
+              {yaEstaEnReunion && (
+                <p className="text-xs text-amber-300">
+                  Ya estás dentro de esta reunión. Debes salir antes de generar otro token.
+                </p>
+              )}
               <button
                 type="button"
                 className={
-                  'w-full rounded-2xl border border-emerald-400/50 bg-gradient-to-r from-emerald-500/90 to-emerald-400/80 px-4 py-3 text-sm font-semibold uppercase tracking-[0.3em] text-white transition hover:brightness-110 '
+                  'w-full rounded-2xl border border-emerald-400/50 bg-gradient-to-r from-emerald-500/90 to-emerald-400/80 px-4 py-3 text-sm font-semibold uppercase tracking-[0.3em] text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:border-slate-600 disabled:from-slate-700 disabled:to-slate-700 disabled:text-slate-400 disabled:hover:brightness-100 '
                 }
-                disabled={!isSelectionReady}
+                disabled={!isSelectionReady || yaEstaEnReunion}
                 onClick={handleToken}
               >
                 Generar token

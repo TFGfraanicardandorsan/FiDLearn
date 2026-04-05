@@ -37,4 +37,16 @@ public class SalasController {
     public ResponseEntity<SalaTokenResponse> generarToken(@Valid @RequestBody SalaTokenRequest request) {
         return ResponseEntity.ok(salasTokenService.generarToken(request));
     }
+
+    @PostMapping("/token/join")
+    public ResponseEntity<Void> marcarIngreso(@RequestParam Long salaId, @RequestParam Long personaId) {
+        salasTokenService.marcarIngreso(salaId, personaId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/token/leave")
+    public ResponseEntity<Void> marcarSalida(@RequestParam Long salaId, @RequestParam Long personaId) {
+        salasTokenService.marcarSalida(salaId, personaId);
+        return ResponseEntity.noContent().build();
+    }
 }

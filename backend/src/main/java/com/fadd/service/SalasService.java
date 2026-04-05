@@ -121,11 +121,11 @@ public class SalasService {
 
     private void asignarParticipantes(Salas sala, Persona profesor, List<Persona> estudiantes) {
         if (profesor != null) {
-            crearAsignacion(sala, profesor, profesor.getRole(), true, AsignacionSalas.EstadoAsignacion.UNIDO);
+            crearAsignacion(sala, profesor, profesor.getRole(), true, AsignacionSalas.EstadoAsignacion.PENDIENTE);
         }
         if (estudiantes != null) {
             for (Persona estudiante : estudiantes) {
-                crearAsignacion(sala, estudiante, estudiante.getRole(), false, AsignacionSalas.EstadoAsignacion.UNIDO);
+                crearAsignacion(sala, estudiante, estudiante.getRole(), false, AsignacionSalas.EstadoAsignacion.PENDIENTE);
             }
         }
     }

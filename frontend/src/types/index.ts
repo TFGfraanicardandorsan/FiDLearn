@@ -349,6 +349,11 @@ export interface SalaTokenRequest {
   ipSolicitada?: string;
 }
 
+export interface SalaSesionRequest {
+  salaId: number;
+  personaId: number;
+}
+
 export interface SalaTokenResponse {
   token: string;
   expiraEn: string;

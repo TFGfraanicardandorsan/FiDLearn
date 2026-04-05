@@ -33,6 +33,7 @@ public class GlobalExceptionHandler {
         "El CSV excede el límite", "Error al procesar el CSV",
         "el usuario", "el email", "campos obligatorios", "formato invalido",
         "rol invalido", "Acceso denegado", "Error de validación",
+        "Ya estás dentro de esta reunión", "Ya tienes una reunión activa",
         "Puntos de mejora:", "El contenido no es apropiado"
     );
 
