@@ -42,6 +42,16 @@ var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[
 ];
 
 export default function AsignaturaDetailPage() {
+    // Estado para asignar profesor
+    var profesorSearchState = useState('');
+    var profesorSearch = profesorSearchState[0];
+    var setProfesorSearch = profesorSearchState[1];
+    var profesorResultsState = useState([] as Usuario[]);
+    var profesorResults = profesorResultsState[0];
+    var setProfesorResults = profesorResultsState[1];
+    var asignandoProfesorState = useState(false);
+    var asignandoProfesor = asignandoProfesorState[0];
+    var setAsignandoProfesor = asignandoProfesorState[1];
   var params = useParams<{ id: string }>();
   var id = params.id;
   var navigate = useNavigate();
@@ -561,6 +571,71 @@ export default function AsignaturaDetailPage() {
         <div className="mt-3 flex gap-2">
           <span className="rounded-full bg-white bg-opacity-20 px-3 py-1 text-xs">{asignatura && asignatura.profesorIds ? asignatura.profesorIds.length : 0} profesores</span>
           <span className="rounded-full bg-white bg-opacity-20 px-3 py-1 text-xs">{asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0} estudiantes</span>
+          {/* Admin: asignar profesor */}
+          {isAdmin && asignatura && (
+            <div className="relative flex items-center gap-2">
+              <input
+                type="text"
+                placeholder="Buscar profesor..."
+                value={profesorSearch}
+                onChange={function (e) {
+                  setProfesorSearch(e.target.value);
+                  if (e.target.value.length > 2) {
+                    usuariosApi.search(e.target.value).then(function (r) {
+                      setProfesorResults(r.data.filter(function (u) { return u.role === 'ROLE_PROFESOR'; }));
+                    });
+                  } else {
+                    setProfesorResults([]);
+                  }
+                }}
+                className="rounded-lg border border-gray-300 px-2 py-1 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+              {profesorResults.length > 0 && (
+                <div className="absolute mt-8 z-10 w-64 rounded-lg bg-white shadow-lg border border-gray-200">
+                  {profesorResults.map(function (p) {
+                    const alreadyAssigned = asignatura.profesorIds.includes(p.id);
+                    return (
+                      <div key={p.id} className="flex items-center justify-between px-3 py-2 border-b last:border-b-0">
+                        <span className="text-xs text-gray-700">{p.nombre} {p.apellido}</span>
+                        <div className="flex gap-1">
+                          <button
+                            disabled={alreadyAssigned || asignandoProfesor}
+                            className={`ml-2 rounded bg-indigo-600 px-2 py-1 text-xs text-white hover:bg-indigo-700 disabled:bg-gray-300`}
+                            onClick={function () {
+                              setAsignandoProfesor(true);
+                              asignaturasApi.addProfesor(asignatura.id, p.id)
+                                .then(function () {
+                                  setProfesorSearch('');
+                                  setProfesorResults([]);
+                                  asignaturasApi.getById(asignatura.id).then(function (r) { setAsignatura(r.data); });
+                                })
+                                .finally(function () { setAsignandoProfesor(false); });
+                            }}
+                          >{alreadyAssigned ? 'Asignado' : 'Asignar'}</button>
+                          {alreadyAssigned && (
+                            <button
+                              disabled={asignandoProfesor}
+                              className="ml-2 rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700 disabled:bg-gray-300"
+                              onClick={function () {
+                                setAsignandoProfesor(true);
+                                asignaturasApi.removeProfesor(asignatura.id, p.id)
+                                  .then(function () {
+                                    setProfesorSearch('');
+                                    setProfesorResults([]);
+                                    asignaturasApi.getById(asignatura.id).then(function (r) { setAsignatura(r.data); });
+                                  })
+                                  .finally(function () { setAsignandoProfesor(false); });
+                              }}
+                            >Quitar</button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
