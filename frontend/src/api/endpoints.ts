@@ -23,6 +23,11 @@ import type {
   Rubrica,
   Logro,
   Grado,
+  Sala,
+  SalaCreateRequest,
+  SalaTokenRequest,
+  SalaTokenResponse,
+  SalaSesionRequest,
   Incidencia,
   CreateIncidencia,
   HorarioTutoria,
@@ -325,3 +330,14 @@ export const archivosApi = {
   },
 };
 
+// ===== Salas =====
+export const salasApi = {
+  listarPorAsignatura: (asignaturaId: number) =>
+    api.get<Sala[]>(`/salas/asignaturas/${asignaturaId}`),
+  crear: (data: SalaCreateRequest) => api.post<Sala[]>('/salas', data),
+  generarToken: (data: SalaTokenRequest) => api.post<SalaTokenResponse>('/salas/token', data),
+  marcarIngreso: (data: SalaSesionRequest) =>
+    api.post<void>('/salas/token/join', null, { params: data }),
+  marcarSalida: (data: SalaSesionRequest) =>
+    api.post<void>('/salas/token/leave', null, { params: data }),
+};
