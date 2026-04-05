@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import com.fadd.enums.TipoNotificacion;
+
 import java.time.LocalDateTime;
 
 @Getter
@@ -42,14 +44,4 @@ public class Notificacion {
     @ManyToOne
     @JoinColumn(name = "usuario_id", nullable = false)
     private Persona usuario;
-
-    public enum TipoNotificacion {
-        INFO,
-        ANUNCIO,
-        TAREA,
-        CALIFICACION,
-        MENSAJE,
-        LOGRO,
-        TUTORIA
-    }
 }

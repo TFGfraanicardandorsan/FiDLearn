@@ -96,7 +96,15 @@ export default function AsignaturaDetailPage() {
   var showAnuncioFormState = useState(false);
   var showAnuncioForm = showAnuncioFormState[0];
   var setShowAnuncioForm = showAnuncioFormState[1];
-  var anuncioFormState = useState({ titulo: '', contenido: '', importante: false });
+  var anuncioFormState = useState({
+    titulo: '',
+    contenido: '',
+    importante: false,
+    tipoDestino: 'asignatura', // 'general' | 'grado' | 'asignatura' | 'grupo'
+    gradoId: '',
+    grupoId: '',
+    esGeneral: false
+  });
   var anuncioForm = anuncioFormState[0];
   var setAnuncioForm = anuncioFormState[1];
 
@@ -450,8 +458,26 @@ export default function AsignaturaDetailPage() {
 
   function handleCreateAnuncio(e: FormEvent) {
     e.preventDefault();
-    anunciosApi.create(Object.assign({}, anuncioForm, { asignaturaId: Number(id) }))
-      .then(function () { setShowAnuncioForm(false); setAnuncioForm({ titulo: '', contenido: '', importante: false }); loadAnuncios(); });
+    let payload: any = {
+      titulo: anuncioForm.titulo,
+      contenido: anuncioForm.contenido,
+      importante: anuncioForm.importante
+    };
+    if (anuncioForm.tipoDestino === 'general') {
+      payload.esGeneral = true;
+    } else if (anuncioForm.tipoDestino === 'grado') {
+      payload.gradoId = anuncioForm.gradoId ? Number(anuncioForm.gradoId) : undefined;
+    } else if (anuncioForm.tipoDestino === 'grupo') {
+      payload.grupoId = anuncioForm.grupoId ? Number(anuncioForm.grupoId) : undefined;
+    } else {
+      payload.asignaturaId = Number(id);
+    }
+    anunciosApi.create(payload)
+      .then(function () {
+        setShowAnuncioForm(false);
+        setAnuncioForm({ titulo: '', contenido: '', importante: false, tipoDestino: 'asignatura', gradoId: '', grupoId: '', esGeneral: false });
+        loadAnuncios();
+      });
   }
 
   function handleCreateMaterial(e: FormEvent) {
@@ -838,6 +864,33 @@ export default function AsignaturaDetailPage() {
               <input type="text" value={anuncioForm.titulo} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { titulo: e.target.value })); }} placeholder="Titulo del anuncio" required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
               <textarea value={anuncioForm.contenido} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { contenido: e.target.value })); }} placeholder="Contenido..." rows={3} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={anuncioForm.importante} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { importante: e.target.checked })); }} /> Marcar como importante</label>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de destinatario</label>
+                <select value={anuncioForm.tipoDestino} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { tipoDestino: e.target.value })); }} className="w-full rounded-lg border border-gray-300 px-3 py-2">
+                  <option value="asignatura">Asignatura</option>
+                  <option value="grado">Grado</option>
+                  <option value="grupo">Grupo</option>
+                  <option value="general">General</option>
+                </select>
+              </div>
+              {anuncioForm.tipoDestino === 'grado' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Selecciona grado</label>
+                  <select value={anuncioForm.gradoId} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { gradoId: e.target.value })); }} className="w-full rounded-lg border border-gray-300 px-3 py-2">
+                    <option value="">Selecciona un grado</option>
+                    {gradosList.map(function (g) { return <option key={g.id} value={g.id}>{g.nombre} ({g.cursoAcademico})</option>; })}
+                  </select>
+                </div>
+              )}
+              {anuncioForm.tipoDestino === 'grupo' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Selecciona grupo</label>
+                  <select value={anuncioForm.grupoId} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { grupoId: e.target.value })); }} className="w-full rounded-lg border border-gray-300 px-3 py-2">
+                    <option value="">Selecciona un grupo</option>
+                    {grupos.map(function (gr) { return <option key={gr.id} value={gr.id}>{gr.nombre} ({gr.tipo})</option>; })}
+                  </select>
+                </div>
+              )}
               <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Publicar</button>
             </form>
           )}
@@ -846,12 +899,18 @@ export default function AsignaturaDetailPage() {
           ) : (
             <div className="space-y-3">
               {anuncios.map(function (a) {
+                let destino = '';
+                if (a.esGeneral) destino = 'Todos los usuarios';
+                else if (a.gradoNombre) destino = 'Grado: ' + a.gradoNombre;
+                else if (a.grupoNombre) destino = 'Grupo: ' + a.grupoNombre;
+                else if (a.asignaturaNombre) destino = 'Asignatura: ' + a.asignaturaNombre;
                 return (
                   <div key={a.id} className={'rounded-xl bg-white p-5 shadow-sm ' + (a.importante ? 'border-l-4 border-amber-400' : '')}>
                     <div className="flex items-start justify-between">
                       <div>
                         <h4 className="font-semibold text-gray-900">{a.importante ? '[!] ' : ''}{a.titulo}</h4>
                         <p className="text-xs text-gray-400">{a.autorNombre} - {new Date(a.fechaCreacion).toLocaleString('es-ES')}</p>
+                        <span className="text-xs text-indigo-600 font-medium">{destino}</span>
                       </div>
                       {canManageContent && <button onClick={function () { anunciosApi.delete(a.id).then(loadAnuncios); }} className="text-xs text-red-500 hover:text-red-700">Eliminar</button>}
                     </div>
