@@ -19,10 +19,11 @@ import {
   gradosApi,
   archivosApi,
   logrosApi,
+  tutoriasApi,
 } from '../api/endpoints';
-import type { Asignatura, Anuncio, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Valoracion, Grupo, Carpeta, Clase, AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, Usuario } from '../types';
+import type { Asignatura, Anuncio, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Valoracion, Grupo, Carpeta, Clase, AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
 
-type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'estudiantes';
+type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias';
 
 var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[] = [
   { key: 'info', label: 'Informacion', icon: 'i', roles: null },
@@ -39,7 +40,7 @@ var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[
   { key: 'progreso', label: 'Progreso', icon: 'P', roles: null },
   { key: 'rubricas', label: 'Rubricas', icon: 'R', roles: null },
   { key: 'logros', label: 'Logros', icon: '🏆', roles: null },
-  { key: 'estudiantes', label: 'Estudiantes', icon: '👤', roles: ['ROLE_ADMIN'] },
+  { key: 'tutorias', label: 'Tutorías', icon: '📅', roles: null },
 ];
 
 export default function AsignaturaDetailPage() {
@@ -259,6 +260,41 @@ export default function AsignaturaDetailPage() {
   var logroForm = logroFormState[0];
   var setLogroForm = logroFormState[1];
 
+  // Tutorías
+  var horariosState = useState<HorarioTutoria[]>([]);
+  var horariosTutoria = horariosState[0];
+  var setHorariosTutoria = horariosState[1];
+  var solicitudesState = useState<SolicitudTutoria[]>([]);
+  var solicitudesTutoria = solicitudesState[0];
+  var setSolicitudesTutoria = solicitudesState[1];
+  var showHorarioFormState = useState(false);
+  var showHorarioForm = showHorarioFormState[0];
+  var setShowHorarioForm = showHorarioFormState[1];
+  var horarioFormState = useState<Partial<CreateHorarioTutoria>>({
+    titulo: '',
+    diasSemana: ['MONDAY'],
+    horaInicio: '09:00',
+    horaFin: '10:00',
+    fechaInicio: new Date().toISOString().split('T')[0],
+    fechaFin: '',
+    duracionMaximaMinutos: undefined,
+  });
+  var horarioForm = horarioFormState[0];
+  var setHorarioForm = horarioFormState[1];
+  // For student booking
+  var selectedHorarioState = useState<HorarioTutoria | null>(null);
+  var selectedHorario = selectedHorarioState[0];
+  var setSelectedHorario = selectedHorarioState[1];
+  var showSolicitudFormState = useState(false);
+  var showSolicitudForm = showSolicitudFormState[0];
+  var setShowSolicitudForm = showSolicitudFormState[1];
+  var solicitudFormState = useState({ fecha: '', horaInicio: '', horaFin: '' });
+  var solicitudForm = solicitudFormState[0];
+  var setSolicitudForm = solicitudFormState[1];
+  var tutoriaErrorState = useState('');
+  var tutoriaError = tutoriaErrorState[0];
+  var setTutoriaError = tutoriaErrorState[1];
+
 
   // Role check
   var isAdmin = user && user.role === 'ROLE_ADMIN';
@@ -328,6 +364,16 @@ export default function AsignaturaDetailPage() {
         setEstudiantesList(r.data.filter(function(u: Usuario) { return u.role === 'ROLE_ESTUDIANTE'; }));
       }).catch(function() {});
     }
+    if (tab === 'tutorias') {
+      tutoriasApi.getHorariosByAsignatura(numId).then(function (r) { setHorariosTutoria(r.data); }).catch(function () {});
+      if (canManageContent) {
+        tutoriasApi.getSolicitudesByAsignatura(numId).then(function (r) { setSolicitudesTutoria(r.data); }).catch(function () {});
+      } else {
+        tutoriasApi.getMisSolicitudes().then(function (r) {
+          setSolicitudesTutoria(r.data.filter(function (s) { return s.asignaturaId === numId; }));
+        }).catch(function () {});
+      }
+    }
   }, [tab, id, isNew]);
 
   function update(field: string, value: any) { setForm(function (prev) { return Object.assign({}, prev, { [field]: value }); }); }
@@ -350,7 +396,18 @@ export default function AsignaturaDetailPage() {
   function loadGrupos() { gruposApi.getByAsignatura(Number(id)).then(function (r) { setGrupos(r.data); }); }
   function loadCarpetas() { carpetasApi.getByAsignatura(Number(id)).then(function (r) { setCarpetas(r.data); }); }
   function loadClases() { clasesApi.getAll().then(function (r) { setClases(r.data.filter(function (c) { return c.asignaturaId === Number(id); })); }); }
-  function loadAsistencia() { asistenciaApi.getByAsignatura(Number(id)).then(function (r) { setAsistenciaList(r.data); }).catch(function () { }); }
+  function loadHorariosTutoria() { tutoriasApi.getHorariosByAsignatura(Number(id)).then(function (r) { setHorariosTutoria(r.data); }).catch(function () {}); }
+  function loadSolicitudesTutoria() {
+    var numId = Number(id);
+    if (canManageContent) {
+      tutoriasApi.getSolicitudesByAsignatura(numId).then(function (r) { setSolicitudesTutoria(r.data); }).catch(function () {});
+    } else {
+      tutoriasApi.getMisSolicitudes().then(function (r) {
+        setSolicitudesTutoria(r.data.filter(function (s) { return s.asignaturaId === numId; }));
+      }).catch(function () {});
+    }
+  }
+  function loadAsistencia() { asistenciaApi.getByAsignatura(Number(id)).then(function (r) { setAsistenciaList(r.data); }).catch(function () {}); }
   function loadRubricas(asigId: number) {
     tareasApi.getByAsignatura(asigId).then(function (res) {
       var allRubricas: Rubrica[] = [];
@@ -1945,6 +2002,260 @@ export default function AsignaturaDetailPage() {
                   </div>
                 );
               })}
+            </div>
+          )}
+        </div>
+      )}
+      {/* ===== TUTORÍAS TAB ===== */}
+      {tab === 'tutorias' && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Tutorías</h3>
+            {canManageContent && (
+              <button
+                onClick={function () { setShowHorarioForm(!showHorarioForm); setTutoriaError(''); }}
+                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition"
+              >
+                {showHorarioForm ? 'Cancelar' : '+ Nuevo horario de tutoría'}
+              </button>
+            )}
+          </div>
+
+          {tutoriaError && (
+            <div className="rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400">{tutoriaError}</div>
+          )}
+
+          {/* ===== TEACHER: Create horario form ===== */}
+          {canManageContent && showHorarioForm && (
+            <form
+              onSubmit={function (e) {
+                e.preventDefault();
+                setTutoriaError('');
+                tutoriasApi.crearHorario({
+                  titulo: horarioForm.titulo,
+                  diasSemana: horarioForm.diasSemana!,
+                  horaInicio: horarioForm.horaInicio! + ':00',
+                  horaFin: horarioForm.horaFin! + ':00',
+                  fechaInicio: horarioForm.fechaInicio!,
+                  fechaFin: horarioForm.fechaFin!,
+                  duracionMaximaMinutos: horarioForm.duracionMaximaMinutos || undefined,
+                  asignaturaId: Number(id),
+                }).then(function () {
+                  setShowHorarioForm(false);
+                  setHorarioForm({ titulo: '', diasSemana: ['MONDAY'], horaInicio: '09:00', horaFin: '10:00', fechaInicio: new Date().toISOString().split('T')[0], fechaFin: '', duracionMaximaMinutos: undefined });
+                  loadHorariosTutoria();
+                }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error al crear el horario'); });
+              }}
+              className="space-y-4 rounded-xl bg-white dark:bg-gray-800 p-5 shadow-sm border border-indigo-100 dark:border-indigo-900"
+            >
+              <h4 className="font-semibold text-gray-900 dark:text-white">Nuevo horario de tutoría</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Título (opcional)</label>
+                  <input type="text" value={horarioForm.titulo || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { titulo: e.target.value })); }} placeholder="Ej: Consultas de teoría" className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Días de la semana</label>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: 'MONDAY', label: 'Lunes' },
+                      { id: 'TUESDAY', label: 'Martes' },
+                      { id: 'WEDNESDAY', label: 'Miércoles' },
+                      { id: 'THURSDAY', label: 'Jueves' },
+                      { id: 'FRIDAY', label: 'Viernes' }
+                    ].map(d => (
+                      <label key={d.id} className="flex items-center gap-1.5 text-sm dark:text-gray-300 bg-gray-50 dark:bg-gray-700 px-2 py-1 rounded border border-gray-200 dark:border-gray-600 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600">
+                        <input
+                          type="checkbox"
+                          checked={(horarioForm.diasSemana || []).includes(d.id)}
+                          onChange={(e) => {
+                            const current = horarioForm.diasSemana || [];
+                            const newDias = e.target.checked
+                              ? [...current, d.id]
+                              : current.filter(day => day !== d.id);
+                            setHorarioForm({ ...horarioForm, diasSemana: newDias });
+                          }}
+                          className="rounded text-indigo-600 focus:ring-indigo-500 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                        />
+                        {d.label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Hora inicio</label>
+                  <input type="time" value={horarioForm.horaInicio || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { horaInicio: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Hora fin</label>
+                  <input type="time" value={horarioForm.horaFin || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { horaFin: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Fecha inicio</label>
+                  <input type="date" value={horarioForm.fechaInicio || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { fechaInicio: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Fecha fin</label>
+                  <input type="date" value={horarioForm.fechaFin || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { fechaFin: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Duración máxima por reserva (minutos) — dejar vacío para permitir todo el horario</label>
+                <input type="number" min="5" max="480" value={horarioForm.duracionMaximaMinutos || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { duracionMaximaMinutos: e.target.value ? Number(e.target.value) : undefined })); }} placeholder="Sin límite" className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+              </div>
+              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Publicar horario</button>
+            </form>
+          )}
+
+          {/* ===== List of horarios ===== */}
+          {horariosTutoria.length === 0 ? (
+            <p className="rounded-xl bg-white dark:bg-gray-800 p-8 text-center text-gray-500 shadow-sm">No hay horarios de tutoría publicados para esta asignatura</p>
+          ) : (
+            <div className="space-y-4">
+              {horariosTutoria.map(function (h) {
+                var diaNombre: Record<string, string> = { MONDAY: 'Lunes', TUESDAY: 'Martes', WEDNESDAY: 'Miércoles', THURSDAY: 'Jueves', FRIDAY: 'Viernes', SATURDAY: 'Sábado', SUNDAY: 'Domingo' };
+                return (
+                  <div key={h.id} className="rounded-xl bg-white dark:bg-gray-800 shadow-sm p-5 border border-gray-100 dark:border-gray-700">
+                    <div className="flex items-start justify-between flex-wrap gap-2">
+                      <div>
+                        <h4 className="font-semibold text-gray-900 dark:text-white">
+                          📅 {h.titulo || 'Horario de tutoría'} — {(h.diasSemana || []).map(function(d) { return diaNombre[d] || d; }).join(', ')}
+                        </h4>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                          {h.horaInicio.substring(0, 5)} — {h.horaFin.substring(0, 5)} · {h.fechaInicio} → {h.fechaFin}
+                          {h.duracionMaximaMinutos && <span className="ml-2 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 text-xs">Máx. {h.duracionMaximaMinutos} min/reserva</span>}
+                        </p>
+                        <p className="text-xs text-gray-400 mt-1">Profesor: {h.profesorNombre}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        {canManageContent && (
+                          <button
+                            onClick={function () {
+                              tutoriasApi.deleteHorario(h.id).then(function () { loadHorariosTutoria(); }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error al eliminar'); });
+                            }}
+                            className="rounded-lg px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 border border-red-200 dark:border-red-800 transition"
+                          >
+                            Eliminar
+                          </button>
+                        )}
+                        {!canManageContent && (
+                          <button
+                            onClick={function () { setSelectedHorario(h); setShowSolicitudForm(true); setSolicitudForm({ fecha: '', horaInicio: h.horaInicio.substring(0, 5), horaFin: h.horaFin.substring(0, 5) }); setTutoriaError(''); }}
+                            className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition"
+                          >
+                            Solicitar tutoría
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* ===== TEACHER: see bookings for this horario ===== */}
+                    {canManageContent && solicitudesTutoria.filter(function (s) { return s.horarioId === h.id; }).length > 0 && (
+                      <div className="mt-4 border-t border-gray-100 dark:border-gray-700 pt-3">
+                        <h5 className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Solicitudes</h5>
+                        <div className="space-y-2">
+                          {solicitudesTutoria.filter(function (s) { return s.horarioId === h.id; }).map(function (s) {
+                            return (
+                              <div key={s.id} className="flex items-center justify-between rounded-lg bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm">
+                                <div>
+                                  <span className="font-medium text-gray-900 dark:text-white">{s.estudianteNombre}</span>
+                                  <span className="ml-2 text-gray-500 dark:text-gray-400">{s.fecha} · {s.horaInicio.substring(0, 5)}–{s.horaFin.substring(0, 5)}</span>
+                                  <span className={'ml-2 rounded-full px-2 py-0.5 text-xs font-medium ' + (s.estado === 'CONFIRMADA' ? 'bg-green-100 text-green-700' : s.estado === 'CANCELADA' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700')}>
+                                    {s.estado}
+                                  </span>
+                                </div>
+                                {s.estado === 'PENDIENTE' && (
+                                  <div className="flex gap-2">
+                                    <button onClick={function () { tutoriasApi.confirmarSolicitud(s.id).then(function () { loadSolicitudesTutoria(); }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error'); }); }} className="rounded-lg bg-green-600 px-2 py-1 text-xs text-white hover:bg-green-700 transition">Confirmar</button>
+                                    <button onClick={function () { tutoriasApi.cancelarSolicitud(s.id).then(function () { loadSolicitudesTutoria(); }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error'); }); }} className="rounded-lg bg-red-100 px-2 py-1 text-xs text-red-700 hover:bg-red-200 transition">Cancelar</button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* ===== STUDENT: booking form for this horario ===== */}
+                    {!canManageContent && showSolicitudForm && selectedHorario && selectedHorario.id === h.id && (
+                      <form
+                        onSubmit={function (e) {
+                          e.preventDefault();
+                          setTutoriaError('');
+                          tutoriasApi.solicitarTutoria({
+                            horarioId: h.id,
+                            fecha: solicitudForm.fecha,
+                            horaInicio: solicitudForm.horaInicio + ':00',
+                            horaFin: solicitudForm.horaFin + ':00',
+                          }).then(function () {
+                            setShowSolicitudForm(false);
+                            setSelectedHorario(null);
+                            loadSolicitudesTutoria();
+                          }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error al solicitar'); });
+                        }}
+                        className="mt-4 border-t border-gray-100 dark:border-gray-700 pt-4 space-y-3"
+                      >
+                        <h5 className="text-sm font-medium text-gray-700 dark:text-gray-300">Solicitar slot de tutoría</h5>
+                        <div className="grid grid-cols-3 gap-3">
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">Fecha</label>
+                            <input type="date" value={solicitudForm.fecha} onChange={function (e) { setSolicitudForm(Object.assign({}, solicitudForm, { fecha: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1.5 text-sm dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">Hora inicio</label>
+                            <input type="time" value={solicitudForm.horaInicio} onChange={function (e) { setSolicitudForm(Object.assign({}, solicitudForm, { horaInicio: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1.5 text-sm dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">Hora fin</label>
+                            <input type="time" value={solicitudForm.horaFin} onChange={function (e) { setSolicitudForm(Object.assign({}, solicitudForm, { horaFin: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1.5 text-sm dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <button type="submit" className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">Enviar solicitud</button>
+                          <button type="button" onClick={function () { setShowSolicitudForm(false); setSelectedHorario(null); setTutoriaError(''); }} className="rounded-lg bg-gray-100 dark:bg-gray-700 px-3 py-1.5 text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition">Cancelar</button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* ===== STUDENT: My tutoring requests ===== */}
+          {!canManageContent && solicitudesTutoria.length > 0 && (
+            <div>
+              <h4 className="mb-3 font-semibold text-gray-900 dark:text-white">Mis solicitudes de tutoría</h4>
+              <div className="space-y-2">
+                {solicitudesTutoria.map(function (s) {
+                  return (
+                    <div key={s.id} className="flex items-center justify-between rounded-xl bg-white dark:bg-gray-800 p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+                      <div>
+                        <p className="font-medium text-gray-900 dark:text-white">Con {s.profesorNombre}</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">{s.fecha} · {s.horaInicio.substring(0, 5)}–{s.horaFin.substring(0, 5)}</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className={'rounded-full px-3 py-1 text-xs font-medium ' + (s.estado === 'CONFIRMADA' ? 'bg-green-100 text-green-700' : s.estado === 'CANCELADA' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700')}>
+                          {s.estado}
+                        </span>
+                        {s.estado !== 'CANCELADA' && (
+                          <button
+                            onClick={function () { tutoriasApi.cancelarSolicitud(s.id).then(function () { loadSolicitudesTutoria(); }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error'); }); }}
+                            className="text-xs text-red-500 hover:text-red-700"
+                          >
+                            Cancelar
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
