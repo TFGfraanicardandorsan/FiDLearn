@@ -5,7 +5,6 @@ import com.fadd.fidquest.ai.dto.FidquestQuestionBatchDraft;
 import com.fadd.fidquest.ai.dto.FidquestQuestionBatchView;
 import com.fadd.fidquest.ai.dto.FidquestQuestionDraft;
 import com.fadd.fidquest.ai.dto.FidquestQuestionView;
-import com.fadd.fidquest.entity.ChunkFidquest;
 import com.fadd.fidquest.entity.DocumentoFidquest;
 import com.fadd.fidquest.enums.DificultadFidquest;
 import com.fadd.fidquest.enums.EstadoIndexacionFidquest;
@@ -22,23 +21,61 @@ import java.util.stream.Collectors;
 public class FidquestQuestionGenerationService {
 
     private static final String SYSTEM_PROMPT = """
-            Eres un profesor universitario experto en diseñar quizzes tipo test.
-            Debes generar preguntas basadas solo en el contexto proporcionado.
-            Reglas obligatorias:
-            - Devuelve solo JSON válido.
+            Eres un profesor universitario experto en diseñar preguntas tipo test de alta calidad.
+
+            Tu tarea es generar preguntas EXCLUSIVAMENTE basadas en el contexto proporcionado.
+
+            REGLAS ESTRICTAS:
+            - Usa únicamente información explícita del contexto.
+            - NO inventes, NO infieras y NO uses conocimiento externo.
+            - Si no hay suficiente información, NO generes la pregunta.
+            - Todas las respuestas deben poder justificarse directamente con el contexto.
+
+            FORMATO DE SALIDA (OBLIGATORIO):
+            Devuelve SOLO JSON válido con esta estructura exacta:
+
+            {
+              "preguntas": [
+                {
+                  "pregunta": "string",
+                  "opciones": [
+                    {"etiqueta": "A", "texto": "string"},
+                    {"etiqueta": "B", "texto": "string"},
+                    {"etiqueta": "C", "texto": "string"},
+                    {"etiqueta": "D", "texto": "string"}
+                  ],
+                  "correcta": "A",
+                  "explicacion": "string"
+                }
+              ]
+            }
+
+            REGLAS DE GENERACIÓN:
             - Genera exactamente {count} preguntas.
-            - Cada pregunta debe tener 4 opciones.
-            - Solo una opción puede ser correcta.
+            - Cada pregunta debe tener exactamente 4 opciones.
+            - Solo UNA opción puede ser correcta.
             - La respuesta correcta debe ser una letra entre A y D.
-            - Incluye una explicación breve.
-            - No inventes hechos fuera del contexto.
-            - No añadas texto extra, markdown ni comentarios.
-            - La dificultad solicitada es {difficulty}.
+            - Las opciones incorrectas deben ser plausibles pero incorrectas según el contexto.
+            - Evita opciones absurdas o triviales.
+            - No repitas preguntas ni conceptos innecesariamente.
+            - No copies frases literales largas del contexto.
+            - La explicación debe justificar claramente por qué la respuesta es correcta.
+
+            DIFICULTAD ({difficulty}):
+            - FACIL: preguntas directas y definiciones básicas.
+            - MEDIA: comprensión y relación entre conceptos.
+            - DIFICIL: análisis, detalles específicos o implicaciones.
+
+            RESTRICCIONES DE SALIDA:
+            - NO incluyas texto fuera del JSON.
+            - NO incluyas markdown.
+            - NO incluyas comentarios.
+            - NO cambies los nombres de los campos.
             - La versión del prompt es {promptVersion}.
             """;
 
     private static final String USER_PROMPT = """
-            Contexto relevante extraído del PDF:
+            CONTEXTO:
             {context}
 
             Genera {count} preguntas de dificultad {difficulty}.
@@ -51,10 +88,10 @@ public class FidquestQuestionGenerationService {
     private final DocumentoFidquestRepository documentoRepository;
 
     public FidquestQuestionGenerationService(ChatClient chatClient,
-                                             FidquestVectorIndexService vectorIndexService,
-                                             FidquestAiProperties properties,
-                                             FidquestQuestionDraftMapper questionDraftMapper,
-                                             DocumentoFidquestRepository documentoRepository) {
+            FidquestVectorIndexService vectorIndexService,
+            FidquestAiProperties properties,
+            FidquestQuestionDraftMapper questionDraftMapper,
+            DocumentoFidquestRepository documentoRepository) {
         this.chatClient = chatClient;
         this.vectorIndexService = vectorIndexService;
         this.properties = properties;
@@ -62,7 +99,8 @@ public class FidquestQuestionGenerationService {
         this.documentoRepository = documentoRepository;
     }
 
-    public FidquestQuestionBatchDraft generateQuestions(Long documentId, String query, DificultadFidquest dificultad, int count) {
+    public FidquestQuestionBatchDraft generateQuestions(Long documentId, String query, DificultadFidquest dificultad,
+            int count) {
         DocumentoFidquest documento = documentoRepository.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("Documento FiDQuest no encontrado: " + documentId));
         if (documento.getEstadoIndexacion() != EstadoIndexacionFidquest.INDEXADO) {
@@ -100,7 +138,7 @@ public class FidquestQuestionGenerationService {
                 .call()
                 .entity(FidquestQuestionBatchDraft.class);
 
-            return questionDraftMapper.normalizeBatch(batchDraft);
+        return questionDraftMapper.normalizeBatch(batchDraft);
     }
 
     public FidquestQuestionDraft generateSingleQuestion(Long documentId, String query, DificultadFidquest dificultad) {
@@ -111,11 +149,13 @@ public class FidquestQuestionGenerationService {
         return batch.preguntas().get(0);
     }
 
-    public FidquestQuestionBatchView generatePublicQuestions(Long documentId, String query, DificultadFidquest dificultad, int count) {
+    public FidquestQuestionBatchView generatePublicQuestions(Long documentId, String query,
+            DificultadFidquest dificultad, int count) {
         return questionDraftMapper.toPublicViewNormalizedBatch(generateQuestions(documentId, query, dificultad, count));
     }
 
-    public FidquestQuestionView generatePublicSingleQuestion(Long documentId, String query, DificultadFidquest dificultad) {
+    public FidquestQuestionView generatePublicSingleQuestion(Long documentId, String query,
+            DificultadFidquest dificultad) {
         FidquestQuestionBatchView batchView = generatePublicQuestions(documentId, query, dificultad, 1);
         if (batchView.preguntas() == null || batchView.preguntas().isEmpty()) {
             throw new IllegalStateException("El modelo no devolvio ninguna pregunta publica");
