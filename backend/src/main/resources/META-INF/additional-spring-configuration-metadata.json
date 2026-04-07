@@ -33,5 +33,35 @@
     "name": "jwt.expiration",
     "type": "java.lang.String",
     "description": "A description for 'jwt.expiration'"
+  },
+  {
+    "name": "fidquest.ai.enabled",
+    "type": "java.lang.Boolean",
+    "description": "Enable or disable the FiDQuest AI layer"
+  },
+  {
+    "name": "fidquest.ai.prompt-version",
+    "type": "java.lang.String",
+    "description": "Version identifier for the FiDQuest generation prompt"
+  },
+  {
+    "name": "fidquest.ai.top-k",
+    "type": "java.lang.Integer",
+    "description": "Maximum number of chunks to retrieve for context"
+  },
+  {
+    "name": "fidquest.ai.similarity-threshold",
+    "type": "java.lang.Double",
+    "description": "Minimum similarity score accepted by vector search"
+  },
+  {
+    "name": "fidquest.ai.context-chunk-limit",
+    "type": "java.lang.Integer",
+    "description": "Maximum number of retrieved chunks used in a generation prompt"
+  },
+  {
+    "name": "spring.profiles.active",
+    "type": "java.lang.String",
+    "description": "Active Spring profile. Use openai or ollama to switch the FiDQuest AI provider"
   }
 ]}

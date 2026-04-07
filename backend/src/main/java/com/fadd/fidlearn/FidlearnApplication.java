@@ -7,8 +7,8 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 
 @SpringBootApplication(scanBasePackages = "com.fadd")
-@EntityScan(basePackages = "com.fadd.models")
-@EnableJpaRepositories(basePackages = "com.fadd.repository")
+@EntityScan(basePackages = {"com.fadd.models", "com.fadd.fidquest.entity"})
+@EnableJpaRepositories(basePackages = {"com.fadd.repository", "com.fadd.fidquest.repository"})
 
 public class FidlearnApplication {
 
