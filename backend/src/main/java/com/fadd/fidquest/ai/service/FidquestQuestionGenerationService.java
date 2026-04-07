@@ -6,7 +6,10 @@ import com.fadd.fidquest.ai.dto.FidquestQuestionBatchView;
 import com.fadd.fidquest.ai.dto.FidquestQuestionDraft;
 import com.fadd.fidquest.ai.dto.FidquestQuestionView;
 import com.fadd.fidquest.entity.ChunkFidquest;
+import com.fadd.fidquest.entity.DocumentoFidquest;
 import com.fadd.fidquest.enums.DificultadFidquest;
+import com.fadd.fidquest.enums.EstadoIndexacionFidquest;
+import com.fadd.fidquest.repository.DocumentoFidquestRepository;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Service;
@@ -45,18 +48,26 @@ public class FidquestQuestionGenerationService {
     private final FidquestVectorIndexService vectorIndexService;
     private final FidquestAiProperties properties;
     private final FidquestQuestionDraftMapper questionDraftMapper;
+    private final DocumentoFidquestRepository documentoRepository;
 
     public FidquestQuestionGenerationService(ChatClient chatClient,
                                              FidquestVectorIndexService vectorIndexService,
                                              FidquestAiProperties properties,
-                                             FidquestQuestionDraftMapper questionDraftMapper) {
+                                             FidquestQuestionDraftMapper questionDraftMapper,
+                                             DocumentoFidquestRepository documentoRepository) {
         this.chatClient = chatClient;
         this.vectorIndexService = vectorIndexService;
         this.properties = properties;
         this.questionDraftMapper = questionDraftMapper;
+        this.documentoRepository = documentoRepository;
     }
 
-    public FidquestQuestionBatchDraft generateQuestions(String query, DificultadFidquest dificultad, int count) {
+    public FidquestQuestionBatchDraft generateQuestions(Long documentId, String query, DificultadFidquest dificultad, int count) {
+        DocumentoFidquest documento = documentoRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Documento FiDQuest no encontrado: " + documentId));
+        if (documento.getEstadoIndexacion() != EstadoIndexacionFidquest.INDEXADO) {
+            throw new IllegalStateException("No se puede hacer retrieval sin un documento indexado");
+        }
         if (!StringUtils.hasText(query)) {
             throw new IllegalArgumentException("La consulta para generar preguntas no puede estar vacia");
         }
@@ -64,7 +75,7 @@ public class FidquestQuestionGenerationService {
             throw new IllegalArgumentException("El numero de preguntas debe ser mayor que cero");
         }
 
-        List<Document> relevantChunks = vectorIndexService.searchRelevantChunks(query, dificultad);
+        List<Document> relevantChunks = vectorIndexService.searchRelevantChunks(documentId, query, dificultad);
         String context = relevantChunks.stream()
                 .limit(properties.getContextChunkLimit())
                 .map(Document::getText)
@@ -92,20 +103,20 @@ public class FidquestQuestionGenerationService {
             return questionDraftMapper.normalizeBatch(batchDraft);
     }
 
-    public FidquestQuestionDraft generateSingleQuestion(String query, DificultadFidquest dificultad) {
-        FidquestQuestionBatchDraft batch = generateQuestions(query, dificultad, 1);
+    public FidquestQuestionDraft generateSingleQuestion(Long documentId, String query, DificultadFidquest dificultad) {
+        FidquestQuestionBatchDraft batch = generateQuestions(documentId, query, dificultad, 1);
         if (batch.preguntas() == null || batch.preguntas().isEmpty()) {
             throw new IllegalStateException("El modelo no devolvio ninguna pregunta");
         }
         return batch.preguntas().get(0);
     }
 
-    public FidquestQuestionBatchView generatePublicQuestions(String query, DificultadFidquest dificultad, int count) {
-        return questionDraftMapper.toPublicViewNormalizedBatch(generateQuestions(query, dificultad, count));
+    public FidquestQuestionBatchView generatePublicQuestions(Long documentId, String query, DificultadFidquest dificultad, int count) {
+        return questionDraftMapper.toPublicViewNormalizedBatch(generateQuestions(documentId, query, dificultad, count));
     }
 
-    public FidquestQuestionView generatePublicSingleQuestion(String query, DificultadFidquest dificultad) {
-        FidquestQuestionBatchView batchView = generatePublicQuestions(query, dificultad, 1);
+    public FidquestQuestionView generatePublicSingleQuestion(Long documentId, String query, DificultadFidquest dificultad) {
+        FidquestQuestionBatchView batchView = generatePublicQuestions(documentId, query, dificultad, 1);
         if (batchView.preguntas() == null || batchView.preguntas().isEmpty()) {
             throw new IllegalStateException("El modelo no devolvio ninguna pregunta publica");
         }

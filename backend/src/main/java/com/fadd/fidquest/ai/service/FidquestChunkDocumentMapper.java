@@ -33,6 +33,9 @@ public class FidquestChunkDocumentMapper {
         if (chunk.getDificultadEstimada() != null) {
             metadata.put("difficulty", chunk.getDificultadEstimada().name());
         }
-        return new Document(chunk.getTexto(), metadata);
+        Document document = chunk.getId() != null
+                ? Document.builder().id(chunk.getId().toString()).text(chunk.getTexto()).metadata(metadata).build()
+                : new Document(chunk.getTexto(), metadata);
+        return document;
     }
 }

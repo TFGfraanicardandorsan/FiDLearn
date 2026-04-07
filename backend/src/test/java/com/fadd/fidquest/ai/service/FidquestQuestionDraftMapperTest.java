@@ -56,7 +56,7 @@ class FidquestQuestionDraftMapperTest {
                         )
                 ))));
 
-        assertEquals("La pregunta 1 debe tener exactamente 4 opciones", exception.getMessage());
+                assertEquals("Cada pregunta debe contener exactamente 4 opciones", exception.getMessage());
     }
 
     @Test

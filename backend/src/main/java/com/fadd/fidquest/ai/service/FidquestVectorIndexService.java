@@ -49,16 +49,27 @@ public class FidquestVectorIndexService {
         }
     }
 
-    public List<Document> searchRelevantChunks(String query, DificultadFidquest dificultad) {
+    public List<Document> searchRelevantChunks(Long documentId, String query, DificultadFidquest dificultad) {
+        if (documentId == null || documentId <= 0) {
+            throw new IllegalArgumentException("documentId es obligatorio para el retrieval de FiDQuest");
+        }
+        if (!StringUtils.hasText(query)) {
+            throw new IllegalArgumentException("La consulta para retrieval no puede estar vacia");
+        }
+
         SearchRequest.Builder requestBuilder = SearchRequest.builder()
                 .query(query)
                 .topK(properties.getTopK())
-                .similarityThreshold(properties.getSimilarityThreshold());
+                .similarityThreshold(properties.getSimilarityThreshold())
+                .filterExpression("documentoId == " + documentId);
 
-        if (dificultad != null) {
-            requestBuilder.filterExpression("difficulty == '" + dificultad.name() + "'");
+        List<Document> documents = vectorStore.similaritySearch(requestBuilder.build());
+        if (dificultad == null) {
+            return documents;
         }
 
-        return vectorStore.similaritySearch(requestBuilder.build());
+        return documents.stream()
+                .filter(document -> dificultad.name().equals(String.valueOf(document.getMetadata().get("difficulty"))))
+                .collect(Collectors.toList());
     }
 }

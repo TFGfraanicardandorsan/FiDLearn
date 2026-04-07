@@ -1,6 +1,7 @@
 package com.fadd.fidquest.entity;
 
 import com.fadd.fidquest.enums.EstadoProcesamientoDocumentoFidquest;
+import com.fadd.fidquest.enums.EstadoIndexacionFidquest;
 import com.fadd.models.Asignatura;
 import com.fadd.models.Persona;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -74,6 +75,10 @@ public class DocumentoFidquest {
     @Column(name = "estado_procesamiento", nullable = false, length = 40)
     private EstadoProcesamientoDocumentoFidquest estadoProcesamiento;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado_indexacion", nullable = false, length = 20)
+    private EstadoIndexacionFidquest estadoIndexacion;
+
     @Column(name = "fecha_subida", nullable = false)
     private LocalDateTime fechaSubida;
 
@@ -99,6 +104,9 @@ public class DocumentoFidquest {
     public void prePersist() {
         if (estadoProcesamiento == null) {
             estadoProcesamiento = EstadoProcesamientoDocumentoFidquest.SUBIDO;
+        }
+        if (estadoIndexacion == null) {
+            estadoIndexacion = EstadoIndexacionFidquest.PENDIENTE;
         }
         if (fechaSubida == null) {
             fechaSubida = LocalDateTime.now();

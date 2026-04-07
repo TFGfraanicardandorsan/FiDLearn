@@ -1,6 +1,7 @@
 package com.fadd.fidquest.entity;
 
 import com.fadd.fidquest.enums.DificultadFidquest;
+import com.fadd.fidquest.enums.EstadoIndexacionFidquest;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -58,11 +59,18 @@ public class ChunkFidquest {
     @Column(name = "dificultad_estimada", length = 20)
     private DificultadFidquest dificultadEstimada;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado_indexacion", nullable = false, length = 20)
+    private EstadoIndexacionFidquest estadoIndexacion;
+
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
     @PrePersist
     public void prePersist() {
+        if (estadoIndexacion == null) {
+            estadoIndexacion = EstadoIndexacionFidquest.PENDIENTE;
+        }
         if (fechaCreacion == null) {
             fechaCreacion = LocalDateTime.now();
         }
