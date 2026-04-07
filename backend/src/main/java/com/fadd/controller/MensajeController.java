@@ -44,6 +44,11 @@ public class MensajeController {
         return ResponseEntity.ok(mensajeService.getConversacion(persona.getId(), userId));
     }
 
+    @GetMapping("/grupo/{grupoId}")
+    public ResponseEntity<List<MensajeDTO>> getMensajesGrupo(@PathVariable Long grupoId) {
+        return ResponseEntity.ok(mensajeService.getMensajesGrupo(grupoId));
+    }
+
     @GetMapping("/no-leidos/count")
     public ResponseEntity<Map<String, Long>> countNoLeidos(Authentication auth) {
         var persona = personaRepository.findByUsername(auth.getName())

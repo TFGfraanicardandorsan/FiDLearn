@@ -2,6 +2,8 @@ package com.fadd.controller;
 
 import com.fadd.dto.MensajeDTO;
 import com.fadd.repository.PersonaRepository;
+import com.fadd.repository.ChatGrupoRepository;
+import com.fadd.models.ChatGrupo;
 import com.fadd.service.MensajeService;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
@@ -16,13 +18,16 @@ public class ChatWebSocketController {
     private final MensajeService mensajeService;
     private final SimpMessagingTemplate messagingTemplate;
     private final PersonaRepository personaRepository;
+    private final ChatGrupoRepository chatGrupoRepository;
 
     public ChatWebSocketController(MensajeService mensajeService,
                                    SimpMessagingTemplate messagingTemplate,
-                                   PersonaRepository personaRepository) {
+                                   PersonaRepository personaRepository,
+                                   ChatGrupoRepository chatGrupoRepository) {
         this.mensajeService = mensajeService;
         this.messagingTemplate = messagingTemplate;
         this.personaRepository = personaRepository;
+        this.chatGrupoRepository = chatGrupoRepository;
     }
 
     /**
@@ -37,18 +42,33 @@ public class ChatWebSocketController {
         // Persistir el mensaje usando el servicio existente
         MensajeDTO saved = mensajeService.enviarMensaje(dto, principal.getName());
 
-        // Buscar username del destinatario para el routing
-        String destinatarioUsername = personaRepository.findById(saved.getDestinatarioId())
-            .map(p -> p.getUsername())
-            .orElse(null);
+        if (saved.getChatGrupoId() != null) {
+            ChatGrupo grupo = chatGrupoRepository.findById(saved.getChatGrupoId()).orElse(null);
+            if (grupo != null) {
+                for (com.fadd.models.Persona miembro : grupo.getMiembros()) {
+                    if (!miembro.getUsername().equals(principal.getName())) {
+                        messagingTemplate.convertAndSendToUser(
+                            miembro.getUsername(),
+                            "/queue/chat",
+                            saved
+                        );
+                    }
+                }
+            }
+        } else {
+            // Buscar username del destinatario para el routing (1-to-1)
+            String destinatarioUsername = personaRepository.findById(saved.getDestinatarioId())
+                .map(p -> p.getUsername())
+                .orElse(null);
 
-        if (destinatarioUsername != null) {
-            // Enviar al destinatario en tiempo real
-            messagingTemplate.convertAndSendToUser(
-                destinatarioUsername,
-                "/queue/chat",
-                saved
-            );
+            if (destinatarioUsername != null) {
+                // Enviar al destinatario en tiempo real
+                messagingTemplate.convertAndSendToUser(
+                    destinatarioUsername,
+                    "/queue/chat",
+                    saved
+                );
+            }
         }
 
         // Enviar confirmación al remitente
