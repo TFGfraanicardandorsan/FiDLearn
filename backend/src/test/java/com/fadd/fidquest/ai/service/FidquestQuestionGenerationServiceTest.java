@@ -5,7 +5,9 @@ import com.fadd.fidquest.entity.DocumentoFidquest;
 import com.fadd.fidquest.enums.DificultadFidquest;
 import com.fadd.fidquest.enums.EstadoIndexacionFidquest;
 import com.fadd.fidquest.repository.DocumentoFidquestRepository;
+import com.fadd.fidquest.service.FidquestOperationalMetricsService;
 import org.junit.jupiter.api.Test;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.springframework.ai.vectorstore.VectorStore;
 
 import java.lang.reflect.InvocationHandler;
@@ -36,7 +38,8 @@ class FidquestQuestionGenerationServiceTest {
             vectorIndexService,
                 new FidquestAiProperties(),
                 new FidquestQuestionDraftMapper(),
-                repositoryProxy(documento)
+            repositoryProxy(documento),
+            new FidquestOperationalMetricsService(new SimpleMeterRegistry())
         );
 
         IllegalStateException exception = assertThrows(IllegalStateException.class,

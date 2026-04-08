@@ -2,12 +2,13 @@ package com.fadd.fidquest.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fadd.fidquest.ai.dto.FidquestQuestionBatchDraft;
 import com.fadd.fidquest.ai.dto.FidquestQuestionDraft;
 import com.fadd.fidquest.ai.dto.FidquestQuestionOptionDraft;
 import com.fadd.fidquest.ai.dto.FidquestQuestionOptionView;
 import com.fadd.fidquest.ai.dto.FidquestQuestionView;
-import com.fadd.fidquest.ai.service.FidquestQuestionGenerationService;
 import com.fadd.fidquest.ai.service.FidquestQuestionDraftMapper;
+import com.fadd.fidquest.ai.service.FidquestQuestionGenerationService;
 import com.fadd.fidquest.dto.ComodinPartidaFidquestView;
 import com.fadd.fidquest.dto.PartidaFidquestView;
 import com.fadd.fidquest.dto.RespuestaPartidaFidquestView;
@@ -24,6 +25,8 @@ import com.fadd.fidquest.repository.CuestionarioFidquestRepository;
 import com.fadd.fidquest.repository.PartidaFidquestRepository;
 import com.fadd.models.Persona;
 import com.fadd.repository.PersonaRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -40,26 +43,31 @@ import java.util.stream.Collectors;
 @Service
 public class PartidaFidquestService {
 
+    private static final Logger log = LoggerFactory.getLogger(PartidaFidquestService.class);
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private static final int PREGUNTAS_OBJETIVO = 12;
     private static final int PREGUNTAS_POR_BLOQUE = 4;
+    private static final int PREGUNTAS_PREVIAS_LIMITADAS = 5;
 
     private final PartidaFidquestRepository partidaRepository;
     private final CuestionarioFidquestRepository cuestionarioRepository;
     private final PersonaRepository personaRepository;
     private final FidquestQuestionDraftMapper questionDraftMapper;
     private final FidquestQuestionGenerationService questionGenerationService;
+    private final FidquestQuestionQueryBuilder questionQueryBuilder;
 
     public PartidaFidquestService(PartidaFidquestRepository partidaRepository,
                                   CuestionarioFidquestRepository cuestionarioRepository,
                                   PersonaRepository personaRepository,
                                   FidquestQuestionDraftMapper questionDraftMapper,
-                                  FidquestQuestionGenerationService questionGenerationService) {
+                                  FidquestQuestionGenerationService questionGenerationService,
+                                  FidquestQuestionQueryBuilder questionQueryBuilder) {
         this.partidaRepository = partidaRepository;
         this.cuestionarioRepository = cuestionarioRepository;
         this.personaRepository = personaRepository;
         this.questionDraftMapper = questionDraftMapper;
         this.questionGenerationService = questionGenerationService;
+        this.questionQueryBuilder = questionQueryBuilder;
     }
 
     @Transactional
@@ -79,8 +87,6 @@ public class PartidaFidquestService {
             throw new RuntimeException("El cuestionario no esta activo");
         }
 
-        PreguntaFidquest primeraPregunta = obtenerOCrearPregunta(cuestionario, 1);
-
         PartidaFidquest partida = new PartidaFidquest();
         partida.setJugador(jugador);
         partida.setCuestionario(cuestionario);
@@ -92,7 +98,10 @@ public class PartidaFidquestService {
         partida.setPuntosAcumulados(0);
         partida.setPuntosFinales(0);
         partida.setMultiplicadorActual(1);
-        partida.setPreguntaActual(primeraPregunta);
+        List<PreguntaFidquest> preguntas = generarYGuardarPreguntas(partida, cuestionario);
+        partida.setPreguntas(preguntas);
+        partida.setPreguntaActual(preguntas.get(0));
+        partida.setPreguntaActualNumero(1);
         partida.setFechaInicio(LocalDateTime.now());
 
         return toView(partidaRepository.save(partida), true);
@@ -124,9 +133,7 @@ public class PartidaFidquestService {
             partida.setMultiplicadorActual(Math.min(partida.getMultiplicadorActual() + 1, 5));
 
             int siguienteNumero = partida.getPreguntaActualNumero() != null ? partida.getPreguntaActualNumero() + 1 : 2;
-            PreguntaFidquest siguientePregunta = siguienteNumero <= PREGUNTAS_OBJETIVO
-                    ? obtenerOCrearPregunta(partida.getCuestionario(), siguienteNumero)
-                    : null;
+                PreguntaFidquest siguientePregunta = buscarPreguntaPorOrden(partida, siguienteNumero);
             if (siguientePregunta != null) {
                 partida.setPreguntaActual(siguientePregunta);
                 partida.setPreguntaActualNumero(siguienteNumero);
@@ -213,37 +220,74 @@ public class PartidaFidquestService {
         return partida.getPreguntaActual();
     }
 
-    private PreguntaFidquest obtenerOCrearPregunta(CuestionarioFidquest cuestionario, int numeroPregunta) {
-        if (numeroPregunta < 1 || numeroPregunta > PREGUNTAS_OBJETIVO) {
-            return null;
-        }
-
-        PreguntaFidquest existente = cuestionario.getPreguntas().stream()
-                .filter(pregunta -> Boolean.TRUE.equals(pregunta.getActiva()) && numeroPregunta == pregunta.getOrden())
-                .findFirst()
-                .orElse(null);
-        if (existente != null) {
-            return existente;
-        }
-
+    private List<PreguntaFidquest> generarYGuardarPreguntas(PartidaFidquest partida, CuestionarioFidquest cuestionario) {
         if (cuestionario.getDocumento() == null) {
             throw new RuntimeException("El cuestionario no tiene un documento asociado para generar preguntas");
         }
 
-        DificultadFidquest dificultad = calcularDificultadSegunNumeroPregunta(numeroPregunta);
-        String progresion = construirProgresionDidactica(numeroPregunta, dificultad);
-        String query = construirQueryGeneracion(cuestionario, numeroPregunta, dificultad, progresion);
+        String query = questionQueryBuilder.buildGameQuery(cuestionario);
+        List<FidquestQuestionDraft> preguntasGeneradas = generarPreguntasBatch(cuestionario.getDocumento().getId(), query);
+        List<PreguntaFidquest> preguntas = mapearPreguntasGeneradas(partida, cuestionario, preguntasGeneradas);
+        if (preguntas.isEmpty()) {
+            throw new RuntimeException("No se pudieron generar preguntas para la partida");
+        }
+        return preguntas;
+    }
 
-        FidquestQuestionDraft preguntaGenerada = questionGenerationService.generateSingleQuestion(
-                cuestionario.getDocumento().getId(),
-                query,
-                dificultad,
-                progresion);
+    private List<FidquestQuestionDraft> generarPreguntasBatch(Long documentId, String query) {
+        try {
+            return questionGenerationService.generateGameQuestions(documentId, query);
+        } catch (RuntimeException primaryException) {
+            return generarPreguntasPorBloques(documentId, query, primaryException);
+        }
+    }
 
-        PreguntaFidquest nuevaPregunta = mapearPreguntaGenerada(cuestionario, preguntaGenerada, numeroPregunta, dificultad);
-        cuestionario.getPreguntas().add(nuevaPregunta);
-        cuestionarioRepository.save(cuestionario);
-        return nuevaPregunta;
+    private List<FidquestQuestionDraft> generarPreguntasPorBloques(Long documentId, String query,
+                                                                  RuntimeException cause) {
+        List<FidquestQuestionDraft> preguntasGeneradas = new ArrayList<>();
+        log.warn("La generacion batch inicial fallo, se activa fallback por bloques: {}", cause.getMessage());
+        for (int bloque = 0; bloque < PREGUNTAS_OBJETIVO / PREGUNTAS_POR_BLOQUE; bloque++) {
+            int ordenInicial = bloque * PREGUNTAS_POR_BLOQUE + 1;
+            DificultadFidquest dificultad = calcularDificultadSegunNumeroPregunta(ordenInicial);
+            String progresion = construirProgresionBloque(dificultad);
+            String preguntasPrevias = construirPreguntasPreviasGeneradas(preguntasGeneradas);
+
+            FidquestQuestionBatchDraft batch = questionGenerationService.generateQuestions(
+                    documentId,
+                    query,
+                    dificultad,
+                    PREGUNTAS_POR_BLOQUE,
+                    progresion,
+                    preguntasPrevias);
+            preguntasGeneradas.addAll(batch.preguntas());
+        }
+        return preguntasGeneradas;
+    }
+
+    private List<PreguntaFidquest> mapearPreguntasGeneradas(PartidaFidquest partida,
+                                                            CuestionarioFidquest cuestionario,
+                                                            List<FidquestQuestionDraft> preguntasGeneradas) {
+        List<PreguntaFidquest> preguntas = new ArrayList<>();
+        for (int index = 0; index < preguntasGeneradas.size(); index++) {
+            int numeroPregunta = index + 1;
+            DificultadFidquest dificultad = calcularDificultadSegunNumeroPregunta(numeroPregunta);
+            PreguntaFidquest pregunta = mapearPreguntaGenerada(cuestionario, partida, preguntasGeneradas.get(index),
+                    numeroPregunta, dificultad);
+            preguntas.add(pregunta);
+        }
+        partida.setPreguntas(preguntas);
+        return preguntas;
+    }
+
+    private PreguntaFidquest buscarPreguntaPorOrden(PartidaFidquest partida, int numeroPregunta) {
+        if (numeroPregunta < 1 || numeroPregunta > PREGUNTAS_OBJETIVO) {
+            return null;
+        }
+
+        return partida.getPreguntas().stream()
+                .filter(pregunta -> Boolean.TRUE.equals(pregunta.getActiva()) && numeroPregunta == pregunta.getOrden())
+                .findFirst()
+                .orElse(null);
     }
 
     private OpcionPreguntaFidquest findOption(PreguntaFidquest pregunta, String opcionEtiqueta) {
@@ -281,51 +325,39 @@ public class PartidaFidquestService {
         return DificultadFidquest.DIFICIL;
     }
 
-    private String construirProgresionDidactica(int numeroPregunta, DificultadFidquest dificultad) {
-        int subnivel = ((numeroPregunta - 1) % PREGUNTAS_POR_BLOQUE) + 1;
-        String bloque = switch (dificultad) {
-            case FACIL -> "BASICO";
-            case MEDIA -> "INTERMEDIO";
-            case DIFICIL -> "AVANZADO";
+    private String construirProgresionBloque(DificultadFidquest dificultad) {
+        int inicio = switch (dificultad) {
+            case FACIL -> 1;
+            case MEDIA -> 5;
+            case DIFICIL -> 9;
         };
-
-        String objetivo = switch (subnivel) {
-            case 1 -> "pregunta directa de recuerdo y definicion";
-            case 2 -> "pregunta de detalle cercano al concepto";
-            case 3 -> "pregunta de relacion entre conceptos";
-            default -> "pregunta mas exigente del bloque con distractores plausibles";
-        };
-
-        return "Bloque " + bloque + " - pregunta " + subnivel + "/" + PREGUNTAS_POR_BLOQUE + ": " + objetivo;
+        int fin = inicio + PREGUNTAS_POR_BLOQUE - 1;
+        return "Bloque " + dificultad.name() + " - preguntas " + inicio + "-" + fin
+                + ": de recuerdo a exigencia creciente dentro del bloque";
     }
 
-    private String construirQueryGeneracion(CuestionarioFidquest cuestionario, int numeroPregunta,
-                                            DificultadFidquest dificultad, String progresion) {
-        List<String> partes = new ArrayList<>();
-        if (cuestionario.getDocumento() != null && StringUtils.hasText(cuestionario.getDocumento().getNombreOriginal())) {
-            partes.add(cuestionario.getDocumento().getNombreOriginal());
-        }
-        if (cuestionario.getDocumento() != null && cuestionario.getDocumento().getAsignatura() != null
-                && StringUtils.hasText(cuestionario.getDocumento().getAsignatura().getNombre())) {
-            partes.add(cuestionario.getDocumento().getAsignatura().getNombre());
-        }
-        if (StringUtils.hasText(cuestionario.getTitulo())) {
-            partes.add(cuestionario.getTitulo());
-        }
+    private String construirPreguntasPreviasGeneradas(List<FidquestQuestionDraft> preguntasGeneradas) {
+        List<String> preguntasPrevias = preguntasGeneradas.stream()
+                .map(FidquestQuestionDraft::pregunta)
+                .filter(StringUtils::hasText)
+                .collect(Collectors.toList());
 
-        partes.add("pregunta " + numeroPregunta);
-        partes.add(dificultad.name());
-        partes.add(progresion);
-        return String.join(" ", partes);
+        int inicio = Math.max(preguntasPrevias.size() - PREGUNTAS_PREVIAS_LIMITADAS, 0);
+        String preguntasLimitadas = preguntasPrevias.subList(inicio, preguntasPrevias.size()).stream()
+                .collect(Collectors.joining("\n"));
+
+        return StringUtils.hasText(preguntasLimitadas) ? preguntasLimitadas : "Ninguna";
     }
 
     private PreguntaFidquest mapearPreguntaGenerada(CuestionarioFidquest cuestionario,
+                                                    PartidaFidquest partida,
                                                     FidquestQuestionDraft preguntaGenerada,
                                                     int numeroPregunta,
                                                     DificultadFidquest dificultad) {
         FidquestQuestionDraft normalizada = questionDraftMapper.normalizeQuestion(preguntaGenerada);
 
         PreguntaFidquest pregunta = new PreguntaFidquest();
+        pregunta.setPartida(partida);
         pregunta.setCuestionario(cuestionario);
         pregunta.setTexto(normalizada.pregunta());
         pregunta.setExplicacion(normalizada.explicacion());

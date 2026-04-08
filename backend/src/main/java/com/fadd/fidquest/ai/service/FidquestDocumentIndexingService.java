@@ -6,6 +6,7 @@ import com.fadd.fidquest.entity.DocumentoFidquest;
 import com.fadd.fidquest.enums.EstadoIndexacionFidquest;
 import com.fadd.fidquest.repository.ChunkFidquestRepository;
 import com.fadd.fidquest.repository.DocumentoFidquestRepository;
+import com.fadd.fidquest.service.FidquestOperationalMetricsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -26,39 +27,54 @@ public class FidquestDocumentIndexingService {
     private final ChunkFidquestRepository chunkRepository;
     private final FidquestChunkIndexRetryService chunkIndexRetryService;
     private final ApplicationEventPublisher eventPublisher;
+    private final FidquestQuestionPrewarmService questionPrewarmService;
+    private final FidquestOperationalMetricsService metricsService;
     private final TransactionTemplate transactionTemplate;
 
     public FidquestDocumentIndexingService(DocumentoFidquestRepository documentoRepository,
                                            ChunkFidquestRepository chunkRepository,
                                            FidquestChunkIndexRetryService chunkIndexRetryService,
                                            ApplicationEventPublisher eventPublisher,
+                                           FidquestQuestionPrewarmService questionPrewarmService,
+                                           FidquestOperationalMetricsService metricsService,
                                            PlatformTransactionManager transactionManager) {
         this.documentoRepository = documentoRepository;
         this.chunkRepository = chunkRepository;
         this.chunkIndexRetryService = chunkIndexRetryService;
         this.eventPublisher = eventPublisher;
+        this.questionPrewarmService = questionPrewarmService;
+        this.metricsService = metricsService;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
     @Async("taskExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onDocumentCommitted(FidquestDocumentIndexRequestedEvent event) {
+        long startedAt = System.nanoTime();
         try {
-            transactionTemplate.executeWithoutResult(status -> indexDocumentInTransaction(event.documentoId()));
+            Boolean indexed = transactionTemplate.execute(status -> indexDocumentInTransaction(event.documentoId()));
+            if (Boolean.TRUE.equals(indexed)) {
+                metricsService.recordDocumentIndexingSuccess(System.nanoTime() - startedAt);
+                questionPrewarmService.prewarmDocument(event.documentoId());
+            }
+            else {
+                metricsService.recordDocumentIndexingFailure(System.nanoTime() - startedAt);
+            }
         }
         catch (Exception exception) {
+            metricsService.recordDocumentIndexingFailure(System.nanoTime() - startedAt);
             log.error("Error inesperado indexando el documento {}", event.documentoId(), exception);
             transactionTemplate.executeWithoutResult(status -> markDocumentFailed(event.documentoId()));
         }
     }
 
-    private void indexDocumentInTransaction(Long documentoId) {
+    private boolean indexDocumentInTransaction(Long documentoId) {
         DocumentoFidquest documento = documentoRepository.findById(documentoId)
                 .orElseThrow(() -> new IllegalArgumentException("Documento FiDQuest no encontrado: " + documentoId));
 
         if (documento.getChunks() == null || documento.getChunks().isEmpty()) {
             markDocumentFailed(documentoId);
-            return;
+            return false;
         }
 
         documento.setEstadoIndexacion(EstadoIndexacionFidquest.INDEXANDO);
@@ -78,6 +94,7 @@ public class FidquestDocumentIndexingService {
         documento.setEstadoIndexacion(allIndexed ? EstadoIndexacionFidquest.INDEXADO : EstadoIndexacionFidquest.FALLIDO);
         documentoRepository.save(documento);
         log.info("Documento {} indexado con estado {}", documentoId, documento.getEstadoIndexacion());
+        return allIndexed;
     }
 
     private void markDocumentFailed(Long documentoId) {

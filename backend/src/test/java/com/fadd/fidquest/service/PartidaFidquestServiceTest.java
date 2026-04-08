@@ -1,6 +1,7 @@
 package com.fadd.fidquest.service;
 
 import com.fadd.fidquest.ai.config.FidquestAiProperties;
+import com.fadd.fidquest.ai.dto.FidquestQuestionBatchDraft;
 import com.fadd.fidquest.ai.dto.FidquestQuestionDraft;
 import com.fadd.fidquest.ai.dto.FidquestQuestionOptionDraft;
 import com.fadd.fidquest.ai.service.FidquestQuestionDraftMapper;
@@ -18,6 +19,7 @@ import com.fadd.fidquest.repository.PartidaFidquestRepository;
 import com.fadd.models.Asignatura;
 import com.fadd.models.Persona;
 import com.fadd.repository.PersonaRepository;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
@@ -42,9 +44,9 @@ class PartidaFidquestServiceTest {
         assertEquals("Pregunta dinámica 1", partida.preguntaActual().pregunta());
         assertEquals(12, partida.totalPreguntas());
         assertEquals(11, partida.preguntasRestantes());
-        assertEquals(DificultadFidquest.FACIL, context.generator.difficulties.get(0));
-        assertTrue(context.generator.progressionHints.get(0).contains("BASICO"));
-        assertTrue(context.generator.progressionHints.get(0).contains("1/4"));
+        assertEquals(1, context.generator.gameBatchCalls);
+        assertEquals("Tema Arrays Programacion Cuestionario base", context.generator.queries.get(0));
+        assertEquals(0, context.generator.fallbackBatchCalls);
 
         RespuestaPartidaFidquestView respuesta = context.service.responderPregunta(99L, "A", 420L);
         assertTrue(respuesta.correcta());
@@ -55,8 +57,19 @@ class PartidaFidquestServiceTest {
         assertEquals(100, respuesta.partida().puntosAcumulados());
         assertEquals(1, respuesta.partida().nivelActual());
         assertEquals(2, respuesta.partida().preguntaActualNumero());
-        assertEquals(DificultadFidquest.FACIL, context.generator.difficulties.get(1));
-        assertTrue(context.generator.progressionHints.get(1).contains("2/4"));
+        assertEquals(1, context.generator.gameBatchCalls);
+
+        RespuestaPartidaFidquestView ultimaRespuesta = respuesta;
+        for (int index = 0; index < 5; index++) {
+            ultimaRespuesta = context.service.responderPregunta(99L, "A", 420L);
+        }
+
+        assertEquals(1, context.generator.gameBatchCalls);
+        assertEquals("Pregunta dinámica 7", ultimaRespuesta.siguientePregunta() != null
+                ? ultimaRespuesta.siguientePregunta().pregunta()
+                : ultimaRespuesta.partida().preguntaActual() != null
+                        ? ultimaRespuesta.partida().preguntaActual().pregunta()
+                        : null);
     }
 
     private TestContext buildContext() {
@@ -130,7 +143,8 @@ class PartidaFidquestServiceTest {
                 cuestionarioRepository,
                 personaRepository,
             new FidquestQuestionDraftMapper(),
-                generator);
+            generator,
+            new FidquestQuestionQueryBuilder());
         return new TestContext(service, savedPartida, savedCuestionario, generator);
     }
 
@@ -170,26 +184,38 @@ class PartidaFidquestServiceTest {
 
     private static final class RecordingQuestionGenerationService extends FidquestQuestionGenerationService {
 
-        private final List<String> progressionHints = new ArrayList<>();
         private final List<String> queries = new ArrayList<>();
-        private final List<DificultadFidquest> difficulties = new ArrayList<>();
-        private int callCount;
+        private int gameBatchCalls;
+        private int fallbackBatchCalls;
+        private int nextQuestionNumber = 1;
 
         private RecordingQuestionGenerationService() {
-            super(null, null, new FidquestAiProperties(), new FidquestQuestionDraftMapper(), null);
+            super(null, null, new FidquestAiProperties(), new FidquestQuestionDraftMapper(), null,
+                    new FidquestOperationalMetricsService(new SimpleMeterRegistry()));
         }
 
         @Override
-        public FidquestQuestionDraft generateSingleQuestion(Long documentId, String query, DificultadFidquest dificultad,
-                                                            String progressionHint) {
+        public List<FidquestQuestionDraft> generateGameQuestions(Long documentId, String query) {
             queries.add(query);
-            difficulties.add(dificultad);
-            progressionHints.add(progressionHint);
-            callCount++;
-            if (callCount == 1) {
-                return draft("Pregunta dinámica 1", "A", "Explicación 1");
+            gameBatchCalls++;
+            return drafts(12);
+        }
+
+        @Override
+        public FidquestQuestionBatchDraft generateQuestions(Long documentId, String query, DificultadFidquest dificultad,
+                int count, String progressionHint, String previousQuestionsHint) {
+            fallbackBatchCalls++;
+            queries.add(query);
+            return new FidquestQuestionBatchDraft(drafts(count));
+        }
+
+        private List<FidquestQuestionDraft> drafts(int count) {
+            List<FidquestQuestionDraft> preguntas = new ArrayList<>();
+            for (int index = 0; index < count; index++) {
+                int numero = nextQuestionNumber++;
+                preguntas.add(draft("Pregunta dinámica " + numero, "A", "Explicación " + numero));
             }
-            return draft("Pregunta dinámica 2", "A", "Explicación 2");
+            return preguntas;
         }
 
         private FidquestQuestionDraft draft(String pregunta, String correcta, String explicacion) {

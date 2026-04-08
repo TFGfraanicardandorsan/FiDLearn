@@ -77,6 +77,11 @@ public class PartidaFidquest {
     @JoinColumn(name = "pregunta_actual_id")
     private PreguntaFidquest preguntaActual;
 
+    @JsonIgnore
+    @OneToMany(mappedBy = "partida", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("orden ASC")
+    private List<PreguntaFidquest> preguntas = new ArrayList<>();
+
     @Column(name = "fecha_inicio", nullable = false)
     private LocalDateTime fechaInicio;
 

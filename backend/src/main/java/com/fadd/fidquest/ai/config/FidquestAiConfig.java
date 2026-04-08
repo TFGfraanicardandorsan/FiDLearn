@@ -8,7 +8,7 @@ import org.springframework.retry.annotation.EnableRetry;
 
 @Configuration
 @EnableRetry
-@EnableConfigurationProperties({FidquestAiProperties.class, FidquestIngestionProperties.class})
+@EnableConfigurationProperties({FidquestAiProperties.class, FidquestIngestionProperties.class, FidquestPrewarmProperties.class})
 public class FidquestAiConfig {
 
     @Bean

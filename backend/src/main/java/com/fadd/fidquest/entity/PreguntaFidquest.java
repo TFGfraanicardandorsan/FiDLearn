@@ -29,7 +29,7 @@ import java.util.List;
 @NoArgsConstructor
 @Entity
 @Table(name = "fidquest_preguntas", uniqueConstraints = {
-    @UniqueConstraint(name = "uk_fidquest_pregunta_cuestionario_orden", columnNames = {"cuestionario_id", "orden"})
+    @UniqueConstraint(name = "uk_fidquest_pregunta_partida_orden", columnNames = {"partida_id", "orden"})
 })
 public class PreguntaFidquest {
 
@@ -40,6 +40,11 @@ public class PreguntaFidquest {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "cuestionario_id", nullable = false)
     private CuestionarioFidquest cuestionario;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "partida_id", nullable = false)
+    private PartidaFidquest partida;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "chunk_origen_id")
