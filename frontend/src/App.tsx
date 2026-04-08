@@ -21,6 +21,7 @@ import LogrosPage from './pages/LogrosPage';
 import ChatPage from './pages/ChatPage';
 import { SalasPage } from './pages/SalasPage';
 import AnunciosPage from './pages/AnunciosPage';
+import FidquestPage from './pages/FidquestPage';
 
 export default function App() {
   return (
@@ -55,6 +56,7 @@ export default function App() {
             <Route path="clases" element={<ClasesPage />} />
             <Route path="valoraciones" element={<ValoracionesPage />} />
             <Route path="materiales" element={<MaterialesPage />} />
+            <Route path="fidquest" element={<FidquestPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

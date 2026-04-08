@@ -8,4 +8,6 @@ import java.util.List;
 public interface CuestionarioFidquestRepository extends JpaRepository<CuestionarioFidquest, Long> {
 
     List<CuestionarioFidquest> findByDocumentoIdAndActivoTrueOrderByFechaGeneracionDesc(Long documentoId);
+
+    List<CuestionarioFidquest> findByDocumentoIdOrderByFechaGeneracionDesc(Long documentoId);
 }

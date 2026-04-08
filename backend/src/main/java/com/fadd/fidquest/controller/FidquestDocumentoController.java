@@ -3,11 +3,14 @@ package com.fadd.fidquest.controller;
 import com.fadd.fidquest.ai.dto.FidquestDocumentoIngestaResponse;
 import com.fadd.fidquest.ai.service.FidquestDocumentIndexingService;
 import com.fadd.fidquest.ai.service.FidquestDocumentIngestionService;
+import com.fadd.fidquest.dto.FidquestDocumentoStatusView;
+import com.fadd.fidquest.service.FidquestDocumentoQueryService;
 import com.fadd.fidquest.enums.DificultadFidquest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,11 +24,14 @@ public class FidquestDocumentoController {
 
     private final FidquestDocumentIngestionService documentIngestionService;
     private final FidquestDocumentIndexingService documentIndexingService;
+    private final FidquestDocumentoQueryService documentoQueryService;
 
     public FidquestDocumentoController(FidquestDocumentIngestionService documentIngestionService,
-                                       FidquestDocumentIndexingService documentIndexingService) {
+                                       FidquestDocumentIndexingService documentIndexingService,
+                                       FidquestDocumentoQueryService documentoQueryService) {
         this.documentIngestionService = documentIngestionService;
         this.documentIndexingService = documentIndexingService;
+        this.documentoQueryService = documentoQueryService;
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','PROFESOR')")
@@ -45,5 +51,11 @@ public class FidquestDocumentoController {
     public ResponseEntity<Void> reindexar(@PathVariable Long documentoId) {
         documentIndexingService.requestReindex(documentoId);
         return ResponseEntity.accepted().build();
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','PROFESOR','ESTUDIANTE')")
+    @GetMapping("/{documentoId}")
+    public ResponseEntity<FidquestDocumentoStatusView> estado(@PathVariable Long documentoId) {
+        return ResponseEntity.ok(documentoQueryService.getStatus(documentoId));
     }
 }

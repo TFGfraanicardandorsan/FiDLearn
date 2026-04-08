@@ -9,7 +9,9 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,7 +33,9 @@ public class FidquestVectorIndexService {
         if (chunk == null || !StringUtils.hasText(chunk.getTexto())) {
             return;
         }
-        vectorStore.add(List.of(chunkDocumentMapper.toDocument(chunk)));
+        List<Document> documents = new ArrayList<>();
+        documents.add(chunkDocumentMapper.toDocument(chunk));
+        vectorStore.add(documents);
     }
 
     public void indexChunks(List<ChunkFidquest> chunks) {
@@ -58,12 +62,15 @@ public class FidquestVectorIndexService {
         }
 
         SearchRequest.Builder requestBuilder = SearchRequest.builder()
-                .query(query)
+            .query(Objects.requireNonNull(query))
                 .topK(properties.getTopK())
                 .similarityThreshold(properties.getSimilarityThreshold())
                 .filterExpression("documentoId == " + documentId);
 
         List<Document> documents = vectorStore.similaritySearch(requestBuilder.build());
+        if (documents == null || documents.isEmpty()) {
+            return List.of();
+        }
         if (dificultad == null) {
             return documents;
         }

@@ -90,6 +90,16 @@
     "description": "Multiplier applied to retry backoff after each indexing failure"
   },
   {
+    "name": "fidquest.prewarm.enabled",
+    "type": "java.lang.Boolean",
+    "description": "Enable or disable asynchronous FiDQuest prewarm after document indexing"
+  },
+  {
+    "name": "fidquest.prewarm.max-questionnaires-per-document",
+    "type": "java.lang.Integer",
+    "description": "Maximum active questionnaires to prewarm per indexed document"
+  },
+  {
     "name": "spring.profiles.active",
     "type": "java.lang.String",
     "description": "Active Spring profile. Use openai or ollama to switch the FiDQuest AI provider"

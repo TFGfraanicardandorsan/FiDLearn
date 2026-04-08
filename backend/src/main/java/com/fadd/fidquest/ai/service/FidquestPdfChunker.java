@@ -138,7 +138,11 @@ public class FidquestPdfChunker {
             return List.of(sentence);
         }
 
-        return oversizedSentenceSplitter.apply(List.of(new Document(sentence))).stream()
+        Document oversizedSentenceDocument = Document.builder()
+                .text(Objects.requireNonNull(sentence))
+                .build();
+
+        return oversizedSentenceSplitter.apply(List.of(oversizedSentenceDocument)).stream()
                 .map(Document::getText)
                 .filter(StringUtils::hasText)
                 .toList();

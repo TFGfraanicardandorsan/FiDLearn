@@ -6,10 +6,12 @@ import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 @Component
 public class FidquestChunkDocumentMapper {
 
+    @SuppressWarnings("null")
     public Document toDocument(ChunkFidquest chunk) {
         Map<String, Object> metadata = new LinkedHashMap<>();
         if (chunk.getId() != null) {
@@ -33,9 +35,10 @@ public class FidquestChunkDocumentMapper {
         if (chunk.getDificultadEstimada() != null) {
             metadata.put("difficulty", chunk.getDificultadEstimada().name());
         }
+        String text = Objects.requireNonNullElse(chunk.getTexto(), "");
         Document document = chunk.getId() != null
-                ? Document.builder().id(chunk.getId().toString()).text(chunk.getTexto()).metadata(metadata).build()
-                : new Document(chunk.getTexto(), metadata);
+            ? Document.builder().id(chunk.getId().toString()).text(Objects.requireNonNull(text)).metadata(metadata).build()
+            : new Document(Objects.requireNonNull(text), metadata);
         return document;
     }
 }
