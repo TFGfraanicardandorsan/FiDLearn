@@ -27,9 +27,7 @@ export const fidquestApi = {
     if (titulo) {
       formData.append('titulo', titulo);
     }
-    return api.post<FidquestDocumentoIngestaResponse>('/fidquest/documentos/pdf', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    return api.post<FidquestDocumentoIngestaResponse>('/fidquest/documentos/pdf', formData);
   },
   getDocumentStatus: (documentoId: number) =>
     api.get<FidquestDocumentoStatusView>(`/fidquest/documentos/${documentoId}`),

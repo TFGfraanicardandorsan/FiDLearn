@@ -2,6 +2,7 @@ package com.fadd.fidquest.ai.service;
 
 import com.fadd.fidquest.ai.config.FidquestAiProperties;
 import com.fadd.fidquest.enums.DificultadFidquest;
+import com.fadd.fidquest.repository.ChunkFidquestRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.vectorstore.VectorStore;
 
@@ -20,6 +21,7 @@ class FidquestVectorIndexServiceTest {
         FidquestVectorIndexService service = new FidquestVectorIndexService(
                 vectorStoreProxy(),
                 new FidquestChunkDocumentMapper(),
+            chunkRepositoryProxy(),
                 new FidquestAiProperties()
         );
 
@@ -46,5 +48,25 @@ class FidquestVectorIndexServiceTest {
             }
         };
         return (VectorStore) Proxy.newProxyInstance(classLoader, new Class<?>[]{vectorStoreInterface}, handler);
+    }
+
+    private static ChunkFidquestRepository chunkRepositoryProxy() {
+        ClassLoader classLoader = FidquestVectorIndexServiceTest.class.getClassLoader();
+        InvocationHandler handler = new InvocationHandler() {
+            @Override
+            public Object invoke(Object proxy, Method method, Object[] args) {
+                if ("findByDocumentoIdOrderByIndiceChunkAsc".equals(method.getName())) {
+                    return List.of();
+                }
+                return switch (method.getReturnType().getName()) {
+                    case "boolean" -> false;
+                    case "int", "short", "byte", "long", "float", "double" -> 0;
+                    default -> null;
+                };
+            }
+        };
+        return (ChunkFidquestRepository) Proxy.newProxyInstance(classLoader,
+                new Class<?>[]{ChunkFidquestRepository.class},
+                handler);
     }
 }

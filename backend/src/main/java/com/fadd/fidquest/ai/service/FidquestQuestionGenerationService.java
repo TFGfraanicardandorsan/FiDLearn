@@ -193,21 +193,12 @@ public class FidquestQuestionGenerationService {
                 log.info("Generating questions attempt {}/{}: documentId={}, difficulty={}, count={}", attempt,
                         GENERATION_RETRY_ATTEMPTS, documentId, dificultad, count);
 
+                String systemPrompt = construirSystemPrompt(progression, promptVersion, dificultad.name(), count);
+                String userPrompt = construirUserPrompt(context, previousQuestions, progression, dificultad.name(), count);
+
                 FidquestQuestionBatchDraft batchDraft = chatClient.prompt()
-                        .system(system -> system
-                                .text(SYSTEM_PROMPT)
-                                .param("count", Objects.requireNonNull(count))
-                                .param("difficulty", Objects.requireNonNull(dificultad.name()))
-                                .param("progression", Objects.requireNonNull(progression))
-                                .param("promptVersion", Objects.requireNonNull(promptVersion))
-                                .param("previousQuestions", Objects.requireNonNull(previousQuestions)))
-                        .user(user -> user
-                                .text(USER_PROMPT)
-                                .param("count", Objects.requireNonNull(count))
-                                .param("difficulty", Objects.requireNonNull(dificultad.name()))
-                                .param("progression", Objects.requireNonNull(progression))
-                                .param("previousQuestions", Objects.requireNonNull(previousQuestions))
-                                .param("context", Objects.requireNonNull(context)))
+                    .system(system -> system.text(systemPrompt))
+                    .user(user -> user.text(userPrompt))
                         .call()
                         .entity(FidquestQuestionBatchDraft.class);
 
@@ -362,6 +353,24 @@ public class FidquestQuestionGenerationService {
         return preguntas.subList(inicio, preguntas.size()).stream()
                 .map(pregunta -> "- " + pregunta)
                 .collect(Collectors.joining("\n"));
+    }
+
+    private String construirSystemPrompt(String progression, String promptVersion, String difficulty, int count) {
+        return SYSTEM_PROMPT
+                .replace("{count}", String.valueOf(count))
+                .replace("{difficulty}", difficulty)
+                .replace("{progression}", progression)
+                .replace("{promptVersion}", promptVersion);
+    }
+
+    private String construirUserPrompt(String context, String previousQuestions, String progression, String difficulty,
+            int count) {
+        return USER_PROMPT
+                .replace("{context}", context)
+                .replace("{previousQuestions}", previousQuestions)
+                .replace("{count}", String.valueOf(count))
+                .replace("{difficulty}", difficulty)
+                .replace("{progression}", progression);
     }
 
     private void aplicarBackoff(int attempt) {

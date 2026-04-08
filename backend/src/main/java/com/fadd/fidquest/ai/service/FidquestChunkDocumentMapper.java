@@ -7,6 +7,8 @@ import org.springframework.stereotype.Component;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
+import java.nio.charset.StandardCharsets;
 
 @Component
 public class FidquestChunkDocumentMapper {
@@ -37,7 +39,11 @@ public class FidquestChunkDocumentMapper {
         }
         String text = Objects.requireNonNullElse(chunk.getTexto(), "");
         Document document = chunk.getId() != null
-            ? Document.builder().id(chunk.getId().toString()).text(Objects.requireNonNull(text)).metadata(metadata).build()
+            ? Document.builder()
+                .id(UUID.nameUUIDFromBytes(("fidquest-chunk-" + chunk.getId()).getBytes(StandardCharsets.UTF_8)).toString())
+                .text(Objects.requireNonNull(text))
+                .metadata(metadata)
+                .build()
             : new Document(Objects.requireNonNull(text), metadata);
         return document;
     }

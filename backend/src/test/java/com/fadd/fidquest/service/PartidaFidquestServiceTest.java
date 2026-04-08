@@ -44,9 +44,10 @@ class PartidaFidquestServiceTest {
         assertEquals("Pregunta dinámica 1", partida.preguntaActual().pregunta());
         assertEquals(12, partida.totalPreguntas());
         assertEquals(11, partida.preguntasRestantes());
-        assertEquals(1, context.generator.gameBatchCalls);
+        assertEquals(0, context.generator.gameBatchCalls);
+        assertEquals(3, context.generator.fallbackBatchCalls);
         assertEquals("Tema Arrays Programacion Cuestionario base", context.generator.queries.get(0));
-        assertEquals(0, context.generator.fallbackBatchCalls);
+        assertEquals(3, context.generator.queries.size());
 
         RespuestaPartidaFidquestView respuesta = context.service.responderPregunta(99L, "A", 420L);
         assertTrue(respuesta.correcta());
@@ -57,14 +58,14 @@ class PartidaFidquestServiceTest {
         assertEquals(100, respuesta.partida().puntosAcumulados());
         assertEquals(1, respuesta.partida().nivelActual());
         assertEquals(2, respuesta.partida().preguntaActualNumero());
-        assertEquals(1, context.generator.gameBatchCalls);
+        assertEquals(0, context.generator.gameBatchCalls);
 
         RespuestaPartidaFidquestView ultimaRespuesta = respuesta;
         for (int index = 0; index < 5; index++) {
             ultimaRespuesta = context.service.responderPregunta(99L, "A", 420L);
         }
 
-        assertEquals(1, context.generator.gameBatchCalls);
+        assertEquals(0, context.generator.gameBatchCalls);
         assertEquals("Pregunta dinámica 7", ultimaRespuesta.siguientePregunta() != null
                 ? ultimaRespuesta.siguientePregunta().pregunta()
                 : ultimaRespuesta.partida().preguntaActual() != null

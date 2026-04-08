@@ -235,22 +235,22 @@ public class PartidaFidquestService {
     }
 
     private List<FidquestQuestionDraft> generarPreguntasBatch(Long documentId, String query) {
-        try {
-            return questionGenerationService.generateGameQuestions(documentId, query);
-        } catch (RuntimeException primaryException) {
-            return generarPreguntasPorBloques(documentId, query, primaryException);
-        }
+        return generarPreguntasPorBloques(documentId, query);
     }
 
-    private List<FidquestQuestionDraft> generarPreguntasPorBloques(Long documentId, String query,
-                                                                  RuntimeException cause) {
+    private List<FidquestQuestionDraft> generarPreguntasPorBloques(Long documentId, String query) {
         List<FidquestQuestionDraft> preguntasGeneradas = new ArrayList<>();
-        log.warn("La generacion batch inicial fallo, se activa fallback por bloques: {}", cause.getMessage());
-        for (int bloque = 0; bloque < PREGUNTAS_OBJETIVO / PREGUNTAS_POR_BLOQUE; bloque++) {
+        int totalBloques = PREGUNTAS_OBJETIVO / PREGUNTAS_POR_BLOQUE;
+        log.info("Generando preguntas de partida por bloques: documentId={}, totalPreguntas={}, preguntasPorBloque={}, totalBloques={}",
+                documentId, PREGUNTAS_OBJETIVO, PREGUNTAS_POR_BLOQUE, totalBloques);
+        for (int bloque = 0; bloque < totalBloques; bloque++) {
             int ordenInicial = bloque * PREGUNTAS_POR_BLOQUE + 1;
             DificultadFidquest dificultad = calcularDificultadSegunNumeroPregunta(ordenInicial);
             String progresion = construirProgresionBloque(dificultad);
             String preguntasPrevias = construirPreguntasPreviasGeneradas(preguntasGeneradas);
+
+            log.info("Generando bloque de preguntas: documentId={}, bloque={}/{}, dificultad={}, preguntasAcumuladas={}",
+                    documentId, bloque + 1, totalBloques, dificultad, preguntasGeneradas.size());
 
             FidquestQuestionBatchDraft batch = questionGenerationService.generateQuestions(
                     documentId,
@@ -260,6 +260,9 @@ public class PartidaFidquestService {
                     progresion,
                     preguntasPrevias);
             preguntasGeneradas.addAll(batch.preguntas());
+
+            log.info("Bloque de preguntas completado: documentId={}, bloque={}/{}, preguntasAcumuladas={}",
+                    documentId, bloque + 1, totalBloques, preguntasGeneradas.size());
         }
         return preguntasGeneradas;
     }
