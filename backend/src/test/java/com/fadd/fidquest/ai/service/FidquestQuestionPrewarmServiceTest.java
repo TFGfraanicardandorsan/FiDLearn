@@ -93,7 +93,7 @@ class FidquestQuestionPrewarmServiceTest {
 
         private RecordingQuestionGenerationService() {
             super(null, null, new com.fadd.fidquest.ai.config.FidquestAiProperties(),
-                    new FidquestQuestionDraftMapper(), null,
+                    new FidquestQuestionDraftMapper(), new FidquestQuestionResponseParser(), null,
                     new FidquestOperationalMetricsService(new SimpleMeterRegistry()));
         }
 

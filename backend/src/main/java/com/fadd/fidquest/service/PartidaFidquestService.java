@@ -47,7 +47,7 @@ public class PartidaFidquestService {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private static final int PREGUNTAS_OBJETIVO = 12;
     private static final int PREGUNTAS_POR_BLOQUE = 4;
-    private static final int PREGUNTAS_PREVIAS_LIMITADAS = 5;
+    private static final int PREGUNTAS_PREVIAS_LIMITADAS = 3;
 
     private final PartidaFidquestRepository partidaRepository;
     private final CuestionarioFidquestRepository cuestionarioRepository;
@@ -241,6 +241,7 @@ public class PartidaFidquestService {
     private List<FidquestQuestionDraft> generarPreguntasPorBloques(Long documentId, String query) {
         List<FidquestQuestionDraft> preguntasGeneradas = new ArrayList<>();
         int totalBloques = PREGUNTAS_OBJETIVO / PREGUNTAS_POR_BLOQUE;
+        String contextoPartida = questionGenerationService.resolveGameContext(documentId, query);
         log.info("Generando preguntas de partida por bloques: documentId={}, totalPreguntas={}, preguntasPorBloque={}, totalBloques={}",
                 documentId, PREGUNTAS_OBJETIVO, PREGUNTAS_POR_BLOQUE, totalBloques);
         for (int bloque = 0; bloque < totalBloques; bloque++) {
@@ -258,7 +259,8 @@ public class PartidaFidquestService {
                     dificultad,
                     PREGUNTAS_POR_BLOQUE,
                     progresion,
-                    preguntasPrevias);
+                    preguntasPrevias,
+                    contextoPartida);
             preguntasGeneradas.addAll(batch.preguntas());
 
             log.info("Bloque de preguntas completado: documentId={}, bloque={}/{}, preguntasAcumuladas={}",
@@ -283,7 +285,8 @@ public class PartidaFidquestService {
     }
 
     private PreguntaFidquest buscarPreguntaPorOrden(PartidaFidquest partida, int numeroPregunta) {
-        if (numeroPregunta < 1 || numeroPregunta > PREGUNTAS_OBJETIVO) {
+        int totalPreguntasGeneradas = partida.getPreguntas() != null ? partida.getPreguntas().size() : PREGUNTAS_OBJETIVO;
+        if (numeroPregunta < 1 || numeroPregunta > totalPreguntasGeneradas) {
             return null;
         }
 
@@ -329,14 +332,11 @@ public class PartidaFidquestService {
     }
 
     private String construirProgresionBloque(DificultadFidquest dificultad) {
-        int inicio = switch (dificultad) {
-            case FACIL -> 1;
-            case MEDIA -> 5;
-            case DIFICIL -> 9;
+        return switch (dificultad) {
+            case FACIL -> "FACIL: recuerdo directo y definiciones claras";
+            case MEDIA -> "MEDIA: relacion de conceptos y pequenas inferencias";
+            case DIFICIL -> "DIFICIL: analisis, matices y distractores plausibles";
         };
-        int fin = inicio + PREGUNTAS_POR_BLOQUE - 1;
-        return "Bloque " + dificultad.name() + " - preguntas " + inicio + "-" + fin
-                + ": de recuerdo a exigencia creciente dentro del bloque";
     }
 
     private String construirPreguntasPreviasGeneradas(List<FidquestQuestionDraft> preguntasGeneradas) {
@@ -485,9 +485,11 @@ public class PartidaFidquestService {
     }
 
     private PartidaFidquestView toView(PartidaFidquest partida, boolean incluirPregunta) {
-        Long totalPreguntas = (long) PREGUNTAS_OBJETIVO;
+        int totalPreguntas = partida.getPreguntas() != null && !partida.getPreguntas().isEmpty()
+            ? partida.getPreguntas().size()
+            : PREGUNTAS_OBJETIVO;
         Integer preguntaActualNumero = partida.getPreguntaActualNumero() != null ? partida.getPreguntaActualNumero() : 0;
-        Integer preguntasRestantes = Math.max(totalPreguntas.intValue() - preguntaActualNumero, 0);
+        Integer preguntasRestantes = Math.max(totalPreguntas - preguntaActualNumero, 0);
 
         return new PartidaFidquestView(
                 partida.getId(),
@@ -500,7 +502,7 @@ public class PartidaFidquestService {
                 partida.getPuntosAcumulados(),
                 partida.getPuntosFinales(),
                 partida.getMultiplicadorActual(),
-                totalPreguntas.intValue(),
+                totalPreguntas,
                 preguntasRestantes,
                 incluirPregunta && partida.getPreguntaActual() != null ? toQuestionView(partida.getPreguntaActual(), false) : null,
                 partida.getFechaInicio(),

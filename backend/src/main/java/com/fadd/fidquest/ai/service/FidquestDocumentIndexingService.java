@@ -23,6 +23,16 @@ public class FidquestDocumentIndexingService {
 
     private static final Logger log = LoggerFactory.getLogger(FidquestDocumentIndexingService.class);
 
+    private record IndexingOutcome(int indexedChunks, int failedChunks, EstadoIndexacionFidquest estadoFinal) {
+        boolean hasIndexedChunks() {
+            return indexedChunks > 0;
+        }
+
+        boolean isPartial() {
+            return indexedChunks > 0 && failedChunks > 0;
+        }
+    }
+
     private final DocumentoFidquestRepository documentoRepository;
     private final ChunkFidquestRepository chunkRepository;
     private final FidquestChunkIndexRetryService chunkIndexRetryService;
@@ -51,11 +61,26 @@ public class FidquestDocumentIndexingService {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onDocumentCommitted(FidquestDocumentIndexRequestedEvent event) {
         long startedAt = System.nanoTime();
+        log.info("FiDQuest indexing workflow started: documentId={}", event.documentoId());
         try {
-            Boolean indexed = transactionTemplate.execute(status -> indexDocumentInTransaction(event.documentoId()));
-            if (Boolean.TRUE.equals(indexed)) {
+            IndexingOutcome outcome = transactionTemplate.execute(status -> indexDocumentInTransaction(event.documentoId()));
+            if (outcome != null && outcome.hasIndexedChunks()) {
                 metricsService.recordDocumentIndexingSuccess(System.nanoTime() - startedAt);
-                questionPrewarmService.prewarmDocument(event.documentoId());
+                log.info("FiDQuest indexing workflow completed: documentId={}, indexedChunks={}, failedChunks={}, state={}, elapsedMs={}",
+                        event.documentoId(), outcome.indexedChunks(), outcome.failedChunks(), outcome.estadoFinal(), elapsedMillis(startedAt));
+                if (outcome.isPartial()) {
+                    log.warn("Documento {} indexado parcialmente: {} chunks indexados, {} fallidos", event.documentoId(),
+                            outcome.indexedChunks(), outcome.failedChunks());
+                }
+                try {
+                    long prewarmStartedAt = System.nanoTime();
+                    log.info("FiDQuest prewarm started: documentId={}", event.documentoId());
+                    questionPrewarmService.prewarmDocument(event.documentoId());
+                    log.info("FiDQuest prewarm triggered: documentId={}, elapsedMs={}", event.documentoId(), elapsedMillis(prewarmStartedAt));
+                }
+                catch (RuntimeException exception) {
+                    log.warn("Prewarm no disponible para el documento {}: {}", event.documentoId(), exception.getMessage());
+                }
             }
             else {
                 metricsService.recordDocumentIndexingFailure(System.nanoTime() - startedAt);
@@ -68,19 +93,29 @@ public class FidquestDocumentIndexingService {
         }
     }
 
-    private boolean indexDocumentInTransaction(Long documentoId) {
+    private IndexingOutcome indexDocumentInTransaction(Long documentoId) {
         DocumentoFidquest documento = documentoRepository.findById(documentoId)
                 .orElseThrow(() -> new IllegalArgumentException("Documento FiDQuest no encontrado: " + documentoId));
 
         if (documento.getChunks() == null || documento.getChunks().isEmpty()) {
             markDocumentFailed(documentoId);
-            return false;
+            return new IndexingOutcome(0, 0, EstadoIndexacionFidquest.FALLIDO);
         }
 
         documento.setEstadoIndexacion(EstadoIndexacionFidquest.INDEXANDO);
         documentoRepository.save(documento);
 
-        boolean allIndexed = true;
+        int totalChunks = documento.getChunks().size();
+        int totalTokensEstimados = documento.getChunks().stream()
+            .mapToInt(chunk -> chunk.getTokensEstimados() != null ? chunk.getTokensEstimados() : 0)
+            .sum();
+        long startedAt = System.nanoTime();
+
+        log.info("FiDQuest indexing transaction started: documentId={}, chunks={}, estimatedTokens={}",
+            documentoId, totalChunks, totalTokensEstimados);
+
+        int indexedChunks = 0;
+        int failedChunks = 0;
         for (ChunkFidquest chunk : documento.getChunks()) {
             chunk.setEstadoIndexacion(EstadoIndexacionFidquest.INDEXANDO);
             chunkRepository.save(chunk);
@@ -88,13 +123,30 @@ public class FidquestDocumentIndexingService {
             boolean indexed = chunkIndexRetryService.indexChunk(chunk);
             chunk.setEstadoIndexacion(indexed ? EstadoIndexacionFidquest.INDEXADO : EstadoIndexacionFidquest.FALLIDO);
             chunkRepository.save(chunk);
-            allIndexed &= indexed;
+            if (indexed) {
+                indexedChunks++;
+            }
+            else {
+                failedChunks++;
+            }
         }
 
-        documento.setEstadoIndexacion(allIndexed ? EstadoIndexacionFidquest.INDEXADO : EstadoIndexacionFidquest.FALLIDO);
+        EstadoIndexacionFidquest estadoFinal;
+        if (indexedChunks == 0) {
+            estadoFinal = EstadoIndexacionFidquest.FALLIDO;
+        }
+        else if (failedChunks > 0) {
+            estadoFinal = EstadoIndexacionFidquest.INDEXADO_CON_ERRORES;
+        }
+        else {
+            estadoFinal = EstadoIndexacionFidquest.INDEXADO;
+        }
+
+        documento.setEstadoIndexacion(estadoFinal);
         documentoRepository.save(documento);
-        log.info("Documento {} indexado con estado {}", documentoId, documento.getEstadoIndexacion());
-        return allIndexed;
+    log.info("FiDQuest indexing transaction completed: documentId={}, state={}, indexedChunks={}, failedChunks={}, elapsedMs={}",
+        documentoId, documento.getEstadoIndexacion(), indexedChunks, failedChunks, elapsedMillis(startedAt));
+        return new IndexingOutcome(indexedChunks, failedChunks, estadoFinal);
     }
 
     private void markDocumentFailed(Long documentoId) {
@@ -120,5 +172,9 @@ public class FidquestDocumentIndexingService {
             chunkRepository.save(chunk);
         }
         eventPublisher.publishEvent(new FidquestDocumentIndexRequestedEvent(documentoId));
+    }
+
+    private long elapsedMillis(long startedAt) {
+        return (System.nanoTime() - startedAt) / 1_000_000L;
     }
 }

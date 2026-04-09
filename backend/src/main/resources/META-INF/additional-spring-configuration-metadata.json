@@ -60,6 +60,11 @@
     "description": "Maximum number of retrieved chunks used in a generation prompt"
   },
   {
+    "name": "fidquest.ai.ollama-read-timeout",
+    "type": "java.time.Duration",
+    "description": "Read timeout applied to Ollama chat requests"
+  },
+  {
     "name": "fidquest.ingestion.storage-directory",
     "type": "java.lang.String",
     "description": "Directory where uploaded FiDQuest PDF documents are stored"

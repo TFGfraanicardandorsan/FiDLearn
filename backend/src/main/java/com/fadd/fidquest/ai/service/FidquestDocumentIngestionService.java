@@ -16,6 +16,8 @@ import com.fadd.models.Asignatura;
 import com.fadd.models.Persona;
 import com.fadd.repository.AsignaturaRepository;
 import com.fadd.repository.PersonaRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -27,8 +29,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -42,6 +42,8 @@ import java.util.Optional;
 
 @Service
 public class FidquestDocumentIngestionService {
+
+    private static final Logger log = LoggerFactory.getLogger(FidquestDocumentIngestionService.class);
 
     private final DocumentoFidquestRepository documentoRepository;
     private final ChunkFidquestRepository chunkRepository;
@@ -72,7 +74,11 @@ public class FidquestDocumentIngestionService {
 
     public FidquestDocumentoIngestaResponse ingestPdf(MultipartFile file, String username, Long asignaturaId,
                                                       String titulo, DificultadFidquest dificultadEstimada) {
+        long startedAt = System.nanoTime();
         validateFile(file);
+
+        log.info("FiDQuest ingestion started: fileName={}, sizeBytes={}, username={}, asignaturaId={}, difficulty={}",
+            file.getOriginalFilename(), file.getSize(), username, asignaturaId, dificultadEstimada);
 
         Persona uploader = personaRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
@@ -85,6 +91,11 @@ public class FidquestDocumentIngestionService {
         Optional<DocumentoFidquest> existing = documentoRepository.findByHashSha256(hashSha256);
         if (existing.isPresent()) {
             DocumentoFidquest documento = existing.get();
+            log.info("FiDQuest ingestion deduplicated: documentoId={}, chunks={}, estadoProcesamiento={}, estadoIndexacion={}, elapsedMs={}",
+                documento.getId(),
+                chunkRepository.findByDocumentoIdOrderByIndiceChunkAsc(documento.getId()).size(),
+                documento.getEstadoProcesamiento(), documento.getEstadoIndexacion(),
+                elapsedMillis(startedAt));
             return new FidquestDocumentoIngestaResponse(
                     documento.getId(),
                     documento.getNombreOriginal(),
@@ -110,14 +121,27 @@ public class FidquestDocumentIngestionService {
 
         try {
             List<FidquestPdfPageDraft> pages = extractPdfPages(fileBytes);
+            log.info("FiDQuest PDF pages extracted: pages={}, nonEmptyPages={}, elapsedMs={}",
+                    pages.size(),
+                    pages.stream().filter(page -> StringUtils.hasText(page.texto())).count(),
+                    elapsedMillis(startedAt));
+
             List<FidquestPdfChunkDraft> chunkDrafts = pdfChunker.split(pages, dificultadEstimada);
             if (chunkDrafts.isEmpty()) {
                 throw new IllegalStateException("El PDF no contiene texto indexable");
             }
 
+            int totalChunkTokens = chunkDrafts.stream().mapToInt(chunk -> chunk.tokensEstimados() != null ? chunk.tokensEstimados() : 0).sum();
+            log.info("FiDQuest chunk drafts prepared: pages={}, chunks={}, totalChunkTokens={}, averageTokensPerChunk={}, elapsedMs={}",
+                    pages.size(), chunkDrafts.size(), totalChunkTokens,
+                    chunkDrafts.isEmpty() ? 0 : totalChunkTokens / chunkDrafts.size(),
+                    elapsedMillis(startedAt));
+
             return transactionTemplate.execute(status -> persistDocumentAndScheduleIndexing(documento, pages.size(), chunkDrafts));
         }
         catch (Exception exception) {
+            log.error("FiDQuest ingestion failed: fileName={}, sizeBytes={}, elapsedMs={}, cause={}",
+                    file.getOriginalFilename(), file.getSize(), elapsedMillis(startedAt), exception.getMessage(), exception);
             throw new IllegalStateException("No se pudo procesar el PDF: " + exception.getMessage(), exception);
         }
     }
@@ -125,6 +149,12 @@ public class FidquestDocumentIngestionService {
     protected FidquestDocumentoIngestaResponse persistDocumentAndScheduleIndexing(DocumentoFidquest documento,
                                                                                   int numeroPaginas,
                                                                                   List<FidquestPdfChunkDraft> chunkDrafts) {
+        long startedAt = System.nanoTime();
+        int totalChunkTokens = chunkDrafts.stream().mapToInt(chunk -> chunk.tokensEstimados() != null ? chunk.tokensEstimados() : 0).sum();
+
+        log.info("Persisting FiDQuest document for indexing: title={}, pages={}, chunks={}, totalChunkTokens={}",
+            documento.getNombreOriginal(), numeroPaginas, chunkDrafts.size(), totalChunkTokens);
+
         documento.setNumeroPaginas(numeroPaginas);
         documento.setEstadoProcesamiento(EstadoProcesamientoDocumentoFidquest.LISTO);
         documento.setEstadoIndexacion(EstadoIndexacionFidquest.PENDIENTE);
@@ -150,6 +180,9 @@ public class FidquestDocumentIngestionService {
         persisted.getChunks().addAll(chunks);
         documentoRepository.save(persisted);
         eventPublisher.publishEvent(new FidquestDocumentIndexRequestedEvent(persisted.getId()));
+
+        log.info("FiDQuest document persisted and indexing scheduled: documentId={}, chunks={}, elapsedMs={}",
+            persisted.getId(), persisted.getChunks().size(), elapsedMillis(startedAt));
 
         return new FidquestDocumentoIngestaResponse(
                 persisted.getId(),
@@ -248,5 +281,9 @@ public class FidquestDocumentIngestionService {
         }
 
         return String.join(" ", cleanedLines).replaceAll("\\s+", " ").trim();
+    }
+
+    private long elapsedMillis(long startedAt) {
+        return (System.nanoTime() - startedAt) / 1_000_000L;
     }
 }

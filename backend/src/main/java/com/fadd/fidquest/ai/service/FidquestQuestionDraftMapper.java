@@ -26,9 +26,19 @@ public class FidquestQuestionDraftMapper {
             throw new IllegalStateException("El modelo no devolvio preguntas validas");
         }
 
-        List<FidquestQuestionDraft> normalizedQuestions = batchDraft.preguntas().stream()
-                .map(this::normalizeQuestion)
-                .toList();
+        List<FidquestQuestionDraft> normalizedQuestions = new ArrayList<>();
+        for (FidquestQuestionDraft questionDraft : batchDraft.preguntas()) {
+            try {
+                normalizedQuestions.add(normalizeQuestion(questionDraft));
+            } catch (RuntimeException exception) {
+                continue;
+            }
+        }
+
+        if (normalizedQuestions.isEmpty()) {
+            throw new IllegalStateException("El modelo no devolvio preguntas validas");
+        }
+
         return new FidquestQuestionBatchDraft(normalizedQuestions);
     }
 
@@ -42,7 +52,7 @@ public class FidquestQuestionDraftMapper {
         }
 
         String pregunta = requireText(questionDraft.pregunta(), "pregunta").trim();
-        String explicacion = requireText(questionDraft.explicacion(), "explicacion").trim();
+        String explicacion = StringUtils.hasText(questionDraft.explicacion()) ? questionDraft.explicacion().trim() : null;
         String correcta = normalizeCorrectAnswer(questionDraft.correcta());
         List<FidquestQuestionOptionDraft> opciones = normalizeOptions(questionDraft.opciones());
 
@@ -73,12 +83,13 @@ public class FidquestQuestionDraftMapper {
     }
 
     private List<FidquestQuestionOptionDraft> normalizeOptions(List<FidquestQuestionOptionDraft> options) {
-        if (options == null || options.size() != 4) {
-            throw new IllegalStateException("Cada pregunta debe contener exactamente 4 opciones");
+        if (options == null || options.size() < 4) {
+            throw new IllegalStateException("Cada pregunta debe contener al menos 4 opciones");
         }
 
         List<FidquestQuestionOptionDraft> normalizedOptions = new ArrayList<>(4);
-        for (int index = 0; index < options.size(); index++) {
+        int limit = Math.min(options.size(), 4);
+        for (int index = 0; index < limit; index++) {
             FidquestQuestionOptionDraft optionDraft = options.get(index);
             if (optionDraft == null) {
                 throw new IllegalStateException("La opcion " + (index + 1) + " no puede ser nula");

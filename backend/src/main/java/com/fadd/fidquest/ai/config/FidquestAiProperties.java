@@ -7,9 +7,9 @@ public class FidquestAiProperties {
 
     private boolean enabled = true;
     private String promptVersion = "v1";
-    private int topK = 5;
-    private double similarityThreshold = 0.75;
-    private int contextChunkLimit = 5;
+    private int topK = 6;
+    private double similarityThreshold = 0.55;
+    private int contextChunkLimit = 4;
 
     public boolean isEnabled() {
         return enabled;

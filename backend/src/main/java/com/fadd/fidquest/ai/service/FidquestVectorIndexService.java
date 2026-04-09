@@ -4,6 +4,8 @@ import com.fadd.fidquest.ai.config.FidquestAiProperties;
 import com.fadd.fidquest.entity.ChunkFidquest;
 import com.fadd.fidquest.enums.DificultadFidquest;
 import com.fadd.fidquest.repository.ChunkFidquestRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -17,6 +19,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class FidquestVectorIndexService {
+
+    private static final Logger log = LoggerFactory.getLogger(FidquestVectorIndexService.class);
 
     private final VectorStore vectorStore;
     private final FidquestChunkDocumentMapper chunkDocumentMapper;
@@ -37,9 +41,19 @@ public class FidquestVectorIndexService {
         if (chunk == null || !StringUtils.hasText(chunk.getTexto())) {
             return;
         }
+        long startedAt = System.nanoTime();
         List<Document> documents = new ArrayList<>();
         documents.add(chunkDocumentMapper.toDocument(chunk));
+        log.info("FiDQuest embedding add started: documentId={}, chunkIndex={}, documents={}, textChars={}, tokensEstimados={}",
+                chunk.getDocumento() != null ? chunk.getDocumento().getId() : null,
+                chunk.getIndiceChunk(),
+                documents.size(),
+                chunk.getTexto().length(),
+                chunk.getTokensEstimados());
         vectorStore.add(documents);
+        log.info("FiDQuest embedding add finished: documentId={}, chunkIndex={}, documents={}, elapsedMs={}",
+                chunk.getDocumento() != null ? chunk.getDocumento().getId() : null,
+                chunk.getIndiceChunk(), documents.size(), elapsedMillis(startedAt));
     }
 
     public void indexChunks(List<ChunkFidquest> chunks) {
@@ -47,13 +61,23 @@ public class FidquestVectorIndexService {
             return;
         }
 
+        long startedAt = System.nanoTime();
+
         List<Document> documents = chunks.stream()
                 .filter(chunk -> chunk != null && StringUtils.hasText(chunk.getTexto()))
                 .map(chunkDocumentMapper::toDocument)
                 .collect(Collectors.toList());
 
         if (!documents.isEmpty()) {
+            int totalTokens = chunks.stream()
+                    .filter(chunk -> chunk != null && chunk.getTokensEstimados() != null)
+                    .mapToInt(chunk -> chunk.getTokensEstimados())
+                    .sum();
+            log.info("FiDQuest embedding batch add started: chunksInput={}, documents={}, totalTokensEstimados={}",
+                    chunks.size(), documents.size(), totalTokens);
             vectorStore.add(documents);
+            log.info("FiDQuest embedding batch add finished: chunksInput={}, documents={}, elapsedMs={}",
+                    chunks.size(), documents.size(), elapsedMillis(startedAt));
         }
     }
 
@@ -65,22 +89,34 @@ public class FidquestVectorIndexService {
             throw new IllegalArgumentException("La consulta para retrieval no puede estar vacia");
         }
 
+        long startedAt = System.nanoTime();
+        log.info("FiDQuest retrieval started: documentId={}, queryChars={}, topK={}, similarityThreshold={}, contextChunkLimit={}, difficulty={}",
+                documentId, query.length(), properties.getTopK(), properties.getSimilarityThreshold(),
+                properties.getContextChunkLimit(), dificultad);
+
         List<Document> documents = buscarConFiltro(documentId, query, dificultad, properties.getSimilarityThreshold());
         if (!documents.isEmpty()) {
-            return filtrarPorDificultad(documents, dificultad);
+            List<Document> filtrados = filtrarPorDificultad(documents, dificultad);
+            logRetrievalResult(documentId, dificultad, "similarity-threshold", filtrados.size(), startedAt);
+            return filtrados;
         }
 
         documents = buscarConFiltro(documentId, query, dificultad, 0.0);
         if (!documents.isEmpty()) {
-            return filtrarPorDificultad(documents, dificultad);
+            List<Document> filtrados = filtrarPorDificultad(documents, dificultad);
+            logRetrievalResult(documentId, dificultad, "similarity-fallback", filtrados.size(), startedAt);
+            return filtrados;
         }
 
         documents = buscarPorDocumentoSinSimilitud(documentId, dificultad);
         if (!documents.isEmpty()) {
+            logRetrievalResult(documentId, dificultad, "document-fallback", documents.size(), startedAt);
             return documents;
         }
 
-        return buscarChunksPersistidos(documentId, dificultad);
+        List<Document> persisted = buscarChunksPersistidos(documentId, dificultad);
+        logRetrievalResult(documentId, dificultad, "persisted-chunks", persisted.size(), startedAt);
+        return persisted;
     }
 
     private List<Document> buscarConFiltro(Long documentId, String query, DificultadFidquest dificultad, double similarityThreshold) {
@@ -125,5 +161,15 @@ public class FidquestVectorIndexService {
             .collect(Collectors.toList());
 
         return filtrados.isEmpty() ? documents : filtrados;
+    }
+
+    private void logRetrievalResult(Long documentId, DificultadFidquest dificultad, String path, int resultCount,
+            long startedAt) {
+        log.info("FiDQuest retrieval completed: documentId={}, path={}, resultCount={}, difficulty={}, elapsedMs={}",
+                documentId, path, resultCount, dificultad, elapsedMillis(startedAt));
+    }
+
+    private long elapsedMillis(long startedAt) {
+        return (System.nanoTime() - startedAt) / 1_000_000L;
     }
 }

@@ -28,8 +28,16 @@ public class FidquestChunkIndexRetryService {
             )
     )
     public boolean indexChunk(ChunkFidquest chunk) {
-        log.info("Indexing chunk {} for document {}", chunk.getIndiceChunk(), chunk.getDocumento().getId());
+        long startedAt = System.nanoTime();
+        log.info("FiDQuest chunk indexing attempt started: documentId={}, chunkIndex={}, tokensEstimados={}, textChars={}",
+            chunk.getDocumento() != null ? chunk.getDocumento().getId() : null,
+            chunk.getIndiceChunk(),
+            chunk.getTokensEstimados(),
+            chunk.getTexto() != null ? chunk.getTexto().length() : 0);
         vectorIndexService.indexChunk(chunk);
+        log.info("FiDQuest chunk indexing attempt finished: documentId={}, chunkIndex={}, elapsedMs={}",
+            chunk.getDocumento() != null ? chunk.getDocumento().getId() : null,
+            chunk.getIndiceChunk(), elapsedMillis(startedAt));
         return true;
     }
 
@@ -38,5 +46,9 @@ public class FidquestChunkIndexRetryService {
         log.error("Chunk {} for document {} failed indexing after retries: {}", chunk.getIndiceChunk(),
                 chunk.getDocumento() != null ? chunk.getDocumento().getId() : null, exception.getMessage(), exception);
         return false;
+    }
+
+    private long elapsedMillis(long startedAt) {
+        return (System.nanoTime() - startedAt) / 1_000_000L;
     }
 }

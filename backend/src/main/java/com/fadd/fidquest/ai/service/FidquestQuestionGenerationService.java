@@ -15,13 +15,18 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.metadata.Usage;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.Duration;
 import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -29,83 +34,51 @@ public class FidquestQuestionGenerationService {
 
     private static final Logger log = LoggerFactory.getLogger(FidquestQuestionGenerationService.class);
 
-    private static final int PREVIOUS_QUESTIONS_LIMIT = 5;
+    private static final int PREVIOUS_QUESTIONS_LIMIT = 3;
     private static final int GENERATION_RETRY_ATTEMPTS = 2;
     private static final int GENERATION_CACHE_MAX_SIZE = 128;
+    private static final int GAME_CONTEXT_CACHE_MAX_SIZE = 64;
 
     private static final String SYSTEM_PROMPT = """
-            Eres un profesor universitario experto en diseñar preguntas tipo test de alta calidad.
+            Eres un profesor universitario. Genera preguntas tipo test SOLO con el contexto dado.
 
-            Tu tarea es generar preguntas EXCLUSIVAMENTE basadas en el contexto proporcionado.
+            Reglas:
+            - Usa solo información explícita del contexto.
+            - No inventes ni uses conocimiento externo.
+            - Si el contexto no permite una pregunta fiable, omítela.
+            - Genera hasta {count} preguntas.
+            - Cada pregunta debe tener 4 opciones plausibles, una sola correcta.
+            - La correcta debe ser A, B, C o D.
+            - Evita repeticiones y frases literales largas.
+            - La explicacion es opcional si no añade valor.
 
-            REGLAS ESTRICTAS:
-            - Usa únicamente información explícita del contexto.
-            - NO inventes, NO infieras y NO uses conocimiento externo.
-            - Si no hay suficiente información, NO generes la pregunta.
-            - Todas las respuestas deben poder justificarse directamente con el contexto.
-
-            FORMATO DE SALIDA (OBLIGATORIO):
-            Devuelve SOLO JSON válido con esta estructura exacta:
-
-            {
-              "preguntas": [
-                {
-                  "pregunta": "string",
-                  "opciones": [
-                    {"etiqueta": "A", "texto": "string"},
-                    {"etiqueta": "B", "texto": "string"},
-                    {"etiqueta": "C", "texto": "string"},
-                    {"etiqueta": "D", "texto": "string"}
-                  ],
-                  "correcta": "A",
-                  "explicacion": "string"
-                }
-              ]
-            }
-
-            REGLAS DE GENERACIÓN:
-            - Genera exactamente {count} preguntas.
-            - Cada pregunta debe tener exactamente 4 opciones.
-            - Solo UNA opción puede ser correcta.
-            - La respuesta correcta debe ser una letra entre A y D.
-            - Las opciones incorrectas deben ser plausibles pero incorrectas según el contexto.
-            - Evita opciones absurdas o triviales.
-            - No repitas preguntas ni conceptos innecesariamente.
-            - No copies frases literales largas del contexto.
-            - La explicación debe justificar claramente por qué la respuesta es correcta.
-            - No generes preguntas que repitan el contenido o la intención de preguntas ya realizadas.
-
-            DIFICULTAD ({difficulty}):
-            - FACIL: preguntas directas y definiciones básicas.
-            - MEDIA: comprensión y relación entre conceptos.
-            - DIFICIL: análisis, detalles específicos o implicaciones.
-
-            PROGRESION DIDACTICA DENTRO DE LA PARTIDA:
+            Dificultad: {difficulty}.
+            Progresion didactica del bloque:
             {progression}
 
-            Ajusta la complejidad real de la pregunta a la progresion indicada. En el mismo bloque, las preguntas deben ir de menos a mas exigencia.
-            - Primeras preguntas del bloque: mas directas y de recuerdo.
-            - Preguntas intermedias: relacionan conceptos o introducen matices.
-            - Ultima pregunta del bloque: la mas exigente, con distractores plausibles.
-
-            RESTRICCIONES DE SALIDA:
-            - NO incluyas texto fuera del JSON.
-            - NO incluyas markdown.
-            - NO incluyas comentarios.
-            - NO cambies los nombres de los campos.
-            - La versión del prompt es {promptVersion}.
+            Formato de salida:
+            - Un bloque por pregunta, separado por una linea con ---.
+            - Cada bloque debe tener exactamente estas lineas:
+              PREGUNTA: ...
+              A: ...
+              B: ...
+              C: ...
+              D: ...
+              CORRECTA: A|B|C|D
+              EXPLICACION: ...
+            - No añadas markdown, listas ni texto extra.
+            - Java normalizara el resultado final.
             """;
 
     private static final String USER_PROMPT = """
-            CONTEXTO:
+            CONTEXTO RELEVANTE:
             {context}
 
-            PREGUNTAS YA REALIZADAS (EVITAR REPETICION):
+            PREGUNTAS YA REALIZADAS:
             {previousQuestions}
 
             Genera {count} preguntas de dificultad {difficulty}.
-            Progresion didactica:
-            {progression}
+            Si no llegas al total, devuelve solo las que puedas justificar.
             """;
 
     private final ChatClient chatClient;
@@ -117,17 +90,23 @@ public class FidquestQuestionGenerationService {
     private final Cache<String, FidquestQuestionBatchDraft> generationCache = Caffeine.newBuilder()
             .maximumSize(GENERATION_CACHE_MAX_SIZE)
             .build();
+    private final Cache<String, String> gameContextCache = Caffeine.newBuilder()
+            .maximumSize(GAME_CONTEXT_CACHE_MAX_SIZE)
+            .build();
+    private final FidquestQuestionResponseParser questionResponseParser;
 
     public FidquestQuestionGenerationService(ChatClient chatClient,
             FidquestVectorIndexService vectorIndexService,
             FidquestAiProperties properties,
             FidquestQuestionDraftMapper questionDraftMapper,
+            FidquestQuestionResponseParser questionResponseParser,
             DocumentoFidquestRepository documentoRepository,
             FidquestOperationalMetricsService metricsService) {
         this.chatClient = chatClient;
         this.vectorIndexService = vectorIndexService;
         this.properties = properties;
         this.questionDraftMapper = questionDraftMapper;
+        this.questionResponseParser = questionResponseParser;
         this.documentoRepository = documentoRepository;
         this.metricsService = metricsService;
     }
@@ -144,10 +123,15 @@ public class FidquestQuestionGenerationService {
 
     public FidquestQuestionBatchDraft generateQuestions(Long documentId, String query, DificultadFidquest dificultad,
             int count, String progressionHint, String previousQuestionsHint) {
+        return generateQuestions(documentId, query, dificultad, count, progressionHint, previousQuestionsHint, null);
+    }
+
+    public FidquestQuestionBatchDraft generateQuestions(Long documentId, String query, DificultadFidquest dificultad,
+            int count, String progressionHint, String previousQuestionsHint, String precomputedContext) {
         DocumentoFidquest documento = documentoRepository.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("Documento FiDQuest no encontrado: " + documentId));
-        if (documento.getEstadoIndexacion() != EstadoIndexacionFidquest.INDEXADO) {
-            throw new IllegalStateException("No se puede hacer retrieval sin un documento indexado");
+        if (!puedeGenerarPreguntas(documento.getEstadoIndexacion())) {
+            throw new IllegalStateException("No se puede hacer retrieval sin un documento indexado o parcialmente indexado");
         }
         if (!StringUtils.hasText(query)) {
             throw new IllegalArgumentException("La consulta para generar preguntas no puede estar vacia");
@@ -157,11 +141,10 @@ public class FidquestQuestionGenerationService {
         }
 
         String progression = normalizarProgresion(progressionHint, dificultad);
-        String previousQuestions = normalizarPreguntasPrevias(previousQuestionsHint);
         String normalizedQuery = normalizarTexto(query);
         String promptVersion = properties.getPromptVersion() != null ? properties.getPromptVersion() : "";
         String cacheKey = construirCacheKey(documentId, normalizedQuery, dificultad, count, progression,
-                previousQuestions, promptVersion);
+            normalizarPreguntasPrevias(previousQuestionsHint), promptVersion);
 
         log.info("Generating questions: documentId={}, difficulty={}, count={}", documentId, dificultad, count);
 
@@ -177,9 +160,13 @@ public class FidquestQuestionGenerationService {
         metricsService.recordQuestionGenerationCacheMiss(dificultad);
 
         long startedAt = System.nanoTime();
+        List<FidquestQuestionDraft> acceptedQuestions = new java.util.ArrayList<>();
+        Set<String> acceptedQuestionKeys = new LinkedHashSet<>();
+        IllegalStateException lastFailure = null;
 
-        List<Document> relevantChunks = vectorIndexService.searchRelevantChunks(documentId, normalizedQuery, dificultad);
-        String context = construirContexto(relevantChunks);
+        String context = StringUtils.hasText(precomputedContext)
+                ? precomputedContext
+                : resolveGameContext(documentId, normalizedQuery);
 
         if (!StringUtils.hasText(context)) {
             long elapsedNanos = System.nanoTime() - startedAt;
@@ -187,49 +174,86 @@ public class FidquestQuestionGenerationService {
             throw new IllegalStateException("No hay contexto suficiente indexado para generar preguntas");
         }
 
-        IllegalStateException lastFailure = null;
         for (int attempt = 1; attempt <= GENERATION_RETRY_ATTEMPTS; attempt++) {
+            int remainingQuestions = count - acceptedQuestions.size();
+            if (remainingQuestions <= 0) {
+                break;
+            }
+
             try {
                 log.info("Generating questions attempt {}/{}: documentId={}, difficulty={}, count={}", attempt,
-                        GENERATION_RETRY_ATTEMPTS, documentId, dificultad, count);
+                        GENERATION_RETRY_ATTEMPTS, documentId, dificultad, remainingQuestions);
 
-                String systemPrompt = construirSystemPrompt(progression, promptVersion, dificultad.name(), count);
-                String userPrompt = construirUserPrompt(context, previousQuestions, progression, dificultad.name(), count);
+                String previousQuestions = combinarPreguntasPrevias(previousQuestionsHint, acceptedQuestions);
+                String systemPrompt = construirSystemPrompt(progression, promptVersion, dificultad.name(), remainingQuestions);
+                String userPrompt = construirUserPrompt(context, previousQuestions, progression, dificultad.name(), remainingQuestions);
 
-                FidquestQuestionBatchDraft batchDraft = chatClient.prompt()
+                ChatResponse chatResponse = chatClient.prompt()
                     .system(system -> system.text(systemPrompt))
                     .user(user -> user.text(userPrompt))
                         .call()
-                        .entity(FidquestQuestionBatchDraft.class);
+                    .chatResponse();
 
-                if (batchDraft == null || batchDraft.preguntas() == null || batchDraft.preguntas().size() != count) {
-                    throw new IllegalStateException("Generación inválida del modelo");
+                logOllamaUsage(documentId, dificultad, remainingQuestions, chatResponse, startedAt);
+
+                String rawResponse = extraerTextoRespuesta(chatResponse);
+
+                FidquestQuestionBatchDraft parsedBatch = questionResponseParser.parseBatch(rawResponse);
+                FidquestQuestionBatchDraft normalizedBatch = questionDraftMapper.normalizeBatch(parsedBatch);
+
+                for (FidquestQuestionDraft questionDraft : normalizedBatch.preguntas()) {
+                    String questionKey = normalizarTexto(questionDraft.pregunta());
+                    if (!StringUtils.hasText(questionKey) || acceptedQuestionKeys.contains(questionKey)) {
+                        continue;
+                    }
+
+                    acceptedQuestionKeys.add(questionKey);
+                    acceptedQuestions.add(questionDraft);
+                    if (acceptedQuestions.size() >= count) {
+                        break;
+                    }
                 }
 
-                FidquestQuestionBatchDraft normalizedBatch = questionDraftMapper.normalizeBatch(batchDraft);
-                generationCache.put(cacheKey, normalizedBatch);
-                long elapsedNanos = System.nanoTime() - startedAt;
-                metricsService.recordQuestionGenerationSuccess(dificultad, false, elapsedNanos);
-                log.info("Question generation completed: documentId={}, difficulty={}, count={}", documentId,
-                        dificultad, count);
-                return normalizedBatch;
+                if (acceptedQuestions.size() >= count) {
+                    break;
+                }
+
+                log.warn("Question generation returned partial batch: documentId={}, difficulty={}, requested={}, accepted={}",
+                        documentId, dificultad, count, acceptedQuestions.size());
             } catch (RuntimeException exception) {
                 lastFailure = exception instanceof IllegalStateException
                         ? (IllegalStateException) exception
                         : new IllegalStateException("Error generando preguntas", exception);
                 log.warn("Question generation failed on attempt {}/{}: documentId={}, difficulty={}, count={}, cause={}",
-                        attempt, GENERATION_RETRY_ATTEMPTS, documentId, dificultad, count,
+                        attempt, GENERATION_RETRY_ATTEMPTS, documentId, dificultad, remainingQuestions,
                         exception.getMessage());
                 if (attempt == GENERATION_RETRY_ATTEMPTS) {
-                    long elapsedNanos = System.nanoTime() - startedAt;
-                    metricsService.recordQuestionGenerationFailure(dificultad, false, elapsedNanos);
                     break;
                 }
                 aplicarBackoff(attempt);
             }
         }
 
-        throw new IllegalStateException("No se pudo generar una pregunta valida tras varios intentos", lastFailure);
+        if (acceptedQuestions.isEmpty()) {
+            long elapsedNanos = System.nanoTime() - startedAt;
+            metricsService.recordQuestionGenerationFailure(dificultad, false, elapsedNanos);
+            throw new IllegalStateException("No se pudo generar una pregunta valida tras varios intentos", lastFailure);
+        }
+
+        FidquestQuestionBatchDraft resultBatch = new FidquestQuestionBatchDraft(List.copyOf(acceptedQuestions));
+        long elapsedNanos = System.nanoTime() - startedAt;
+        metricsService.recordQuestionGenerationSuccess(dificultad, false, elapsedNanos);
+
+        if (acceptedQuestions.size() == count) {
+            generationCache.put(cacheKey, resultBatch);
+            log.info("Question generation completed: documentId={}, difficulty={}, count={}", documentId,
+                    dificultad, count);
+        } else {
+            log.warn("Question generation completed partially: documentId={}, difficulty={}, requested={}, generated={}",
+                    documentId, dificultad, count, acceptedQuestions.size());
+        }
+
+        return resultBatch;
     }
 
     public List<FidquestQuestionDraft> generateGameQuestions(Long documentId, String query) {
@@ -307,11 +331,66 @@ public class FidquestQuestionGenerationService {
     }
 
     private String normalizarPreguntasPrevias(String previousQuestionsHint) {
-        return limitarPreguntasPrevias(previousQuestionsHint);
+        if (!StringUtils.hasText(previousQuestionsHint)) {
+            return "No hay preguntas previas";
+        }
+
+        String trimmed = previousQuestionsHint.trim();
+        if ("ninguna".equalsIgnoreCase(trimmed) || "no hay preguntas previas".equalsIgnoreCase(trimmed)) {
+            return "No hay preguntas previas";
+        }
+
+        return limitarPreguntasPrevias(trimmed);
+    }
+
+    private String combinarPreguntasPrevias(String previousQuestionsHint, List<FidquestQuestionDraft> acceptedQuestions) {
+        List<String> preguntasPrevias = new java.util.ArrayList<>();
+        if (StringUtils.hasText(previousQuestionsHint) && !esMarcadorSinPreguntasPrevias(previousQuestionsHint)) {
+            preguntasPrevias.addAll(previousQuestionsHint.lines()
+                    .map(String::trim)
+                    .filter(StringUtils::hasText)
+                    .toList());
+        }
+
+        preguntasPrevias.addAll(acceptedQuestions.stream()
+                .map(FidquestQuestionDraft::pregunta)
+                .filter(StringUtils::hasText)
+                .toList());
+
+        return preguntasPrevias.isEmpty() ? "No hay preguntas previas" : limitarPreguntasPrevias(String.join("\n", preguntasPrevias));
+    }
+
+    private boolean esMarcadorSinPreguntasPrevias(String value) {
+        String trimmed = value.trim();
+        return "ninguna".equalsIgnoreCase(trimmed) || "no hay preguntas previas".equalsIgnoreCase(trimmed);
     }
 
     private String normalizarTexto(String value) {
         return StringUtils.hasText(value) ? value.trim().replaceAll("\\s+", " ") : "";
+    }
+
+    public String resolveGameContext(Long documentId, String query) {
+        if (documentId == null || documentId <= 0) {
+            throw new IllegalArgumentException("documentId es obligatorio para construir el contexto de juego");
+        }
+        String normalizedQuery = normalizarTexto(query);
+        if (!StringUtils.hasText(normalizedQuery)) {
+            throw new IllegalArgumentException("La consulta para construir el contexto de juego no puede estar vacia");
+        }
+
+        String cacheKey = construirGameContextCacheKey(documentId, normalizedQuery, properties.getTopK(),
+                properties.getSimilarityThreshold(), properties.getContextChunkLimit());
+        String cachedContext = gameContextCache.getIfPresent(cacheKey);
+        if (StringUtils.hasText(cachedContext)) {
+            return cachedContext;
+        }
+
+        List<Document> relevantChunks = vectorIndexService.searchRelevantChunks(documentId, normalizedQuery, null);
+        String context = construirContexto(relevantChunks);
+        if (StringUtils.hasText(context)) {
+            gameContextCache.put(cacheKey, context);
+        }
+        return context;
     }
 
     private String construirContexto(List<Document> relevantChunks) {
@@ -338,6 +417,54 @@ public class FidquestQuestionGenerationService {
                                      String progression, String previousQuestions, String promptVersion) {
         return documentId + "|" + query + "|" + dificultad.name() + "|" + count + "|" + progression + "|"
                 + previousQuestions + "|" + promptVersion;
+    }
+
+    private String construirGameContextCacheKey(Long documentId, String query, int topK, double similarityThreshold,
+            int contextChunkLimit) {
+        return documentId + "|" + query + "|" + topK + "|" + similarityThreshold + "|" + contextChunkLimit;
+    }
+
+    private String extraerTextoRespuesta(ChatResponse chatResponse) {
+        if (chatResponse == null || chatResponse.getResult() == null
+                || !StringUtils.hasText(chatResponse.getResult().getOutput().getText())) {
+            throw new IllegalStateException("El modelo no devolvio contenido de texto para parsear");
+        }
+
+        return chatResponse.getResult().getOutput().getText();
+    }
+
+    private void logOllamaUsage(Long documentId, DificultadFidquest dificultad, int requestedQuestions,
+            ChatResponse chatResponse, long startedAt) {
+        if (chatResponse == null || chatResponse.getMetadata() == null) {
+            log.info("Question generation metadata unavailable: documentId={}, difficulty={}, count={}", documentId,
+                    dificultad, requestedQuestions);
+            return;
+        }
+
+        Usage usage = chatResponse.getMetadata().getUsage();
+        Duration promptEvalDuration = getDurationMetadata(chatResponse, "prompt-eval-duration");
+        Duration evalDuration = getDurationMetadata(chatResponse, "eval-duration");
+        Duration loadDuration = getDurationMetadata(chatResponse, "load-duration");
+        Duration totalDuration = getDurationMetadata(chatResponse, "total-duration");
+        long wallClockMillis = Duration.ofNanos(System.nanoTime() - startedAt).toMillis();
+
+        Integer promptTokens = usage != null ? usage.getPromptTokens() : null;
+        Integer completionTokens = usage != null ? usage.getCompletionTokens() : null;
+        Integer totalTokens = usage != null ? usage.getTotalTokens() : null;
+
+        log.info("Question generation usage: documentId={}, difficulty={}, count={}, promptTokens={}, completionTokens={}, totalTokens={}, promptEvalMs={}, evalMs={}, loadMs={}, totalMs={}, wallClockMs={}",
+                documentId, dificultad, requestedQuestions, promptTokens, completionTokens, totalTokens,
+                toMillis(promptEvalDuration), toMillis(evalDuration), toMillis(loadDuration), toMillis(totalDuration),
+                wallClockMillis);
+    }
+
+    private Duration getDurationMetadata(ChatResponse chatResponse, String key) {
+        Object value = chatResponse.getMetadata().get(key);
+        return value instanceof Duration duration ? duration : null;
+    }
+
+    private Long toMillis(Duration duration) {
+        return duration != null ? duration.toMillis() : null;
     }
 
     private String limitarPreguntasPrevias(String previousQuestionsHint) {
@@ -371,6 +498,11 @@ public class FidquestQuestionGenerationService {
                 .replace("{count}", String.valueOf(count))
                 .replace("{difficulty}", difficulty)
                 .replace("{progression}", progression);
+    }
+
+    private boolean puedeGenerarPreguntas(EstadoIndexacionFidquest estadoIndexacion) {
+        return estadoIndexacion == EstadoIndexacionFidquest.INDEXADO
+                || estadoIndexacion == EstadoIndexacionFidquest.INDEXADO_CON_ERRORES;
     }
 
     private void aplicarBackoff(int attempt) {

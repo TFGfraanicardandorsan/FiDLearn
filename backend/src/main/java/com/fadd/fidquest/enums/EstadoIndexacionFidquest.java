@@ -4,5 +4,6 @@ public enum EstadoIndexacionFidquest {
     PENDIENTE,
     INDEXANDO,
     INDEXADO,
+    INDEXADO_CON_ERRORES,
     FALLIDO
 }

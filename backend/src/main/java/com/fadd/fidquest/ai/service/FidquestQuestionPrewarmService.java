@@ -45,6 +45,9 @@ public class FidquestQuestionPrewarmService {
             return;
         }
 
+        log.info("FiDQuest prewarm started: documentId={}, maxQuestionnaires={}", documentoId,
+                Math.max(prewarmProperties.getMaxQuestionnairesPerDocument(), 0));
+
         List<CuestionarioFidquest> cuestionarios = cuestionarioRepository
                 .findByDocumentoIdAndActivoTrueOrderByFechaGeneracionDesc(documentoId)
                 .stream()
@@ -70,16 +73,26 @@ public class FidquestQuestionPrewarmService {
                     continue;
                 }
 
+                long questionnaireStartedAt = System.nanoTime();
+                log.info("FiDQuest prewarm questionnaire started: documentId={}, questionnaireId={}, queryChars={}",
+                        documentoId, cuestionario.getId(), query.length());
                 questionGenerationService.generateGameQuestions(documentoId, query);
                 procesados++;
-                log.info("Prewarm completado para cuestionario {} del documento {}", cuestionario.getId(), documentoId);
+                log.info("FiDQuest prewarm questionnaire completed: documentId={}, questionnaireId={}, elapsedMs={}",
+                        documentoId, cuestionario.getId(), elapsedMillis(questionnaireStartedAt));
             }
             metricsService.recordQuestionPrewarmSuccess(procesados, System.nanoTime() - startedAt);
+            log.info("FiDQuest prewarm completed: documentId={}, processedQuestionnaires={}, elapsedMs={}",
+                    documentoId, procesados, elapsedMillis(startedAt));
         }
         catch (RuntimeException exception) {
             metricsService.recordQuestionPrewarmFailure(procesados, System.nanoTime() - startedAt);
             log.warn("Prewarm fallido para documento {} tras {} cuestionarios: {}", documentoId, procesados,
                     exception.getMessage());
         }
+    }
+
+    private long elapsedMillis(long startedAt) {
+        return (System.nanoTime() - startedAt) / 1_000_000L;
     }
 }

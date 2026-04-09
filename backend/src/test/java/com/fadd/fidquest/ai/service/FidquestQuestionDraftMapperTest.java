@@ -56,7 +56,39 @@ class FidquestQuestionDraftMapperTest {
                         )
                 ))));
 
-                assertEquals("Cada pregunta debe contener exactamente 4 opciones", exception.getMessage());
+                assertEquals("El modelo no devolvio preguntas validas", exception.getMessage());
+    }
+
+    @Test
+    void normalizeBatchSkipsInvalidQuestionsAndTrimsExtraOptions() {
+        FidquestQuestionBatchDraft normalized = mapper.normalizeBatch(new FidquestQuestionBatchDraft(List.of(
+                new FidquestQuestionDraft(
+                        "Question with extra options",
+                        List.of(
+                                new FidquestQuestionOptionDraft("A", "One"),
+                                new FidquestQuestionOptionDraft("B", "Two"),
+                                new FidquestQuestionOptionDraft("C", "Three"),
+                                new FidquestQuestionOptionDraft("D", "Four"),
+                                new FidquestQuestionOptionDraft("E", "Five")
+                        ),
+                        "D",
+                        "Explanation"
+                ),
+                new FidquestQuestionDraft(
+                        "Invalid question",
+                        List.of(
+                                new FidquestQuestionOptionDraft("A", "One"),
+                                new FidquestQuestionOptionDraft("B", "Two"),
+                                new FidquestQuestionOptionDraft("C", "Three")
+                        ),
+                        "A",
+                        "Explanation"
+                )
+        )));
+
+        assertEquals(1, normalized.preguntas().size());
+        assertEquals(4, normalized.preguntas().get(0).opciones().size());
+        assertEquals("D", normalized.preguntas().get(0).correcta());
     }
 
     @Test

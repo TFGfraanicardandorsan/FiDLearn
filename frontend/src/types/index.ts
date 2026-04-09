@@ -22,7 +22,7 @@ export interface AuthResponse {
 // ===== FiDQuest =====
 export type DificultadFidquest = 'FACIL' | 'MEDIA' | 'DIFICIL';
 export type EstadoProcesamientoDocumentoFidquest = 'SUBIDO' | 'PROCESANDO' | 'LISTO' | 'FALLIDO';
-export type EstadoIndexacionFidquest = 'PENDIENTE' | 'INDEXANDO' | 'INDEXADO' | 'FALLIDO';
+export type EstadoIndexacionFidquest = 'PENDIENTE' | 'INDEXANDO' | 'INDEXADO' | 'INDEXADO_CON_ERRORES' | 'FALLIDO';
 export type EstadoPartidaFidquest = 'CREADA' | 'JUGANDO' | 'COMPLETADA' | 'FALLADA' | 'PLANTADA';
 export type TipoComodinFidquest = 'CINCUENTA_POR_CIENTO' | 'REVELAR_CORRECTA' | 'PORCENTAJES';
 

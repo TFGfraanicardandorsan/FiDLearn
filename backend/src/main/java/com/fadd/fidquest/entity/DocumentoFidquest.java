@@ -76,7 +76,7 @@ public class DocumentoFidquest {
     private EstadoProcesamientoDocumentoFidquest estadoProcesamiento;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "estado_indexacion", nullable = false, length = 20)
+    @Column(name = "estado_indexacion", nullable = false, length = 40)
     private EstadoIndexacionFidquest estadoIndexacion;
 
     @Column(name = "fecha_subida", nullable = false)

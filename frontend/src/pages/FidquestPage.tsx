@@ -182,9 +182,13 @@ export default function FidquestPage() {
         const response = await fidquestApi.getDocumentStatus(session.documentoId);
         if (cancelled) return;
         setDocumentStatus(response.data);
-        if (response.data.estadoIndexacion === 'INDEXADO') {
+        if (response.data.estadoIndexacion === 'INDEXADO' || response.data.estadoIndexacion === 'INDEXADO_CON_ERRORES') {
           setStage('ready');
-          setStatusMessage('Documento indexado. Ya puedes empezar la partida.');
+          setStatusMessage(
+            response.data.estadoIndexacion === 'INDEXADO_CON_ERRORES'
+              ? 'Documento indexado con algunos errores. Ya puedes empezar la partida.'
+              : 'Documento indexado. Ya puedes empezar la partida.',
+          );
           setPolling(false);
           return;
         }
@@ -321,7 +325,12 @@ export default function FidquestPage() {
       const documentStatusResponse = await fidquestApi.getDocumentStatus(uploadResponse.data.documentoId);
       setDocumentStatus(documentStatusResponse.data);
       setStatusMessage('Documento registrado. El backend está indexando y prewameando la partida.');
-      setStage(documentStatusResponse.data.estadoIndexacion === 'INDEXADO' ? 'ready' : 'preparing');
+      setStage(
+        documentStatusResponse.data.estadoIndexacion === 'INDEXADO' ||
+          documentStatusResponse.data.estadoIndexacion === 'INDEXADO_CON_ERRORES'
+          ? 'ready'
+          : 'preparing',
+      );
     } catch (requestError: any) {
       setStage('setup');
       setError(requestError?.response?.data?.message || 'No se pudo preparar el juego.');

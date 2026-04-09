@@ -6,6 +6,7 @@ import com.fadd.fidquest.ai.dto.FidquestQuestionDraft;
 import com.fadd.fidquest.ai.dto.FidquestQuestionOptionDraft;
 import com.fadd.fidquest.ai.service.FidquestQuestionDraftMapper;
 import com.fadd.fidquest.ai.service.FidquestQuestionGenerationService;
+import com.fadd.fidquest.ai.service.FidquestQuestionResponseParser;
 import com.fadd.fidquest.dto.PartidaFidquestView;
 import com.fadd.fidquest.dto.RespuestaPartidaFidquestView;
 import com.fadd.fidquest.entity.CuestionarioFidquest;
@@ -191,7 +192,8 @@ class PartidaFidquestServiceTest {
         private int nextQuestionNumber = 1;
 
         private RecordingQuestionGenerationService() {
-            super(null, null, new FidquestAiProperties(), new FidquestQuestionDraftMapper(), null,
+            super(null, null, new FidquestAiProperties(), new FidquestQuestionDraftMapper(),
+                    new FidquestQuestionResponseParser(), null,
                     new FidquestOperationalMetricsService(new SimpleMeterRegistry()));
         }
 

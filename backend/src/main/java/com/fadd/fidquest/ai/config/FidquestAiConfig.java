@@ -6,17 +6,23 @@ import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.OllamaEmbeddingModel;
 import org.springframework.ai.ollama.api.OllamaApi;
-import org.springframework.ai.ollama.api.OllamaOptions;
+import org.springframework.ai.ollama.api.OllamaChatOptions;
+import org.springframework.ai.ollama.api.OllamaEmbeddingOptions;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.retry.annotation.EnableRetry;
+import com.fadd.fidquest.service.FidquestOperationalMetricsService;
 
 import javax.sql.DataSource;
+import java.time.Duration;
+
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 
 @Configuration
 @EnableRetry
@@ -24,17 +30,30 @@ import org.springframework.jdbc.core.JdbcTemplate;
 public class FidquestAiConfig {
 
     @Bean
-    public OllamaApi fidquestOllamaApi(@Value("${spring.ai.ollama.base-url:http://localhost:11434}") String baseUrl) {
-        return OllamaApi.builder().baseUrl(baseUrl).build();
+    public OllamaApi fidquestOllamaApi(
+            @Value("${spring.ai.ollama.base-url:http://localhost:11434}") String baseUrl,
+            @Value("${fidquest.ai.ollama-read-timeout:120s}") Duration readTimeout) {
+        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory();
+        requestFactory.setReadTimeout(readTimeout);
+
+        RestClient.Builder restClientBuilder = RestClient.builder()
+                .requestFactory(requestFactory);
+
+        return OllamaApi.builder()
+                .baseUrl(baseUrl)
+                .restClientBuilder(restClientBuilder)
+                .build();
     }
 
     @Bean
     public EmbeddingModel fidquestEmbeddingModel(OllamaApi ollamaApi,
+            FidquestOperationalMetricsService operationalMetricsService,
             @Value("${spring.ai.ollama.embedding.options.model:mxbai-embed-large}") String embeddingModel) {
-        return OllamaEmbeddingModel.builder()
+        EmbeddingModel delegate = OllamaEmbeddingModel.builder()
                 .ollamaApi(ollamaApi)
-                .defaultOptions(OllamaOptions.builder().model(embeddingModel).build())
+            .defaultOptions(OllamaEmbeddingOptions.builder().model(embeddingModel).build())
                 .build();
+        return FidquestEmbeddingModelTelemetry.decorate(delegate, operationalMetricsService);
     }
 
     @Bean
@@ -42,7 +61,7 @@ public class FidquestAiConfig {
             @Value("${spring.ai.ollama.chat.options.model:mistral}") String chatModelName) {
         return OllamaChatModel.builder()
                 .ollamaApi(ollamaApi)
-                .defaultOptions(OllamaOptions.builder().model(chatModelName).build())
+            .defaultOptions(OllamaChatOptions.builder().model(chatModelName).build())
                 .build();
     }
 

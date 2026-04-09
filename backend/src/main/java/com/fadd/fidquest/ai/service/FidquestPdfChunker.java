@@ -5,6 +5,8 @@ import com.fadd.fidquest.ai.dto.FidquestPdfChunkDraft;
 import com.fadd.fidquest.ai.dto.FidquestPdfPageDraft;
 import com.fadd.fidquest.enums.DificultadFidquest;
 import com.knuddels.jtokkit.api.EncodingType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
@@ -21,6 +23,8 @@ import java.util.stream.Collectors;
 
 @Component
 public class FidquestPdfChunker {
+
+    private static final Logger log = LoggerFactory.getLogger(FidquestPdfChunker.class);
 
     private final FidquestIngestionProperties properties;
     private final JTokkitTokenCountEstimator tokenCountEstimator;
@@ -39,13 +43,16 @@ public class FidquestPdfChunker {
     }
 
     public List<FidquestPdfChunkDraft> split(List<FidquestPdfPageDraft> pages, DificultadFidquest difficulty) {
+        long startedAt = System.nanoTime();
         List<FidquestPdfChunkDraft> chunks = new ArrayList<>();
         if (pages == null || pages.isEmpty()) {
+            log.info("FiDQuest chunking skipped: no pages available, difficulty={}", difficulty);
             return chunks;
         }
 
         int maxChunkTokens = Math.max(100, properties.getMaxChunkTokens());
         int overlapTokens = Math.max(0, Math.min(properties.getChunkOverlapTokens(), maxChunkTokens / 2));
+        int oversizedSentences = 0;
 
         List<ChunkUnit> currentUnits = new ArrayList<>();
         int currentTokens = 0;
@@ -56,6 +63,9 @@ public class FidquestPdfChunker {
             }
 
             for (String sentence : splitIntoSentences(page.texto())) {
+                if (estimateTokens(sentence) > maxChunkTokens) {
+                    oversizedSentences++;
+                }
                 for (String unit : splitOversizedSentenceIfNeeded(sentence)) {
                     int unitTokens = estimateTokens(unit);
                     if (unitTokens == 0) {
@@ -77,6 +87,13 @@ public class FidquestPdfChunker {
         if (!currentUnits.isEmpty()) {
             chunks.add(buildChunk(currentUnits, difficulty));
         }
+
+        int totalChunkTokens = chunks.stream().mapToInt(chunk -> chunk.tokensEstimados() != null ? chunk.tokensEstimados() : 0).sum();
+        int maxTokensObserved = chunks.stream().mapToInt(chunk -> chunk.tokensEstimados() != null ? chunk.tokensEstimados() : 0).max().orElse(0);
+
+        log.info("FiDQuest chunking completed: pages={}, chunks={}, oversizedSentences={}, totalChunkTokens={}, maxChunkTokens={}, overlapTokens={}, difficulty={}, elapsedMs={}",
+                pages.size(), chunks.size(), oversizedSentences, totalChunkTokens, maxTokensObserved,
+                overlapTokens, difficulty, elapsedMillis(startedAt));
 
         return chunks;
     }
@@ -157,6 +174,10 @@ public class FidquestPdfChunker {
             return 0;
         }
         return tokenCountEstimator.estimate(text);
+    }
+
+    private long elapsedMillis(long startedAt) {
+        return (System.nanoTime() - startedAt) / 1_000_000L;
     }
 
     private record ChunkUnit(String text, int tokens, Integer pageStart, Integer pageEnd) {

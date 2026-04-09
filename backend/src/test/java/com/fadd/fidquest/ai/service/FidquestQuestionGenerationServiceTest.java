@@ -40,6 +40,7 @@ class FidquestQuestionGenerationServiceTest {
             vectorIndexService,
                 new FidquestAiProperties(),
                 new FidquestQuestionDraftMapper(),
+            new FidquestQuestionResponseParser(),
             repositoryProxy(documento),
             new FidquestOperationalMetricsService(new SimpleMeterRegistry())
         );
@@ -47,7 +48,7 @@ class FidquestQuestionGenerationServiceTest {
         IllegalStateException exception = assertThrows(IllegalStateException.class,
                 () -> service.generateQuestions(7L, "tema", DificultadFidquest.MEDIA, 1));
 
-        assertEquals("No se puede hacer retrieval sin un documento indexado", exception.getMessage());
+        assertEquals("No se puede hacer retrieval sin un documento indexado o parcialmente indexado", exception.getMessage());
     }
 
     private static VectorStore vectorStoreProxy() {
