@@ -149,7 +149,6 @@ public class FidquestDocumentIngestionService {
         persisted.getChunks().clear();
         persisted.getChunks().addAll(chunks);
         documentoRepository.save(persisted);
-        chunkRepository.saveAll(chunks);
         eventPublisher.publishEvent(new FidquestDocumentIndexRequestedEvent(persisted.getId()));
 
         return new FidquestDocumentoIngestaResponse(
