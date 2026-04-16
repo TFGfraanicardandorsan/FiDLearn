@@ -92,12 +92,12 @@ export default function MaterialesPage() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Materiales</h2>
-          <p className="text-gray-500">Gestiona tus materiales educativos</p>
+          <h2 className="text-2xl font-bold text-navy-900 dark:text-white">Materiales</h2>
+          <p className="text-gray-500 dark:text-gray-400">Gestiona tus materiales educativos</p>
         </div>
         <button
           onClick={() => { setShowForm(true); setEditId(null); setForm(emptyForm); }}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition"
+          className="rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-white hover:bg-sky-600 transition shadow-sm"
         >
           + Nuevo Material
         </button>
@@ -105,55 +105,55 @@ export default function MaterialesPage() {
 
       {/* Form modal */}
       {showForm && (
-        <div className="mb-6 rounded-xl bg-white p-6 shadow-sm">
-          <h3 className="mb-4 text-lg font-semibold text-gray-900">
+        <div className="mb-6 rounded-xl bg-white dark:bg-navy-950 p-6 shadow-sm border border-gray-200 dark:border-navy-900 transition-colors">
+          <h3 className="mb-4 text-lg font-semibold text-navy-900 dark:text-white">
             {editId ? 'Editar Material' : 'Nuevo Material'}
           </h3>
 
           {error && (
-            <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>
+            <div className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/30 p-3 text-sm text-red-700 dark:text-red-400 border border-red-100 dark:border-red-900/50">{error}</div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Titulo</label>
+              <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Título</label>
               <input
                 type="text"
                 value={form.titulo}
                 onChange={(e) => setForm({ ...form, titulo: e.target.value })}
                 required
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-lg border border-gray-300 dark:border-navy-700 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Descripcion</label>
+              <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Descripción</label>
               <textarea
                 value={form.descripcion}
                 onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
                 rows={3}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-lg border border-gray-300 dark:border-navy-700 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">URL del recurso</label>
+              <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">URL del recurso</label>
               <input
                 type="text"
                 value={form.urlRecurso}
                 onChange={(e) => setForm({ ...form, urlRecurso: e.target.value })}
                 placeholder="https://..."
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-lg border border-gray-300 dark:border-navy-700 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Tipo</label>
+                <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Tipo</label>
                 <select
                   value={form.tipo}
                   onChange={(e) => setForm({ ...form, tipo: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-gray-300 dark:border-navy-700 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
                 >
                   {TIPOS.map((t) => (
                     <option key={t} value={t}>{t.charAt(0) + t.slice(1).toLowerCase()}</option>
@@ -162,11 +162,11 @@ export default function MaterialesPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Asignatura (opcional)</label>
+                <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Asignatura (opcional)</label>
                 <select
                   value={form.asignaturaId}
                   onChange={(e) => setForm({ ...form, asignaturaId: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-gray-300 dark:border-navy-700 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
                 >
                   <option value="">Sin asignatura</option>
                   {asignaturas.map((a) => (
@@ -179,14 +179,14 @@ export default function MaterialesPage() {
             <div className="flex gap-3">
               <button
                 type="submit"
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition"
+                className="rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-white hover:bg-sky-600 transition shadow-sm"
               >
                 {editId ? 'Guardar Cambios' : 'Crear Material'}
               </button>
               <button
                 type="button"
                 onClick={() => { setShowForm(false); setEditId(null); setForm(emptyForm); }}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+                className="rounded-lg border border-gray-300 dark:border-navy-700 px-4 py-2 text-sm font-medium text-navy-900 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-navy-900 transition"
               >
                 Cancelar
               </button>
@@ -198,38 +198,38 @@ export default function MaterialesPage() {
       {/* List */}
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
         </div>
       ) : materiales.length === 0 ? (
-        <div className="rounded-xl bg-white p-12 text-center shadow-sm">
+        <div className="rounded-xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-200 dark:border-navy-900">
           <p className="text-5xl">📂</p>
-          <p className="mt-4 text-lg font-medium text-gray-900">No hay materiales</p>
-          <p className="text-gray-500">Sube tu primer material educativo</p>
+          <p className="mt-4 text-lg font-medium text-navy-900 dark:text-white">No hay materiales</p>
+          <p className="text-gray-500 dark:text-gray-400">Sube tu primer material educativo</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {materiales.map((m) => (
-            <div key={m.id} className="rounded-xl bg-white p-5 shadow-sm hover:shadow-md transition">
+            <div key={m.id} className="rounded-xl bg-white dark:bg-navy-950 p-5 shadow-sm hover:shadow-md transition border border-gray-200 dark:border-navy-900">
               <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <span className="text-2xl">{tipoEmoji[m.tipo] || '📦'}</span>
                   <div>
-                    <h3 className="font-semibold text-gray-900">{m.titulo}</h3>
-                    <p className="text-xs text-gray-400">{m.tipo}</p>
+                    <h3 className="font-semibold text-navy-900 dark:text-white">{m.titulo}</h3>
+                    <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500">{m.tipo}</p>
                   </div>
                 </div>
               </div>
               {m.descripcion && (
                 <p className="mt-2 text-sm text-gray-600 line-clamp-2">{m.descripcion}</p>
               )}
-              <div className="mt-3 flex flex-wrap gap-2 text-xs text-gray-500">
+              <div className="mt-3 flex flex-wrap gap-2 text-xs">
                 {m.autorNombre && (
-                  <span className="rounded-full bg-green-50 px-2 py-0.5 text-green-700">
+                  <span className="rounded-full bg-green-50 dark:bg-green-900/30 px-2.5 py-0.5 text-green-700 dark:text-green-400 font-medium">
                     👤 {m.autorNombre}
                   </span>
                 )}
                 {m.asignaturaNombre && (
-                  <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700">
+                  <span className="rounded-full bg-sky-50 dark:bg-sky-900/30 px-2.5 py-0.5 text-sky-700 dark:text-sky-400 font-medium font-heading">
                     📚 {m.asignaturaNombre}
                   </span>
                 )}
@@ -239,23 +239,23 @@ export default function MaterialesPage() {
                   href={m.urlRecurso}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-500"
+                  className="mt-3 inline-block text-sm font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-500 transition-colors"
                 >
                   Abrir recurso →
                 </a>
               )}
-              <div className="mt-3 flex gap-2 border-t pt-3">
+              <div className="mt-4 flex gap-3 border-t border-gray-100 dark:border-navy-900 pt-3">
                 <button
                   onClick={() => handleEdit(m)}
-                  className="text-sm font-medium text-indigo-600 hover:text-indigo-500"
+                  className="text-xs font-bold text-navy-700 dark:text-gray-400 hover:text-navy-900 dark:hover:text-white transition-colors"
                 >
-                  Editar
+                  EDITAR
                 </button>
                 <button
                   onClick={() => handleDelete(m.id)}
-                  className="text-sm font-medium text-red-600 hover:text-red-500"
+                  className="text-xs font-bold text-red-600 hover:text-red-500 transition-colors"
                 >
-                  Eliminar
+                  ELIMINAR
                 </button>
               </div>
             </div>

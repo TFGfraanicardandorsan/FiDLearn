@@ -28,11 +28,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-500 to-purple-600 dark:from-gray-900 dark:to-gray-800 px-4 transition-colors">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-navy-900 to-sky-600 dark:from-black dark:to-navy-950 px-4 transition-colors">
       {/* Dark mode toggle */}
       <button
         onClick={toggle}
-        className="fixed top-4 right-4 rounded-full bg-white/20 dark:bg-gray-700/50 p-2.5 text-white backdrop-blur-sm hover:bg-white/30 dark:hover:bg-gray-600/50 transition"
+        className="fixed top-4 right-4 rounded-full bg-white/20 dark:bg-navy-900/50 p-2.5 text-white backdrop-blur-sm hover:bg-white/30 dark:hover:bg-navy-800/50 transition"
         title={dark ? 'Modo claro' : 'Modo oscuro'}
       >
         {dark ? (
@@ -46,9 +46,12 @@ export default function LoginPage() {
         )}
       </button>
 
-      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-gray-800 p-8 shadow-xl transition-colors">
+      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-xl transition-colors">
         <div className="mb-6 text-center">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">🎓 FiDLearn</h1>
+          <div className="flex justify-center mb-3">
+             <img src="/favicon.ico" alt="FiDLearn" className="h-16 w-16 object-contain" onError={(e) => { (e.target as HTMLImageElement).style.display='none'; }} />
+          </div>
+          <h1 className="text-3xl font-bold text-navy-900 dark:text-white">FiD<span className="text-sky-500">Learn</span></h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">Aula Virtual — Inicia sesión</p>
         </div>
 
@@ -60,7 +63,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">
               Usuario
             </label>
             <input
@@ -68,13 +71,13 @@ export default function LoginPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
-              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
+              className="w-full rounded-lg border border-gray-300 dark:border-navy-700 bg-white dark:bg-navy-900 px-3 py-2 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
               placeholder="Tu nombre de usuario"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">
               Contraseña
             </label>
             <div className="relative">
@@ -83,13 +86,13 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 pr-10 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors"
+                className="w-full rounded-lg border border-gray-300 dark:border-navy-700 bg-white dark:bg-navy-900 px-3 py-2 pr-10 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
                 placeholder="••••••••"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-navy-700 dark:hover:text-gray-300"
                 tabIndex={-1}
               >
                 {showPassword ? (
@@ -109,18 +112,20 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-indigo-600 py-2.5 font-medium text-white hover:bg-indigo-700 disabled:opacity-50 transition"
+            className="w-full rounded-lg bg-sky-500 py-2.5 font-medium text-white hover:bg-sky-600 disabled:opacity-50 transition shadow-sm"
           >
             {loading ? 'Iniciando...' : 'Iniciar sesión'}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
-          ¿No tienes cuenta?{' '}
-          <Link to="/register" className="font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500">
-            Regístrate
-          </Link>
-        </p>
+        <div className="mt-8 pt-6 border-t border-gray-100 dark:border-navy-900">
+           <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+            ¿No tienes cuenta?{' '}
+            <Link to="/register" className="font-medium text-sky-600 dark:text-sky-400 hover:text-sky-500">
+              Regístrate ahora
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

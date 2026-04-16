@@ -43,7 +43,7 @@ export default function LogrosPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
       </div>
     );
   }
@@ -51,21 +51,21 @@ export default function LogrosPage() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Logros e Insignias</h2>
+        <h2 className="text-2xl font-bold text-navy-900 dark:text-white">Logros e Insignias</h2>
         <p className="text-gray-500 dark:text-gray-400">Desbloquea logros completando actividades en la plataforma</p>
       </div>
 
       {/* Progress summary */}
-      <div className="rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 p-6 mb-8 text-white">
+      <div className="rounded-xl bg-gradient-to-r from-navy-950 to-navy-800 p-6 mb-8 text-white shadow-lg border border-navy-700/30">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-lg font-bold">Tu Progreso de Logros</h3>
-            <p className="text-indigo-100 mt-1">{obtenidos} de {total} logros desbloqueados</p>
+            <p className="text-sky-100 mt-1">{obtenidos} de {total} logros desbloqueados</p>
           </div>
-          <div className="text-4xl font-bold">{porcentaje}%</div>
+          <div className="text-4xl font-bold text-sky-400">{porcentaje}%</div>
         </div>
-        <div className="mt-4 w-full bg-indigo-300/30 rounded-full h-3">
-          <div className="bg-white h-3 rounded-full transition-all" style={{ width: porcentaje + '%' }}></div>
+        <div className="mt-4 w-full bg-white/10 rounded-full h-3 border border-white/5">
+          <div className="bg-sky-500 h-3 rounded-full transition-all duration-1000 shadow-[0_0_10px_rgba(14,165,233,0.5)]" style={{ width: porcentaje + '%' }}></div>
         </div>
       </div>
 
@@ -79,8 +79,8 @@ export default function LogrosPage() {
               onClick={function () { setFilter(cat); }}
               className={'rounded-lg px-4 py-2 text-sm font-medium transition ' +
                 (isActive
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700')}
+                  ? 'bg-sky-500 text-white shadow-md'
+                  : 'bg-white dark:bg-navy-900 text-navy-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-navy-800 border border-gray-200 dark:border-navy-800')}
             >
               {categoriaNombres[cat]}
             </button>
@@ -94,33 +94,33 @@ export default function LogrosPage() {
           return (
             <div
               key={logro.id}
-              className={'rounded-xl shadow-sm p-5 transition ' +
+              className={'rounded-xl shadow-sm p-5 transition border ' +
                 (logro.obtenido
-                  ? 'bg-white dark:bg-gray-800 ring-2 ring-indigo-500'
-                  : 'bg-gray-100 dark:bg-gray-800/50 opacity-60')}
+                  ? 'bg-white dark:bg-navy-950 border-sky-100 dark:border-sky-900/50 ring-2 ring-sky-500/20'
+                  : 'bg-gray-50/50 dark:bg-navy-900/30 border-transparent opacity-60')}
             >
               <div className="flex items-start gap-3">
                 <span className="text-3xl">{logro.icono}</span>
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <h4 className="font-semibold text-gray-900 dark:text-white">{logro.nombre}</h4>
+                    <h4 className="font-semibold text-navy-900 dark:text-white">{logro.nombre}</h4>
                     {logro.obtenido && (
-                      <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs px-2 py-0.5 rounded-full font-medium">
-                        ✓ Desbloqueado
+                      <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs px-2 py-0.5 rounded-full font-bold">
+                        ✓
                       </span>
                     )}
                   </div>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{logro.descripcion}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className={'text-xs px-2 py-0.5 rounded-full ' +
-                      (logro.categoria === 'ACADEMICO' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400' :
-                       logro.categoria === 'SOCIAL' ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400' :
+                    <span className={'text-xs px-2.5 py-0.5 rounded-full font-medium ' +
+                      (logro.categoria === 'ACADEMICO' ? 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400' :
+                       logro.categoria === 'SOCIAL' ? 'bg-navy-100 dark:bg-navy-900/30 text-navy-700 dark:text-navy-400' :
                        logro.categoria === 'ASISTENCIA' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' :
                        'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400')}>
                       {categoriaNombres[logro.categoria] || logro.categoria}
                     </span>
                     {logro.asignaturaNombre && (
-                      <span className="bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 text-[10px] px-2 py-0.5 rounded-full font-bold border border-indigo-100 dark:border-indigo-800">
+                      <span className="bg-sky-50 dark:bg-sky-900/20 text-sky-600 dark:text-sky-400 text-[10px] px-2 py-0.5 rounded-full font-bold border border-sky-100 dark:border-sky-800">
                         {logro.asignaturaNombre}
                       </span>
                     )}

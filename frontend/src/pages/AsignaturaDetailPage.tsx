@@ -21,9 +21,9 @@ import {
   logrosApi,
   tutoriasApi,
 } from '../api/endpoints';
-import type { Asignatura, Anuncio, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Valoracion, Grupo, Carpeta, Clase, AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
+import type { Asignatura, Anuncio, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Valoracion, Grupo, Carpeta, Clase, AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria, Usuario } from '../types';
 
-type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias';
+type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias' | 'estudiantes';
 
 var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[] = [
   { key: 'info', label: 'Informacion', icon: 'i', roles: null },
@@ -626,7 +626,7 @@ export default function AsignaturaDetailPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-sky-500 border-t-transparent shadow-sm" />
       </div>
     );
   }
@@ -634,37 +634,37 @@ export default function AsignaturaDetailPage() {
   // ===== NEW ASIGNATURA FORM =====
   if (isNew) {
     return (
-      <div className="mx-auto max-w-2xl">
-        <h2 className="mb-6 text-2xl font-bold text-gray-900">Nueva asignatura</h2>
-        {error && <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
-        <form onSubmit={handleSubmitAsignatura} className="space-y-4 rounded-xl bg-white p-6 shadow-sm">
+      <div className="mx-auto max-w-2xl px-4 py-8">
+        <h2 className="mb-6 text-2xl font-bold text-navy-900 dark:text-white">Nueva asignatura</h2>
+        {error && <div className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-400 border border-red-100 dark:border-red-900/50">{error}</div>}
+        <form onSubmit={handleSubmitAsignatura} className="space-y-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Nombre</label>
-            <input type="text" value={form.nombre || ''} onChange={function (e) { update('nombre', e.target.value); }} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Nombre</label>
+            <input type="text" value={form.nombre || ''} onChange={function (e) { update('nombre', e.target.value); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Siglas</label>
-            <input type="text" value={form.siglas || ''} onChange={function (e) { update('siglas', e.target.value); }} required maxLength={20} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Siglas</label>
+            <input type="text" value={form.siglas || ''} onChange={function (e) { update('siglas', e.target.value); }} required maxLength={20} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Descripcion</label>
-            <textarea value={form.descripcion || ''} onChange={function (e) { update('descripcion', e.target.value); }} rows={3} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Descripcion</label>
+            <textarea value={form.descripcion || ''} onChange={function (e) { update('descripcion', e.target.value); }} rows={3} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">URL</label>
-            <input type="url" value={form.url || ''} onChange={function (e) { update('url', e.target.value); }} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">URL</label>
+            <input type="url" value={form.url || ''} onChange={function (e) { update('url', e.target.value); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Aula</label>
-            <input type="text" value={form.aula || ''} onChange={function (e) { update('aula', e.target.value); }} placeholder="Ej: Aula 1.1, Laboratorio 2, etc." className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Aula</label>
+            <input type="text" value={form.aula || ''} onChange={function (e) { update('aula', e.target.value); }} placeholder="Ej: Aula 1.1, Laboratorio 2, etc." className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Grado</label>
+            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Grado</label>
             <select
               value={form.gradoId || ''}
               onChange={function (e) { update('gradoId', Number(e.target.value)); }}
               required
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all"
             >
               <option value="" disabled>Selecciona un grado</option>
               {gradosList.map(function (g) {
@@ -672,9 +672,9 @@ export default function AsignaturaDetailPage() {
               })}
             </select>
           </div>
-          <div className="flex gap-3 pt-4">
-            <button type="submit" disabled={saving} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 transition">{saving ? 'Guardando...' : 'Crear curso'}</button>
-            <button type="button" onClick={function () { navigate('/asignaturas'); }} className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium hover:bg-gray-200 transition">Cancelar</button>
+          <div className="flex gap-3 pt-6">
+            <button type="submit" disabled={saving} className="rounded-xl bg-sky-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 disabled:opacity-50 transition-all transform hover:-translate-y-0.5">{saving ? 'Guardando...' : 'Crear curso'}</button>
+            <button type="button" onClick={function () { navigate('/asignaturas'); }} className="rounded-xl bg-gray-100 dark:bg-navy-900 px-6 py-2.5 text-sm font-bold text-navy-900 dark:text-white hover:bg-gray-200 dark:hover:bg-navy-800 transition-all">Cancelar</button>
           </div>
         </form>
       </div>
@@ -703,46 +703,54 @@ export default function AsignaturaDetailPage() {
   return (
     <div>
       {/* Course header */}
-      <div className="mb-6 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 p-6 text-white shadow-lg">
-        <h2 className="text-2xl font-bold">{asignatura ? asignatura.nombre : ''} <span className="text-xs text-indigo-300">[{asignatura?.siglas}]</span></h2>
-        <p className="mt-1 text-indigo-100">{asignatura && asignatura.descripcion ? asignatura.descripcion : 'Sin descripcion'}</p>
-        {asignatura && asignatura.creadorNombre && (
-          <p className="mt-2 text-sm text-indigo-200">Creador: {asignatura.creadorNombre}</p>
-        )}
-        <div className="mt-3 flex gap-2">
-          <span className="rounded-full bg-white bg-opacity-20 px-3 py-1 text-xs">{asignatura && asignatura.profesorIds ? asignatura.profesorIds.length : 0} profesores</span>
-          <span className="rounded-full bg-white bg-opacity-20 px-3 py-1 text-xs">{asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0} estudiantes</span>
+      <div className="mb-6 rounded-2xl bg-gradient-to-r from-navy-900 to-navy-800 p-8 text-white shadow-xl relative overflow-hidden transition-all duration-300">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500 opacity-5 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
+        <h2 className="text-3xl font-bold font-heading">{asignatura ? asignatura.nombre : ''} <span className="text-sm font-bold text-sky-400 uppercase tracking-widest ml-2">[{asignatura?.siglas}]</span></h2>
+        <p className="mt-2 text-sky-100/80 max-w-2xl font-medium">{asignatura && asignatura.descripcion ? asignatura.descripcion : 'Sin descripcion'}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <span className="flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur-sm px-4 py-1.5 text-xs font-bold border border-white/10 shadow-sm transition-all hover:bg-white/20">
+            👥 {asignatura && asignatura.profesorIds ? asignatura.profesorIds.length : 0} profesores
+          </span>
+          <span className="flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur-sm px-4 py-1.5 text-xs font-bold border border-white/10 shadow-sm transition-all hover:bg-white/20">
+            🎓 {asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0} estudiantes
+          </span>
           {/* Admin: asignar profesor */}
           {isAdmin && asignatura && (
             <div className="relative flex items-center gap-2">
-              <input
-                type="text"
-                placeholder="Buscar profesor..."
-                value={profesorSearch}
-                onChange={function (e) {
-                  setProfesorSearch(e.target.value);
-                  if (e.target.value.length > 2) {
-                    usuariosApi.search(e.target.value).then(function (r) {
-                      setProfesorResults(r.data.filter(function (u) { return u.role === 'ROLE_PROFESOR'; }));
-                    });
-                  } else {
-                    setProfesorResults([]);
-                  }
-                }}
-                className="rounded-lg border border-gray-300 px-2 py-1 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              />
+              <div className="flex items-center gap-2 bg-white/10 rounded-lg px-3 py-1 border border-white/10 focus-within:border-sky-500 transition-all ml-4">
+                <svg className="w-3.5 h-3.5 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input
+                  type="text"
+                  placeholder="Asignar profesor..."
+                  value={profesorSearch}
+                  onChange={function (e) {
+                    setProfesorSearch(e.target.value);
+                    if (e.target.value.length > 2) {
+                      usuariosApi.search(e.target.value).then(function (r) {
+                        setProfesorResults(r.data.filter(function (u) { return u.role === 'ROLE_PROFESOR'; }));
+                      });
+                    } else {
+                      setProfesorResults([]);
+                    }
+                  }}
+                  className="bg-transparent border-none px-0 py-1 text-xs text-white placeholder-sky-200/50 focus:ring-0 w-40"
+                />
+              </div>
               {profesorResults.length > 0 && (
                 <div className="absolute mt-8 z-10 w-64 rounded-lg bg-white shadow-lg border border-gray-200">
                   {profesorResults.map(function (p) {
-                    const alreadyAssigned = asignatura.profesorIds.includes(p.id);
+                    const alreadyAssigned = asignatura?.profesorIds.includes(p.id);
                     return (
                       <div key={p.id} className="flex items-center justify-between px-3 py-2 border-b last:border-b-0">
-                        <span className="text-xs text-gray-700">{p.nombre} {p.apellido}</span>
+                        <span className="text-xs text-navy-900">{p.nombre} {p.apellido}</span>
                         <div className="flex gap-1">
                           <button
                             disabled={alreadyAssigned || asignandoProfesor}
-                            className={`ml-2 rounded bg-indigo-600 px-2 py-1 text-xs text-white hover:bg-indigo-700 disabled:bg-gray-300`}
+                            className={`ml-2 rounded px-2 py-1 text-xs font-bold text-white transition-all ${alreadyAssigned ? 'bg-gray-100 dark:bg-navy-800 text-gray-400' : 'bg-sky-500 hover:bg-sky-600 shadow-sm shadow-sky-500/20'}`}
                             onClick={function () {
+                              if (!asignatura) return;
                               setAsignandoProfesor(true);
                               asignaturasApi.addProfesor(asignatura.id, p.id)
                                 .then(function () {
@@ -756,8 +764,9 @@ export default function AsignaturaDetailPage() {
                           {alreadyAssigned && (
                             <button
                               disabled={asignandoProfesor}
-                              className="ml-2 rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700 disabled:bg-gray-300"
+                              className="ml-2 rounded px-2 py-1 text-xs font-bold text-white bg-red-500 hover:bg-red-600 shadow-sm shadow-red-500/20 transition-all"
                               onClick={function () {
+                                if (!asignatura) return;
                                 setAsignandoProfesor(true);
                                 asignaturasApi.removeProfesor(asignatura.id, p.id)
                                   .then(function () {
@@ -781,20 +790,29 @@ export default function AsignaturaDetailPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-6 flex gap-1 overflow-x-auto rounded-lg bg-white p-1 shadow-sm">
+      <div className="mb-8 flex gap-1 overflow-x-auto rounded-xl bg-white dark:bg-navy-950 p-1.5 shadow-sm border border-gray-100 dark:border-navy-900 transition-colors no-scrollbar">
         {TABS.map(function (t) {
+          const isActive = tab === t.key;
           return (
             <button
               key={t.key}
               onClick={function () { setTab(t.key); setSelectedTarea(null); setSelectedTema(null); }}
-              className={'flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition ' +
-                (tab === t.key ? 'bg-indigo-600 text-white' : 'text-gray-600 hover:bg-gray-100')}
-            >[{t.icon}] {t.label}</button>
+              className={'flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-xs font-bold transition-all duration-200 ' +
+                (isActive
+                  ? 'bg-sky-500 text-white shadow-md shadow-sky-500/30'
+                  : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-navy-900 hover:text-navy-900 dark:hover:text-white')}
+            >
+              <span className="text-base">{t.icon}</span> {t.label}
+            </button>
           );
         })}
       </div>
 
-      {error && <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+      {error && (
+        <div className="mb-6 rounded-xl bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-400 border border-red-100 dark:border-red-900/50 shadow-sm animate-shake">
+          <strong>Error:</strong> {error}
+        </div>
+      )}
 
       {/* ===== INFO TAB ===== */}
       {tab === 'info' && isAdmin && (!asignatura || !asignatura.gradoId) && (

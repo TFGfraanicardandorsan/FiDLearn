@@ -53,10 +53,10 @@ export default function ClasesPage() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-gray-900">Clases</h2>
+        <h2 className="text-2xl font-bold text-navy-900 dark:text-white">Clases</h2>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition"
+          className="rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-white hover:bg-sky-600 transition shadow-sm"
         >
           {showForm ? 'Cancelar' : '+ Nueva clase'}
         </button>
@@ -64,37 +64,37 @@ export default function ClasesPage() {
 
       {/* Create form */}
       {showForm && (
-        <form onSubmit={handleCreate} className="mb-6 space-y-4 rounded-xl bg-white p-6 shadow-sm">
+        <form onSubmit={handleCreate} className="mb-6 space-y-4 rounded-xl bg-white dark:bg-navy-950 p-6 shadow-sm border border-gray-200 dark:border-navy-900 transition-colors">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Hora inicio</label>
+              <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Hora inicio</label>
               <input
                 type="datetime-local"
                 value={form.horaComienzo}
                 onChange={(e) => setForm({ ...form, horaComienzo: e.target.value })}
                 required
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Hora fin</label>
+              <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Hora fin</label>
               <input
                 type="datetime-local"
                 value={form.horaFin}
                 onChange={(e) => setForm({ ...form, horaFin: e.target.value })}
                 required
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
               />
             </div>
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Alumno</label>
+              <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Alumno</label>
               <select
                 value={form.alumnoId}
                 onChange={(e) => setForm({ ...form, alumnoId: Number(e.target.value) })}
                 required
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
               >
                 <option value={0} disabled>Seleccionar...</option>
                 {usuarios.map((u) => (
@@ -103,12 +103,12 @@ export default function ClasesPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Profesor</label>
+              <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Profesor</label>
               <select
                 value={form.profesorId}
                 onChange={(e) => setForm({ ...form, profesorId: Number(e.target.value) })}
                 required
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
               >
                 <option value={0} disabled>Seleccionar...</option>
                 {usuarios.map((u) => (
@@ -117,12 +117,12 @@ export default function ClasesPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Asignatura</label>
+              <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Asignatura</label>
               <select
                 value={form.asignaturaId}
                 onChange={(e) => setForm({ ...form, asignaturaId: Number(e.target.value) })}
                 required
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
               >
                 <option value={0} disabled>Seleccionar...</option>
                 {asignaturas.map((a) => (
@@ -134,7 +134,7 @@ export default function ClasesPage() {
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 transition"
+            className="rounded-lg bg-sky-500 px-4 py-2 text-sm font-bold text-white hover:bg-sky-600 disabled:opacity-50 transition shadow-sm"
           >
             {saving ? 'Creando...' : 'Crear clase'}
           </button>
@@ -143,28 +143,28 @@ export default function ClasesPage() {
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
         </div>
       ) : items.length === 0 ? (
-        <p className="py-12 text-center text-gray-500">No hay clases registradas</p>
+        <p className="py-12 text-center text-gray-500 dark:text-gray-400">No hay clases registradas</p>
       ) : (
-        <div className="overflow-hidden rounded-xl bg-white shadow-sm">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+        <div className="overflow-hidden rounded-xl bg-white dark:bg-navy-950 shadow-sm border border-gray-200 dark:border-navy-900 transition-colors">
+          <table className="min-w-full divide-y divide-gray-200 dark:divide-navy-900">
+            <thead className="bg-gray-50 dark:bg-navy-900/50">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Asignatura</th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Profesor</th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Estudiante</th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Horario</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Asignatura</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Profesor</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Estudiante</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Horario</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-gray-200 dark:divide-navy-900">
               {items.map((c) => (
-                <tr key={c.id} className="hover:bg-gray-50 transition">
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{c.asignaturaNombre}</td>
-                  <td className="px-4 py-3 text-sm text-gray-500">{c.profesorNombre}</td>
-                  <td className="px-4 py-3 text-sm text-gray-500">{c.alumnoNombre}</td>
-                  <td className="px-4 py-3 text-xs text-gray-500">{c.horaComienzo} — {c.horaFin}</td>
+                <tr key={c.id} className="hover:bg-gray-50 dark:hover:bg-navy-900 transition-colors">
+                  <td className="px-4 py-3 text-sm font-medium text-navy-900 dark:text-white">{c.asignaturaNombre}</td>
+                  <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">{c.profesorNombre}</td>
+                  <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">{c.alumnoNombre}</td>
+                  <td className="px-4 py-3 text-xs text-gray-400 font-mono tracking-tighter">{c.horaComienzo} — {c.horaFin}</td>
                 </tr>
               ))}
             </tbody>

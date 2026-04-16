@@ -5,7 +5,6 @@ import type { Mensaje, Usuario } from '../types';
 
 export default function MensajesPage() {
   var auth = useAuth();
-  var user = auth.user;
 
   var mensajesState = useState<Mensaje[]>([]);
   var mensajes = mensajesState[0];
@@ -121,7 +120,7 @@ export default function MensajesPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
       </div>
     );
   }
@@ -129,34 +128,34 @@ export default function MensajesPage() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Mensajes</h2>
+        <h2 className="text-2xl font-bold text-navy-900 dark:text-white">Mensajes</h2>
         <p className="text-gray-500 dark:text-gray-400">Mensajería interna entre miembros de la Asignatura</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4" style={{ height: 'calc(100vh - 220px)' }}>
         {/* Contacts sidebar */}
-        <div className="rounded-xl bg-white dark:bg-gray-800 shadow-sm flex flex-col overflow-hidden">
-          <div className="p-3 border-b border-gray-200 dark:border-gray-700">
+        <div className="rounded-xl bg-white dark:bg-navy-950 shadow-sm flex flex-col overflow-hidden border border-gray-200 dark:border-navy-900">
+          <div className="p-3 border-b border-gray-200 dark:border-navy-900">
             <input
               type="text"
               placeholder="Buscar usuario..."
               value={search}
               onChange={function (e) { setSearch(e.target.value); }}
-              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder-gray-400"
+              className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-gray-50 dark:bg-navy-900 px-3 py-2 text-sm text-navy-900 dark:text-white placeholder-gray-400 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
             />
           </div>
 
           {/* Search results */}
           {search && filteredUsuarios.length > 0 && (
-            <div className="border-b border-gray-200 dark:border-gray-700 max-h-32 overflow-y-auto">
+            <div className="border-b border-gray-200 dark:border-navy-900 max-h-32 overflow-y-auto">
               {filteredUsuarios.slice(0, 5).map(function (u) {
                 return (
                   <div
                     key={'search-' + u.id}
                     onClick={function () { selectUser(u); setSearch(''); }}
-                    className="px-4 py-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 text-sm"
+                    className="px-4 py-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-navy-900 text-sm"
                   >
-                    <span className="font-medium text-gray-900 dark:text-white">{u.nombre} {u.apellido}</span>
+                    <span className="font-medium text-navy-900 dark:text-white">{u.nombre} {u.apellido}</span>
                     <span className="text-gray-500 dark:text-gray-400 ml-2">@{u.username}</span>
                   </div>
                 );
@@ -167,7 +166,7 @@ export default function MensajesPage() {
           {/* Contact list */}
           <div className="flex-1 overflow-y-auto">
             {contacts.length === 0 && (
-              <p className="text-center text-sm text-gray-500 dark:text-gray-400 py-8">
+              <p className="text-center text-sm text-gray-500 dark:text-gray-400 py-8 px-4">
                 Busca un usuario para iniciar una conversación
               </p>
             )}
@@ -177,21 +176,21 @@ export default function MensajesPage() {
                 <div
                   key={c.user.id}
                   onClick={function () { selectUser(c.user); }}
-                  className={'px-4 py-3 cursor-pointer border-b border-gray-100 dark:border-gray-700 transition ' +
-                    (isActive ? 'bg-indigo-50 dark:bg-indigo-900/20' : 'hover:bg-gray-50 dark:hover:bg-gray-700/50')}
+                  className={'px-4 py-3 cursor-pointer border-b border-gray-100 dark:border-navy-900 transition ' +
+                    (isActive ? 'bg-sky-50 dark:bg-sky-900/20' : 'hover:bg-gray-50 dark:hover:bg-navy-900/50')}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-sm text-gray-900 dark:text-white">
+                    <span className="font-medium text-sm text-navy-900 dark:text-white">
                       {c.user.nombre} {c.user.apellido}
                     </span>
                     {c.unread > 0 && (
-                      <span className="bg-indigo-600 text-white text-xs rounded-full px-2 py-0.5">{c.unread}</span>
+                      <span className="bg-sky-500 text-white text-[10px] font-bold rounded-full px-2 py-0.5">{c.unread}</span>
                     )}
                   </div>
                   <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
                     {c.lastMessage.contenido}
                   </p>
-                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
                     {formatDate(c.lastMessage.fechaEnvio)}
                   </p>
                 </div>
@@ -201,33 +200,33 @@ export default function MensajesPage() {
         </div>
 
         {/* Conversation */}
-        <div className="lg:col-span-2 rounded-xl bg-white dark:bg-gray-800 shadow-sm flex flex-col overflow-hidden">
+        <div className="lg:col-span-2 rounded-xl bg-white dark:bg-navy-950 shadow-sm flex flex-col overflow-hidden border border-gray-200 dark:border-navy-900 transition-colors">
           {!selectedUser ? (
-            <div className="flex-1 flex items-center justify-center">
+            <div className="flex-1 flex items-center justify-center bg-gray-50/50 dark:bg-navy-900/20">
               <div className="text-center">
-                <div className="text-4xl mb-2">💬</div>
-                <p className="text-gray-500 dark:text-gray-400">Selecciona una conversación o busca un usuario</p>
+                <div className="text-4xl mb-3 opacity-50">💬</div>
+                <p className="text-gray-500 dark:text-gray-400 font-medium">Selecciona una conversación o busca un usuario</p>
               </div>
             </div>
           ) : (
             <>
               {/* Chat header */}
-              <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-sm font-bold">
+              <div className="px-4 py-3 border-b border-gray-200 dark:border-navy-900 flex items-center gap-3 bg-gray-50/50 dark:bg-navy-900/50">
+                <div className="w-10 h-10 rounded-full bg-navy-900 dark:bg-sky-500 flex items-center justify-center text-white text-sm font-bold shadow-inner">
                   {selectedUser.nombre ? selectedUser.nombre.charAt(0) : '?'}
                 </div>
                 <div>
-                  <h4 className="font-semibold text-gray-900 dark:text-white text-sm">
+                  <h4 className="font-bold text-navy-900 dark:text-white text-sm">
                     {selectedUser.nombre} {selectedUser.apellido}
                   </h4>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">@{selectedUser.username}</p>
+                  <p className="text-[10px] text-gray-500 dark:text-sky-400 uppercase tracking-widest font-bold">@{selectedUser.username}</p>
                 </div>
               </div>
 
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50/30 dark:bg-navy-900/10">
                 {conversacion.length === 0 && (
-                  <p className="text-center text-sm text-gray-500 dark:text-gray-400 py-8">
+                  <p className="text-center text-sm text-gray-500 dark:text-gray-400 py-12">
                     No hay mensajes aún. ¡Envía el primero!
                   </p>
                 )}
@@ -235,13 +234,13 @@ export default function MensajesPage() {
                   var isMine = me && m.remitenteId === me.id;
                   return (
                     <div key={m.id} className={'flex ' + (isMine ? 'justify-end' : 'justify-start')}>
-                      <div className={'max-w-xs lg:max-w-md px-4 py-2 rounded-2xl text-sm ' +
+                      <div className={'max-w-xs lg:max-w-md px-4 py-2.5 rounded-2xl text-sm shadow-sm ' +
                         (isMine
-                          ? 'bg-indigo-600 text-white rounded-br-sm'
-                          : 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white rounded-bl-sm')
+                          ? 'bg-sky-500 text-white rounded-br-sm'
+                          : 'bg-white dark:bg-navy-900 text-navy-900 dark:text-white rounded-bl-sm border border-gray-100 dark:border-navy-800')
                       }>
-                        <p>{m.contenido}</p>
-                        <p className={'text-xs mt-1 ' + (isMine ? 'text-indigo-200' : 'text-gray-400 dark:text-gray-500')}>
+                        <p className="leading-relaxed">{m.contenido}</p>
+                        <p className={'text-[10px] mt-1 font-medium ' + (isMine ? 'text-sky-100' : 'text-gray-400 dark:text-gray-500')}>
                           {formatTime(m.fechaEnvio)}
                         </p>
                       </div>
@@ -251,19 +250,19 @@ export default function MensajesPage() {
               </div>
 
               {/* Input */}
-              <div className="p-3 border-t border-gray-200 dark:border-gray-700 flex gap-2">
+              <div className="p-4 border-t border-gray-200 dark:border-navy-900 flex gap-2 bg-white dark:bg-navy-950">
                 <input
                   type="text"
                   placeholder="Escribe un mensaje..."
                   value={nuevoMensaje}
                   onChange={function (e) { setNuevoMensaje(e.target.value); }}
                   onKeyDown={function (e) { if (e.key === 'Enter') enviar(); }}
-                  className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder-gray-400"
+                  className="flex-1 rounded-lg border border-gray-300 dark:border-navy-800 bg-gray-50 dark:bg-navy-900 px-4 py-2 text-sm text-navy-900 dark:text-white placeholder-gray-400 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
                 />
                 <button
                   onClick={enviar}
                   disabled={!nuevoMensaje.trim()}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 transition"
+                  className="rounded-lg bg-sky-500 px-5 py-2 text-sm font-bold text-white hover:bg-sky-600 disabled:opacity-50 transition shadow-sm"
                 >
                   Enviar
                 </button>

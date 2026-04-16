@@ -63,7 +63,7 @@ export default function UsuariosPage() {
 
   return (
     <div>
-      <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Usuarios</h2>
+      <h2 className="mb-6 text-2xl font-bold text-navy-900 dark:text-white">Usuarios</h2>
 
       <div className="mb-4 flex gap-2">
         <input
@@ -72,18 +72,18 @@ export default function UsuariosPage() {
           onChange={function (e) { setSearch(e.target.value); }}
           onKeyDown={function (e) { if (e.key === 'Enter') handleSearch(); }}
           placeholder="Buscar usuarios..."
-          className="flex-1 rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          className="flex-1 rounded-lg border border-gray-300 px-3 py-2 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 dark:border-navy-700 dark:bg-navy-900 dark:text-white transition"
         />
         <button
           onClick={handleSearch}
-          className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium hover:bg-gray-200 transition dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+          className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium hover:bg-gray-200 transition dark:bg-navy-900 dark:text-gray-200 dark:hover:bg-navy-800"
         >
           Buscar
         </button>
         {isAdmin && (
           <button
             onClick={function () { setShowCsvModal(true); setImportResult(null); setCsvFile(null); }}
-            className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition"
+            className="flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-white hover:bg-sky-600 transition shadow-sm"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
             Importar CSV
@@ -93,24 +93,24 @@ export default function UsuariosPage() {
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
         </div>
       ) : items.length === 0 ? (
         <p className="py-12 text-center text-gray-500 dark:text-gray-400">No se encontraron usuarios</p>
       ) : (
-        <div className="overflow-hidden rounded-xl bg-white shadow-sm dark:bg-gray-800">
-          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead className="bg-gray-50 dark:bg-gray-700">
+        <div className="overflow-hidden rounded-xl bg-white shadow-sm dark:bg-navy-950 border border-gray-200 dark:border-navy-900">
+          <table className="min-w-full divide-y divide-gray-200 dark:divide-navy-900">
+            <thead className="bg-gray-50 dark:bg-navy-900/50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">Nombre</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">Usuario</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">Email</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">Grado</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">Rol</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">Puntuacion</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Nombre</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Usuario</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Email</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Grado</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Rol</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Puntuación</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody className="divide-y divide-gray-200 dark:divide-navy-900">
               {items.map(function (u) {
                 var roleColor = u.role === 'ROLE_ADMIN'
                   ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
@@ -118,15 +118,15 @@ export default function UsuariosPage() {
                     ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300'
                     : 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300';
                 return (
-                  <tr key={u.id} className="hover:bg-gray-50 transition dark:hover:bg-gray-700">
-                    <td className="whitespace-nowrap px-6 py-4 font-medium text-gray-900 dark:text-white">
+                  <tr key={u.id} className="hover:bg-gray-50 transition dark:hover:bg-navy-900/40">
+                    <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-navy-900 dark:text-white">
                       {u.nombre} {u.apellido}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-300">{u.username}</td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-300">{u.email}</td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-300">{u.gradoNombre || '-'}</td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm">
-                      <span className={'rounded-full px-2.5 py-0.5 text-xs font-medium ' + roleColor}>
+                      <span className={'rounded-full px-2.5 py-0.5 text-xs font-semibold ' + roleColor}>
                         {u.role?.replace('ROLE_', '')}
                       </span>
                     </td>
@@ -154,15 +154,15 @@ export default function UsuariosPage() {
               </button>
             </div>
 
-            <div className="mb-4 rounded-lg bg-indigo-50 p-4 text-sm text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300">
-              <p className="mb-2 font-semibold">Formato del CSV (separado por ;)</p>
-              <code className="block rounded bg-white p-2 text-xs dark:bg-gray-900 dark:text-gray-300">
+            <div className="mb-4 rounded-lg bg-sky-50 p-4 text-sm text-sky-800 dark:bg-sky-900/30 dark:text-sky-300 border border-sky-100 dark:border-sky-900/50">
+              <p className="mb-2 font-semibold font-heading">Formato del CSV (separado por ;)</p>
+              <code className="block rounded bg-white/50 p-2 text-xs dark:bg-navy-900 dark:text-gray-300">
                 username;password;nombre;apellido;email;telefono;rol;grado
               </code>
               <p className="mt-2 text-xs">
                 <strong>Campos obligatorios:</strong> username, password, nombre, apellido, email<br />
                 <strong>Campos opcionales:</strong> telefono, rol<br />
-                <strong>Roles validos:</strong> ESTUDIANTE (por defecto), PROFESOR, ADMIN
+                <strong>Roles válidos:</strong> ESTUDIANTE (por defecto), PROFESOR, ADMIN
               </p>
             </div>
 
@@ -183,13 +183,13 @@ export default function UsuariosPage() {
               <button
                 onClick={handleImportCsv}
                 disabled={!csvFile || importing}
-                className="flex-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-white hover:bg-sky-600 transition disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
               >
                 {importing ? 'Importando...' : 'Importar'}
               </button>
               <button
                 onClick={function () { setShowCsvModal(false); }}
-                className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 transition dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-navy-900 hover:bg-gray-200 transition dark:bg-navy-900 dark:text-gray-300 dark:hover:bg-navy-800"
               >
                 Cerrar
               </button>
