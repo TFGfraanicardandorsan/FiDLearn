@@ -48,10 +48,9 @@ export default function LoginPage() {
 
       <div className="w-full max-w-md rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-xl transition-colors">
         <div className="mb-6 text-center">
-          <div className="flex justify-center mb-3">
-             <img src="/favicon.ico" alt="FiDLearn" className="h-16 w-16 object-contain" onError={(e) => { (e.target as HTMLImageElement).style.display='none'; }} />
+          <div className="flex justify-center mb-6">
+             <img src="/logo.png" alt="FiDLearn" className="h-24 w-auto object-contain" />
           </div>
-          <h1 className="text-3xl font-bold text-navy-900 dark:text-white">FiD<span className="text-sky-500">Learn</span></h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">Aula Virtual — Inicia sesión</p>
         </div>
 

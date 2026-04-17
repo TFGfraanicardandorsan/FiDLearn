@@ -93,9 +93,8 @@ export default function Layout() {
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-16 items-center gap-2 px-6 font-bold text-xl">
-          <img src="/favicon.ico" alt="" className="h-8 w-8 object-contain" onError={(e) => { (e.target as HTMLImageElement).style.display='none'; }} />
-          <span>FiD<span className="text-sky-500">Learn</span></span>
+        <div className="flex h-20 items-center justify-center px-4">
+          <img src="/logo.png" alt="FiDLearn" className="h-16 w-auto object-contain" />
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto scrollbar-thin scrollbar-thumb-navy-700">
