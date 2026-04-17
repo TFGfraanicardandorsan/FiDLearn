@@ -345,9 +345,7 @@ export default function AsignaturaDetailPage() {
     if (tab === 'tareas') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
     if (tab === 'evaluaciones') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
     if (tab === 'simulacros') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
-    if (tab === 'horarios') clasesApi.getAll().then(function (r) {
-      setClases(r.data.filter(function (c) { return c.asignaturaId === numId; }));
-    }).catch(function () { });
+    if (tab === 'horarios') loadClases();
     if (tab === 'foro') foroApi.getTemasByAsignatura(numId).then(function (r) { setTemas(r.data); }).catch(function () { });
     if (tab === 'grupos') gruposApi.getByAsignatura(numId).then(function (r) { setGrupos(r.data); }).catch(function () { });
     if (tab === 'calificaciones') {
@@ -751,12 +749,13 @@ export default function AsignaturaDetailPage() {
                             className={`ml-2 rounded px-2 py-1 text-xs font-bold text-white transition-all ${alreadyAssigned ? 'bg-gray-100 dark:bg-navy-800 text-gray-400' : 'bg-sky-500 hover:bg-sky-600 shadow-sm shadow-sky-500/20'}`}
                             onClick={function () {
                               if (!asignatura) return;
+                              var asigId = asignatura.id;
                               setAsignandoProfesor(true);
-                              asignaturasApi.addProfesor(asignatura.id, p.id)
+                              asignaturasApi.addProfesor(asigId, p.id)
                                 .then(function () {
                                   setProfesorSearch('');
                                   setProfesorResults([]);
-                                  asignaturasApi.getById(asignatura.id).then(function (r) { setAsignatura(r.data); });
+                                  asignaturasApi.getById(asigId).then(function (r) { setAsignatura(r.data); });
                                 })
                                 .finally(function () { setAsignandoProfesor(false); });
                             }}
@@ -767,12 +766,13 @@ export default function AsignaturaDetailPage() {
                               className="ml-2 rounded px-2 py-1 text-xs font-bold text-white bg-red-500 hover:bg-red-600 shadow-sm shadow-red-500/20 transition-all"
                               onClick={function () {
                                 if (!asignatura) return;
+                                var asigId = asignatura.id;
                                 setAsignandoProfesor(true);
-                                asignaturasApi.removeProfesor(asignatura.id, p.id)
+                                asignaturasApi.removeProfesor(asigId, p.id)
                                   .then(function () {
                                     setProfesorSearch('');
                                     setProfesorResults([]);
-                                    asignaturasApi.getById(asignatura.id).then(function (r) { setAsignatura(r.data); });
+                                    asignaturasApi.getById(asigId).then(function (r) { setAsignatura(r.data); });
                                   })
                                   .finally(function () { setAsignandoProfesor(false); });
                               }}
@@ -816,35 +816,35 @@ export default function AsignaturaDetailPage() {
 
       {/* ===== INFO TAB ===== */}
       {tab === 'info' && isAdmin && (!asignatura || !asignatura.gradoId) && (
-        <form onSubmit={handleSubmitAsignatura} className="space-y-4 rounded-xl bg-white p-6 shadow-sm">
-          <h3 className="text-lg font-semibold text-gray-900">Editar curso</h3>
+        <form onSubmit={handleSubmitAsignatura} className="space-y-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
+          <h3 className="text-xl font-bold text-navy-900 dark:text-white mb-4">Editar asignatura</h3>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Nombre</label>
-            <input type="text" value={form.nombre || ''} onChange={function (e) { update('nombre', e.target.value); }} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Nombre</label>
+            <input type="text" value={form.nombre || ''} onChange={function (e) { update('nombre', e.target.value); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Siglas</label>
-            <input type="text" value={form.siglas || ''} onChange={function (e) { update('siglas', e.target.value); }} required maxLength={20} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Siglas</label>
+            <input type="text" value={form.siglas || ''} onChange={function (e) { update('siglas', e.target.value); }} required maxLength={20} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Descripcion</label>
-            <textarea value={form.descripcion || ''} onChange={function (e) { update('descripcion', e.target.value); }} rows={3} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Descripcion</label>
+            <textarea value={form.descripcion || ''} onChange={function (e) { update('descripcion', e.target.value); }} rows={3} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">URL</label>
-            <input type="url" value={form.url || ''} onChange={function (e) { update('url', e.target.value); }} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">URL</label>
+            <input type="url" value={form.url || ''} onChange={function (e) { update('url', e.target.value); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Aula</label>
-            <input type="text" value={form.aula || ''} onChange={function (e) { update('aula', e.target.value); }} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Aula</label>
+            <input type="text" value={form.aula || ''} onChange={function (e) { update('aula', e.target.value); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Grado</label>
+            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Grado</label>
             <select
               value={form.gradoId || ''}
               onChange={function (e) { update('gradoId', Number(e.target.value)); }}
               required
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all"
             >
               <option value="" disabled>Selecciona un grado</option>
               {gradosList.map(function (g) {
@@ -852,87 +852,137 @@ export default function AsignaturaDetailPage() {
               })}
             </select>
           </div>
-          <button type="submit" disabled={saving} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 transition">{saving ? 'Guardando...' : 'Guardar cambios'}</button>
+          <button type="submit" disabled={saving} className="rounded-xl bg-sky-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 disabled:opacity-50 transition-all transform hover:-translate-y-0.5">{saving ? 'Guardando...' : 'Guardar cambios'}</button>
         </form>
       )}
       {tab === 'info' && (!isAdmin || (asignatura && asignatura.gradoId)) && (
-        <div className="space-y-4 rounded-xl bg-white p-6 shadow-sm">
-          <h3 className="text-lg font-semibold text-gray-900">Informacion del curso</h3>
-          <p className="text-sm text-gray-600"><strong>Nombre:</strong> {asignatura ? asignatura.nombre : ''}</p>
-          <p className="text-sm text-gray-600"><strong>Siglas:</strong> {asignatura ? asignatura.siglas : ''}</p>
-          <p className="text-sm text-gray-600"><strong>Descripcion:</strong> {asignatura && asignatura.descripcion ? asignatura.descripcion : 'Sin descripcion'}</p>
-          {asignatura && asignatura.aula && <p className="text-sm text-gray-600"><strong>Aula:</strong> {asignatura.aula}</p>}
-          {asignatura && asignatura.url && <p className="text-sm text-gray-600"><strong>URL:</strong> <a href={asignatura.url} target="_blank" rel="noopener noreferrer" className="text-indigo-600">{asignatura.url}</a></p>}
-          <p className="text-sm text-gray-600"><strong>Grado:</strong> {asignatura && asignatura.gradoNombre ? asignatura.gradoNombre : 'N/A'}</p>
-          <p className="text-sm text-gray-600"><strong>Creador:</strong> {asignatura && asignatura.creadorNombre ? asignatura.creadorNombre : 'N/A'}</p>
-          <p className="text-sm text-gray-600"><strong>Profesores:</strong> {asignatura && asignatura.profesorIds ? asignatura.profesorIds.length : 0}</p>
-          <p className="text-sm text-gray-600"><strong>Estudiantes:</strong> {asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0}</p>
+        <div className="space-y-6 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
+          <div className="border-b border-gray-100 dark:border-navy-900 pb-4">
+            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Información de la asignatura</h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Detalles técnicos y académicos</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Nombre:</strong> {asignatura ? asignatura.nombre : ''}</p>
+              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Siglas:</strong> {asignatura ? asignatura.siglas : ''}</p>
+              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors leading-relaxed"><strong>Descripción:</strong> {asignatura && asignatura.descripcion ? asignatura.descripcion : 'Sin descripción'}</p>
+              {asignatura && asignatura.aula && <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Aula:</strong> {asignatura.aula}</p>}
+            </div>
+            <div className="space-y-4">
+              {asignatura && asignatura.url && (
+                <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors">
+                  <strong>URL:</strong> <a href={asignatura.url} target="_blank" rel="noopener noreferrer" className="text-sky-500 hover:text-sky-600 font-bold transition-colors">{asignatura.url}</a>
+                </p>
+              )}
+              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Grado:</strong> {asignatura && asignatura.gradoNombre ? asignatura.gradoNombre : 'N/A'}</p>
+              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Coordinador:</strong> {asignatura && asignatura.creadorNombre ? asignatura.creadorNombre : 'N/A'}</p>
+              <div className="flex gap-4 pt-2">
+                <div className="bg-sky-50 dark:bg-sky-900/10 px-3 py-2 rounded-xl border border-sky-100 dark:border-sky-900/20">
+                  <p className="text-[10px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-widest">Profesores</p>
+                  <p className="text-lg font-bold text-navy-900 dark:text-white">{asignatura && asignatura.profesorIds ? asignatura.profesorIds.length : 0}</p>
+                </div>
+                <div className="bg-navy-50 dark:bg-navy-900/50 px-3 py-2 rounded-xl border border-navy-100 dark:border-navy-900">
+                  <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">Estudiantes</p>
+                  <p className="text-lg font-bold text-navy-900 dark:text-white">{asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0}</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
       {/* ===== ANUNCIOS TAB ===== */}
       {tab === 'anuncios' && (
         <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Anuncios del curso</h3>
-            {canManageContent && <button onClick={function () { setShowAnuncioForm(!showAnuncioForm); }} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">{showAnuncioForm ? 'Cancelar' : '+ Nuevo anuncio'}</button>}
+          <div className="mb-6 flex items-center justify-between">
+            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Anuncios de la asignatura</h3>
+            {canManageContent && (
+              <button
+                onClick={function () { setShowAnuncioForm(!showAnuncioForm); }}
+                className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5"
+              >
+                {showAnuncioForm ? 'Cancelar' : '+ Nuevo anuncio'}
+              </button>
+            )}
           </div>
           {showAnuncioForm && (
-            <form onSubmit={handleCreateAnuncio} className="mb-4 space-y-3 rounded-xl bg-white p-5 shadow-sm">
-              <input type="text" value={anuncioForm.titulo} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { titulo: e.target.value })); }} placeholder="Titulo del anuncio" required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <textarea value={anuncioForm.contenido} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { contenido: e.target.value })); }} placeholder="Contenido..." rows={3} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={anuncioForm.importante} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { importante: e.target.checked })); }} /> Marcar como importante</label>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de destinatario</label>
-                <select value={anuncioForm.tipoDestino} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { tipoDestino: e.target.value })); }} className="w-full rounded-lg border border-gray-300 px-3 py-2">
-                  <option value="asignatura">Asignatura</option>
-                  <option value="grado">Grado</option>
-                  <option value="grupo">Grupo</option>
-                  <option value="general">General</option>
-                </select>
+            <form onSubmit={handleCreateAnuncio} className="mb-8 space-y-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
+              <input type="text" value={anuncioForm.titulo} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { titulo: e.target.value })); }} placeholder="Título del anuncio..." required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
+              <textarea value={anuncioForm.contenido} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { contenido: e.target.value })); }} placeholder="Contenido informativo..." rows={4} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
+              <div className="flex items-center gap-3 px-1">
+                <input type="checkbox" id="importante-check" checked={anuncioForm.importante} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { importante: e.target.checked })); }} className="rounded border-gray-300 text-sky-500 focus:ring-sky-500" />
+                <label htmlFor="importante-check" className="text-sm font-bold text-navy-900 dark:text-gray-300">Marcar como urgente</label>
               </div>
-              {anuncioForm.tipoDestino === 'grado' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Selecciona grado</label>
-                  <select value={anuncioForm.gradoId} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { gradoId: e.target.value })); }} className="w-full rounded-lg border border-gray-300 px-3 py-2">
-                    <option value="">Selecciona un grado</option>
-                    {gradosList.map(function (g) { return <option key={g.id} value={g.id}>{g.nombre} ({g.cursoAcademico})</option>; })}
+                  <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">Destinatario</label>
+                  <select value={anuncioForm.tipoDestino} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { tipoDestino: e.target.value })); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all">
+                    <option value="asignatura">Esta Asignatura</option>
+                    <option value="grado">Todo el Grado</option>
+                    <option value="grupo">Un Grupo específico</option>
+                    <option value="general">Global (Todos)</option>
                   </select>
                 </div>
-              )}
-              {anuncioForm.tipoDestino === 'grupo' && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Selecciona grupo</label>
-                  <select value={anuncioForm.grupoId} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { grupoId: e.target.value })); }} className="w-full rounded-lg border border-gray-300 px-3 py-2">
-                    <option value="">Selecciona un grupo</option>
-                    {grupos.map(function (gr) { return <option key={gr.id} value={gr.id}>{gr.nombre} ({gr.tipo})</option>; })}
-                  </select>
-                </div>
-              )}
-              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Publicar</button>
+                {anuncioForm.tipoDestino === 'grado' && (
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">Grado</label>
+                    <select value={anuncioForm.gradoId} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { gradoId: e.target.value })); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all">
+                      <option value="">Selecciona grado</option>
+                      {gradosList.map(function (g) { return <option key={g.id} value={g.id}>{g.nombre} ({g.cursoAcademico})</option>; })}
+                    </select>
+                  </div>
+                )}
+                {anuncioForm.tipoDestino === 'grupo' && (
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">Grupo</label>
+                    <select value={anuncioForm.grupoId} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { grupoId: e.target.value })); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all">
+                      <option value="">Selecciona grupo</option>
+                      {grupos.map(function (gr) { return <option key={gr.id} value={gr.id}>{gr.nombre} ({gr.tipo})</option>; })}
+                    </select>
+                  </div>
+                )}
+              </div>
+              <button type="submit" className="w-full md:w-auto rounded-xl bg-sky-500 px-8 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Publicar ahora</button>
             </form>
           )}
           {anuncios.length === 0 ? (
-            <p className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">No hay anuncios publicados</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">📢</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">No hay anuncios publicados en este curso</p>
+            </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {anuncios.map(function (a) {
                 let destino = '';
-                if (a.esGeneral) destino = 'Todos los usuarios';
+                if (a.esGeneral) destino = 'Global';
                 else if (a.gradoNombre) destino = 'Grado: ' + a.gradoNombre;
                 else if (a.grupoNombre) destino = 'Grupo: ' + a.grupoNombre;
-                else if (a.asignaturaNombre) destino = 'Asignatura: ' + a.asignaturaNombre;
+                else if (a.asignaturaNombre) destino = 'Esta asignatura';
                 return (
-                  <div key={a.id} className={'rounded-xl bg-white p-5 shadow-sm ' + (a.importante ? 'border-l-4 border-amber-400' : '')}>
+                  <div key={a.id} className={'rounded-xl bg-white dark:bg-navy-950 p-6 shadow-sm border border-gray-100 dark:border-navy-900 transition-all hover:shadow-md ' + (a.importante ? 'border-l-4 border-l-sky-500 dark:border-l-sky-500' : 'border-l-4 border-l-transparent')}>
                     <div className="flex items-start justify-between">
-                      <div>
-                        <h4 className="font-semibold text-gray-900">{a.importante ? '[!] ' : ''}{a.titulo}</h4>
-                        <p className="text-xs text-gray-400">{a.autorNombre} - {new Date(a.fechaCreacion).toLocaleString('es-ES')}</p>
-                        <span className="text-xs text-indigo-600 font-medium">{destino}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                          {a.importante && <span className="text-[10px] font-bold uppercase py-0.5 px-2 rounded bg-sky-100 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800">Urgente</span>}
+                          <h4 className="font-bold text-navy-900 dark:text-white truncate">{a.titulo}</h4>
+                        </div>
+                        <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">{a.autorNombre} · {new Date(a.fechaCreacion).toLocaleString('es-ES')}</p>
+                        <div className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-tighter bg-sky-50 dark:bg-sky-900/20 px-2 py-1 rounded-lg border border-sky-100 dark:border-sky-900/50">
+                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                          {destino}
+                        </div>
                       </div>
-                      {canManageContent && <button onClick={function () { anunciosApi.delete(a.id).then(loadAnuncios); }} className="text-xs text-red-500 hover:text-red-700">Eliminar</button>}
+                      {canManageContent && (
+                        <button
+                          onClick={function () { if(confirm('¿Eliminar este anuncio?')) anunciosApi.delete(a.id).then(loadAnuncios); }}
+                          className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
+                          title="Eliminar anuncio"
+                        >
+                          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                      )}
                     </div>
-                    <p className="mt-2 text-sm text-gray-600 whitespace-pre-wrap">{a.contenido}</p>
+                    <p className="mt-4 text-sm text-navy-900 dark:text-gray-300 whitespace-pre-wrap leading-relaxed border-t border-gray-50 dark:border-navy-900 pt-4">{a.contenido}</p>
                   </div>
                 );
               })}
@@ -944,70 +994,124 @@ export default function AsignaturaDetailPage() {
       {/* ===== MATERIALES TAB ===== */}
       {tab === 'materiales' && (
         <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Material del curso</h3>
+          <div className="mb-6 flex items-center justify-between">
+            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Materiales del curso</h3>
             <div className="flex gap-2">
-              {canManageContent && <button onClick={function () { setShowCarpetaForm(!showCarpetaForm); }} className="rounded-lg bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-700 transition">{showCarpetaForm ? 'Cancelar' : '+ Carpeta'}</button>}
-              {canManageContent && <button onClick={function () { setShowMaterialForm(!showMaterialForm); }} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">{showMaterialForm ? 'Cancelar' : '+ Nuevo material'}</button>}
+              {canManageContent && (
+                <button
+                  onClick={function () { setShowCarpetaForm(!showCarpetaForm); }}
+                  className="rounded-xl bg-teal-500/10 border border-teal-500/20 px-4 py-2 text-sm font-bold text-teal-600 dark:text-teal-400 hover:bg-teal-500/20 transition-all"
+                >
+                  {showCarpetaForm ? 'Cancelar' : '+ Carpeta'}
+                </button>
+              )}
+              {canManageContent && (
+                <button
+                  onClick={function () { setShowMaterialForm(!showMaterialForm); }}
+                  className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5"
+                >
+                  {showMaterialForm ? 'Cancelar' : '+ Nuevo material'}
+                </button>
+              )}
             </div>
           </div>
+
           {showMaterialForm && (
-            <form onSubmit={handleCreateMaterial} className="mb-4 space-y-3 rounded-xl bg-white p-5 shadow-sm">
-              <input type="text" value={materialForm.titulo} onChange={function (e) { setMaterialForm(Object.assign({}, materialForm, { titulo: e.target.value })); }} placeholder="Titulo" required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <textarea value={materialForm.descripcion} onChange={function (e) { setMaterialForm(Object.assign({}, materialForm, { descripcion: e.target.value })); }} placeholder="Descripcion" rows={2} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <input type="text" value={materialForm.urlRecurso} onChange={function (e) { setMaterialForm(Object.assign({}, materialForm, { urlRecurso: e.target.value })); }} placeholder="URL del recurso" className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <select value={materialForm.tipo} onChange={function (e) { setMaterialForm(Object.assign({}, materialForm, { tipo: e.target.value })); }} className="rounded-lg border border-gray-300 px-3 py-2">
-                <option value="DOCUMENTO">DOCUMENTO</option>
-                <option value="VIDEO">VIDEO</option>
-                <option value="ENLACE">ENLACE</option>
-                <option value="PRESENTACION">PRESENTACION</option>
-                <option value="EJERCICIO">EJERCICIO</option>
-                <option value="OTRO">OTRO</option>
-              </select>
-              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Subir material</button>
+            <form onSubmit={handleCreateMaterial} className="mb-8 space-y-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors animate-in fade-in slide-in-from-top-4">
+              <input type="text" value={materialForm.titulo} onChange={function (e) { setMaterialForm(Object.assign({}, materialForm, { titulo: e.target.value })); }} placeholder="Título del material..." required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+              <textarea value={materialForm.descripcion} onChange={function (e) { setMaterialForm(Object.assign({}, materialForm, { descripcion: e.target.value })); }} placeholder="Descripción (opcional)..." rows={2} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input type="text" value={materialForm.urlRecurso} onChange={function (e) { setMaterialForm(Object.assign({}, materialForm, { urlRecurso: e.target.value })); }} placeholder="URL del archivo o recurso..." className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+                <select value={materialForm.tipo} onChange={function (e) { setMaterialForm(Object.assign({}, materialForm, { tipo: e.target.value })); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all">
+                  <option value="DOCUMENTO">DOCUMENTO (PDF, DOCX...)</option>
+                  <option value="VIDEO">VIDEO (YouTube, Vimeo...)</option>
+                  <option value="ENLACE">ENLACE WEB</option>
+                  <option value="PRESENTACION">PRESENTACIÓN</option>
+                  <option value="EJERCICIO">EJERCICIO / PRÁCTICA</option>
+                  <option value="OTRO">OTRO RECURSO</option>
+                </select>
+              </div>
+              <button type="submit" className="w-full md:w-auto rounded-xl bg-sky-500 px-8 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Subir material</button>
             </form>
           )}
+
           {showCarpetaForm && (
-            <form onSubmit={handleCreateCarpeta} className="mb-4 space-y-3 rounded-xl bg-white p-5 shadow-sm border-l-4 border-teal-400">
-              <input type="text" value={carpetaForm.nombre} onChange={function (e) { setCarpetaForm(Object.assign({}, carpetaForm, { nombre: e.target.value })); }} placeholder="Nombre de la carpeta" required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
-              <button type="submit" className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 transition">Crear carpeta</button>
+            <form onSubmit={handleCreateCarpeta} className="mb-8 space-y-4 rounded-2xl bg-teal-50/50 dark:bg-teal-900/10 p-6 shadow-sm border border-teal-200 dark:border-teal-900/30 transition-colors animate-in fade-in slide-in-from-top-4">
+              <h4 className="text-sm font-bold text-teal-700 dark:text-teal-400 uppercase tracking-widest">Nueva Carpeta</h4>
+              <div className="flex flex-col md:flex-row gap-3">
+                <input type="text" value={carpetaForm.nombre} onChange={function (e) { setCarpetaForm(Object.assign({}, carpetaForm, { nombre: e.target.value })); }} placeholder="Nombre de la carpeta..." required className="flex-1 rounded-lg border border-teal-200 dark:border-teal-900/50 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:ring-teal-500 focus:border-teal-500 transition-all" />
+                <button type="submit" className="rounded-xl bg-teal-600 px-6 py-2 text-sm font-bold text-white shadow-lg shadow-teal-600/20 hover:bg-teal-700 transition-all">Crear carpeta</button>
+              </div>
             </form>
           )}
+
           {/* Carpetas listing */}
           {carpetas.length > 0 && (
-            <div className="mb-4">
-              <h4 className="mb-2 text-sm font-semibold text-gray-700">Carpetas</h4>
-              <div className="flex flex-wrap gap-2">
+            <div className="mb-8">
+              <h4 className="mb-4 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest px-1">Carpetas organizadoras</h4>
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
                 {carpetas.map(function (c) {
                   return (
-                    <div key={c.id} className="flex items-center gap-1 rounded-lg bg-teal-50 px-3 py-2 text-sm border border-teal-200">
-                      <span className="text-teal-600">[DIR]</span>
-                      <span className="font-medium text-teal-800">{c.nombre}</span>
-                      {canManageContent && <button onClick={function () { carpetasApi.delete(c.id).then(function () { loadCarpetas(); }); }} className="ml-1 text-xs text-red-400 hover:text-red-600">x</button>}
+                    <div key={c.id} className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl bg-white dark:bg-navy-950 p-4 text-center border border-gray-100 dark:border-navy-900 hover:border-teal-300 dark:hover:border-teal-900 transition-all hover:shadow-md">
+                      <div className="text-3xl text-teal-500 dark:text-teal-400">📁</div>
+                      <span className="text-xs font-bold text-navy-900 dark:text-gray-300 truncate w-full">{c.nombre}</span>
+                      {canManageContent && (
+                        <button
+                          onClick={function () { if(confirm('¿Eliminar carpeta?')) carpetasApi.delete(c.id).then(function () { loadCarpetas(); }); }}
+                          className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 p-1 rounded-md text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                      )}
                     </div>
                   );
                 })}
               </div>
             </div>
           )}
+
           {materiales.length === 0 ? (
-            <p className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">No hay materiales en este curso</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">📚</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">Aún no se han compartido materiales en esta asignatura</p>
+            </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {materiales.map(function (m) {
                 return (
-                  <div key={m.id} className="rounded-xl bg-white p-4 shadow-sm">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">{getMaterialIcon(m.tipo)}</span>
-                      <div>
-                        <h4 className="font-semibold text-gray-900">{m.titulo}</h4>
-                        <p className="text-xs text-gray-400">{m.tipo} - {m.autorNombre}</p>
+                  <div key={m.id} className="group flex flex-col rounded-2xl bg-white dark:bg-navy-950 p-5 shadow-sm border border-gray-100 dark:border-navy-900 transition-all hover:shadow-lg hover:-translate-y-1">
+                    <div className="flex items-start gap-4">
+                      <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-sky-50 dark:bg-sky-900/20 flex items-center justify-center text-2xl shadow-inner group-hover:bg-sky-100 dark:group-hover:bg-sky-900/40 transition-colors">
+                        {getMaterialIcon(m.tipo)}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-bold text-navy-900 dark:text-white truncate" title={m.titulo}>{m.titulo}</h4>
+                        <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-0.5">{m.tipo} · {m.autorNombre}</p>
                       </div>
                     </div>
-                    {m.descripcion && <p className="mt-2 text-sm text-gray-500">{m.descripcion}</p>}
-                    <div className="mt-2 flex gap-2">
-                      {m.urlRecurso && <a href={m.urlRecurso} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-600 hover:text-indigo-500">Abrir</a>}
-                      {canManageContent && <button onClick={function () { materialesApi.delete(m.id).then(loadMateriales); }} className="text-sm text-red-500 hover:text-red-700">Eliminar</button>}
+                    {m.descripcion && <p className="mt-4 text-sm text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-2">{m.descripcion}</p>}
+                    <div className="mt-auto pt-5 flex items-center justify-between border-t border-gray-50 dark:border-navy-900/50">
+                      {m.urlRecurso ? (
+                        <a
+                          href={m.urlRecurso}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 text-xs font-bold text-sky-500 hover:text-sky-600 transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                          Abrir recurso
+                        </a>
+                      ) : (
+                        <span className="text-xs text-gray-400">Sin archivo</span>
+                      )}
+                      {canManageContent && (
+                        <button
+                          onClick={function () { if(confirm('¿Eliminar este material?')) materialesApi.delete(m.id).then(loadMateriales); }}
+                          className="p-1 px-2 rounded-md text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 text-xs font-bold transition-all"
+                        >
+                          Eliminar
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -1020,8 +1124,8 @@ export default function AsignaturaDetailPage() {
       {/* ===== HORARIOS TAB (read-only for students) ===== */}
       {tab === 'horarios' && (
         <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Horarios de clase</h3>
+          <div className="mb-6 flex items-center justify-between">
+            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Horarios de clases</h3>
             <button
               onClick={function () {
                 var numId = Number(id);
@@ -1033,7 +1137,7 @@ export default function AsignaturaDetailPage() {
                   var url = window.URL.createObjectURL(blob);
                   var a = document.createElement('a');
                   a.href = url;
-                  a.download = 'horario_' + numId + '.pdf';
+                  a.download = 'horario_' + (asignatura?.siglas || numId) + '.pdf';
                   document.body.appendChild(a);
                   a.click();
                   window.URL.revokeObjectURL(url);
@@ -1042,33 +1146,45 @@ export default function AsignaturaDetailPage() {
                   alert('Error al descargar el PDF de horario');
                 });
               }}
-              className="flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition"
+              className="flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v3a2 2 0 002 2h14a2 2 0 002-2v-3" /></svg>
-              Descargar PDF
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v3a2 2 0 002 2h14a2 2 0 002-2v-3" /></svg>
+              Exportar PDF
             </button>
           </div>
           {clases.length === 0 ? (
-            <p className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">No hay clases programadas para esta asignatura</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">🗓️</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">No se han definido horarios para esta asignatura aún</p>
+            </div>
           ) : (
-            <div className="overflow-hidden rounded-xl bg-white shadow-sm">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+            <div className="overflow-hidden rounded-2xl bg-white dark:bg-navy-950 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
+              <table className="min-w-full divide-y divide-gray-200 dark:divide-navy-900">
+                <thead className="bg-navy-50 dark:bg-navy-900/50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Profesor</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Aula</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Hora inicio</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Hora fin</th>
+                    <th className="px-6 py-4 text-left text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Instructor</th>
+                    <th className="px-6 py-4 text-left text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Aula / Espacio</th>
+                    <th className="px-6 py-4 text-left text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Inicio</th>
+                    <th className="px-6 py-4 text-left text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Fin</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody className="divide-y divide-gray-200 dark:divide-navy-900">
                   {clases.map(function (c) {
                     return (
-                      <tr key={c.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 text-sm font-medium text-gray-900">{c.profesorNombre}</td>
-                        <td className="px-4 py-3 text-sm text-gray-500">{asignatura ? asignatura.aula : '-'}</td>
-                        <td className="px-4 py-3 text-sm text-gray-500">{c.horaComienzo}</td>
-                        <td className="px-4 py-3 text-sm text-gray-500">{c.horaFin}</td>
+                      <tr key={c.id} className="hover:bg-sky-50/30 dark:hover:bg-sky-900/10 transition-colors">
+                        <td className="px-6 py-4 text-sm font-bold text-navy-900 dark:text-white">{c.profesorNombre}</td>
+                        <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 font-medium">
+                          <span className="flex items-center gap-1.5">
+                            <svg className="w-3.5 h-3.5 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            {asignatura ? asignatura.aula : '-'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-sm font-bold text-navy-900 dark:text-white">
+                          <span className="bg-gray-100 dark:bg-navy-800 px-2 py-1 rounded text-xs">{c.horaComienzo}</span>
+                        </td>
+                        <td className="px-6 py-4 text-sm font-bold text-navy-900 dark:text-white">
+                          <span className="bg-gray-100 dark:bg-navy-800 px-2 py-1 rounded text-xs">{c.horaFin}</span>
+                        </td>
                       </tr>
                     );
                   })}
@@ -1082,56 +1198,74 @@ export default function AsignaturaDetailPage() {
       {/* ===== TAREAS TAB (admin/profesor only) ===== */}
       {tab === 'tareas' && !selectedTarea && (
         <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Tareas</h3>
-            {canManageContent && <button onClick={function () { setShowTareaForm(!showTareaForm); }} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">{showTareaForm ? 'Cancelar' : '+ Nueva tarea'}</button>}
+          <div className="mb-6 flex items-center justify-between">
+            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Tareas y proyectos</h3>
+            {canManageContent && (
+              <button
+                onClick={function () { setShowTareaForm(!showTareaForm); }}
+                className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5"
+              >
+                {showTareaForm ? 'Cancelar' : '+ Nueva tarea'}
+              </button>
+            )}
           </div>
           {showTareaForm && (
-            <form onSubmit={handleCreateTarea} className="mb-4 space-y-3 rounded-xl bg-white p-5 shadow-sm">
-              <input type="text" value={tareaForm.titulo} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { titulo: e.target.value })); }} placeholder="Titulo" required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <textarea value={tareaForm.descripcion} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { descripcion: e.target.value })); }} placeholder="Descripcion e instrucciones" rows={3} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <select value={tareaForm.tipoTarea} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { tipoTarea: e.target.value })); }} className="rounded-lg border border-gray-300 px-3 py-2">
-                <option value="TAREA">Tarea</option>
-                <option value="EVALUACION">Evaluacion</option>
-                <option value="SIMULACRO">Simulacro</option>
-              </select>
-              <div className="grid grid-cols-2 gap-3">
+            <form onSubmit={handleCreateTarea} className="mb-8 space-y-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors animate-in fade-in slide-in-from-top-4">
+              <input type="text" value={tareaForm.titulo} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { titulo: e.target.value })); }} placeholder="Título de la tarea..." required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+              <textarea value={tareaForm.descripcion} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { descripcion: e.target.value })); }} placeholder="Instrucciones detalladas..." rows={4} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">Fecha limite</label>
-                  <input type="datetime-local" value={tareaForm.fechaEntrega} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { fechaEntrega: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">Tipo</label>
+                  <select value={tareaForm.tipoTarea} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { tipoTarea: e.target.value })); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all">
+                    <option value="TAREA">Tarea ordinaria</option>
+                    <option value="EVALUACION">Examen / Evaluación</option>
+                    <option value="SIMULACRO">Simulacro opcional</option>
+                  </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">Puntuacion maxima</label>
-                  <input type="number" value={tareaForm.puntuacionMaxima} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { puntuacionMaxima: Number(e.target.value) })); }} min={0} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">Fecha límite</label>
+                  <input type="datetime-local" value={tareaForm.fechaEntrega} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { fechaEntrega: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">Puntaje Max</label>
+                  <input type="number" value={tareaForm.puntuacionMaxima} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { puntuacionMaxima: Number(e.target.value) })); }} min={0} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
                 </div>
               </div>
-              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Crear tarea</button>
+              <button type="submit" className="w-full md:w-auto rounded-xl bg-sky-500 px-8 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Crear tarea</button>
             </form>
           )}
           {tareas.length === 0 ? (
-            <p className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">No hay tareas asignadas</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">📝</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">No se han asignado tareas todavía</p>
+            </div>
           ) : (
-            <div className="space-y-3">
+            <div className="grid gap-4">
               {tareas.map(function (t) {
                 var isPast = new Date(t.fechaEntrega) < new Date();
                 return (
-                  <div key={t.id} className="rounded-xl bg-white p-5 shadow-sm cursor-pointer hover:shadow-md transition" onClick={function () { handleSelectTarea(t); }}>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h4 className="font-semibold text-gray-900">[T] {t.titulo}</h4>
-                        <p className="text-xs text-gray-400">Por: {t.creadorNombre}</p>
+                  <div key={t.id} className="group relative flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-sm border border-gray-100 dark:border-navy-900 transition-all hover:shadow-lg hover:border-sky-200 dark:hover:border-navy-800 cursor-pointer" onClick={function () { handleSelectTarea(t); }}>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-3 mb-2">
+                        <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-navy-50 dark:bg-navy-900 text-sky-500 dark:text-sky-400">
+                          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                        </span>
+                        <h4 className="font-bold text-navy-900 dark:text-white truncate">{t.titulo}</h4>
                       </div>
-                      <div className="text-right">
-                        <span className={'rounded-full px-2 py-0.5 text-xs font-medium ' + (isPast ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700')}>
+                      <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest pl-11">Asignado por {t.creadorNombre}</p>
+                      {t.descripcion && <p className="mt-4 text-sm text-gray-500 dark:text-gray-400 pl-11 line-clamp-1">{t.descripcion}</p>}
+                    </div>
+                    <div className="flex flex-col md:items-end gap-3 pl-11 md:pl-0">
+                      <div className="flex items-center gap-2">
+                        <span className={'rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ' + (isPast ? 'bg-red-100 dark:bg-red-900/20 text-red-600 dark:text-red-400' : 'bg-green-100 dark:bg-green-900/20 text-green-600 dark:text-green-400')}>
                           {isPast ? 'Cerrada' : 'Abierta'}
                         </span>
-                        <p className="mt-1 text-xs text-gray-400">Entrega: {new Date(t.fechaEntrega).toLocaleDateString('es-ES')}</p>
+                        <span className="text-[10px] font-bold text-navy-900 dark:text-gray-300 bg-gray-100 dark:bg-navy-900 px-3 py-1 rounded-full">{t.puntuacionMaxima} pts</span>
                       </div>
-                    </div>
-                    {t.descripcion && <p className="mt-2 text-sm text-gray-600">{t.descripcion}</p>}
-                    <div className="mt-2 flex gap-3 text-xs text-gray-400">
-                      <span>Max: {t.puntuacionMaxima} pts</span>
-                      <span>{t.totalEntregas} entregas</span>
+                      <div className="text-right">
+                        <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">Entrega: {new Date(t.fechaEntrega).toLocaleDateString('es-ES')}</p>
+                        <p className="text-xs font-bold text-sky-500 dark:text-sky-400 mt-1">{t.totalEntregas} entregas recibidas</p>
+                      </div>
                     </div>
                   </div>
                 );
@@ -1143,15 +1277,29 @@ export default function AsignaturaDetailPage() {
 
       {/* ===== TAREA DETAIL ===== */}
       {tab === 'tareas' && selectedTarea && (
-        <div>
-          <button onClick={function () { setSelectedTarea(null); }} className="mb-4 text-sm text-indigo-600 hover:text-indigo-500">&lt;- Volver a tareas</button>
-          <div className="mb-4 rounded-xl bg-white p-5 shadow-sm">
-            <h3 className="text-lg font-semibold text-gray-900">{selectedTarea.titulo}</h3>
-            <p className="text-sm text-gray-500">{selectedTarea.descripcion}</p>
-            <div className="mt-2 flex gap-4 text-xs text-gray-400">
-              <span>Fecha limite: {new Date(selectedTarea.fechaEntrega).toLocaleString('es-ES')}</span>
-              <span>Max: {selectedTarea.puntuacionMaxima} pts</span>
+        <div className="animate-in fade-in slide-in-from-left-4 duration-300">
+          <button onClick={function () { setSelectedTarea(null); }} className="mb-6 flex items-center gap-2 text-xs font-bold text-sky-500 hover:text-sky-600 transition-colors bg-sky-50 dark:bg-sky-900/20 px-4 py-2 rounded-xl border border-sky-100 dark:border-sky-900/50">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            Volver a la lista
+          </button>
+          <div className="mb-8 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-gray-100 dark:border-navy-900">
+              <div>
+                <h3 className="text-2xl font-bold text-navy-900 dark:text-white">{selectedTarea.titulo}</h3>
+                <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1">ID Tarea: #{selectedTarea.id}</p>
+              </div>
+              <div className="flex gap-4">
+                <div className="text-right">
+                  <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Puntaje Máximo</p>
+                  <p className="text-xl font-bold text-sky-500">{selectedTarea.puntuacionMaxima} pts</p>
+                </div>
+                <div className="text-right border-l border-gray-100 dark:border-navy-900 pl-4">
+                  <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">Fecha Límite</p>
+                  <p className="text-sm font-bold text-navy-900 dark:text-white">{new Date(selectedTarea.fechaEntrega).toLocaleString('es-ES')}</p>
+                </div>
+              </div>
             </div>
+            <p className="text-sm text-navy-900 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{selectedTarea.descripcion}</p>
           </div>
 
           <div className="mb-4 flex items-center justify-between">
@@ -1319,35 +1467,38 @@ export default function AsignaturaDetailPage() {
 
       {/* ===== SIMULACROS TAB ===== */}
       {tab === 'simulacros' && !selectedTarea && (
-        <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Simulacros de examen</h3>
-            <p className="text-xs text-gray-400">Estos tests no cuentan como examen oficial</p>
+        <div className="animate-in fade-in duration-300">
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <h3 className="text-xl font-bold text-navy-900 dark:text-white">Simulacros de examen</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Autoevaluación académica sin impacto en la nota final</p>
+            </div>
           </div>
           {tareas.filter(function (t) { return t.tipoTarea === 'SIMULACRO'; }).length === 0 ? (
-            <p className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">No hay simulacros disponibles</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">🧪</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">No hay simulacros disponibles actualmente</p>
+            </div>
           ) : (
-            <div className="space-y-3">
+            <div className="grid gap-4">
               {tareas.filter(function (t) { return t.tipoTarea === 'SIMULACRO'; }).map(function (t) {
                 var isPast = new Date(t.fechaEntrega) < new Date();
                 return (
-                  <div key={t.id} className="rounded-xl bg-white p-5 shadow-sm cursor-pointer hover:shadow-md transition border-l-4 border-purple-300" onClick={function () { handleSelectTarea(t); }}>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h4 className="font-semibold text-gray-900">[S] {t.titulo}</h4>
-                        <p className="text-xs text-gray-400">Por: {t.creadorNombre}</p>
-                      </div>
-                      <div className="text-right">
-                        <span className={'rounded-full px-2 py-0.5 text-xs font-medium ' + (isPast ? 'bg-red-100 text-red-700' : 'bg-purple-100 text-purple-700')}>
-                          {isPast ? 'Cerrado' : 'Disponible'}
-                        </span>
-                        <p className="mt-1 text-xs text-gray-400">Hasta: {new Date(t.fechaEntrega).toLocaleDateString('es-ES')}</p>
-                      </div>
+                  <div key={t.id} className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-sm border border-gray-100 dark:border-navy-900 border-l-4 border-l-purple-500 hover:shadow-lg transition-all cursor-pointer" onClick={function () { handleSelectTarea(t); }}>
+                    <div>
+                      <h4 className="font-bold text-navy-900 dark:text-white">{t.titulo}</h4>
+                      <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1">Propuesto por {t.creadorNombre}</p>
                     </div>
-                    {t.descripcion && <p className="mt-2 text-sm text-gray-600">{t.descripcion}</p>}
-                    <div className="mt-2 flex gap-3 text-xs text-gray-400">
-                      <span>Max: {t.puntuacionMaxima} pts</span>
-                      <span>{t.totalEntregas} intentos</span>
+                    <div className="flex md:items-center gap-4">
+                      <div className="text-right">
+                        <span className={'inline-block rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ' + (isPast ? 'bg-red-100 text-red-600' : 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400')}>
+                          {isPast ? 'Finalizado' : 'Disponible'}
+                        </span>
+                        <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mt-1">Hasta {new Date(t.fechaEntrega).toLocaleDateString('es-ES')}</p>
+                      </div>
+                      <div className="flex items-center justify-center w-10 h-10 rounded-full bg-navy-50 dark:bg-navy-900">
+                        <svg className="w-5 h-5 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" /></svg>
+                      </div>
                     </div>
                   </div>
                 );
@@ -1359,16 +1510,27 @@ export default function AsignaturaDetailPage() {
 
       {/* Simulacro detail view */}
       {tab === 'simulacros' && selectedTarea && (
-        <div>
-          <button onClick={function () { setSelectedTarea(null); }} className="mb-4 text-sm text-purple-600 hover:text-purple-500">&lt;- Volver a simulacros</button>
-          <div className="mb-4 rounded-xl bg-white p-5 shadow-sm border-l-4 border-purple-300">
-            <h3 className="text-lg font-semibold text-gray-900">{selectedTarea.titulo}</h3>
-            <p className="text-sm text-gray-500">{selectedTarea.descripcion}</p>
-            <div className="mt-2 flex gap-4 text-xs text-gray-400">
-              <span>Fecha limite: {new Date(selectedTarea.fechaEntrega).toLocaleString('es-ES')}</span>
-              <span>Max: {selectedTarea.puntuacionMaxima} pts</span>
+        <div className="animate-in fade-in slide-in-from-left-4 duration-300">
+          <button onClick={function () { setSelectedTarea(null); }} className="mb-6 flex items-center gap-2 text-xs font-bold text-purple-500 hover:text-purple-600 transition-colors bg-purple-50 dark:bg-purple-900/20 px-4 py-2 rounded-xl border border-purple-100 dark:border-purple-900/50">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            Volver a la lista
+          </button>
+          <div className="mb-8 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 border-l-8 border-l-purple-500">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 text-[10px] font-bold uppercase py-1 px-3 rounded-full">Simulacro No puntuable</span>
             </div>
-            <p className="mt-2 text-xs text-purple-600 italic">Este simulacro no tiene impacto en la calificacion final</p>
+            <h3 className="text-2xl font-bold text-navy-900 dark:text-white mb-2">{selectedTarea.titulo}</h3>
+            <p className="text-sm text-navy-900 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{selectedTarea.descripcion}</p>
+            <div className="mt-8 pt-6 border-t border-gray-100 dark:border-navy-900 flex flex-wrap gap-6">
+              <div>
+                <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">Fecha Máxima</p>
+                <p className="text-sm font-bold text-navy-900 dark:text-white">{new Date(selectedTarea.fechaEntrega).toLocaleString('es-ES')}</p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">Puntos de Referencia</p>
+                <p className="text-sm font-bold text-navy-900 dark:text-white">{selectedTarea.puntuacionMaxima} pts</p>
+              </div>
+            </div>
           </div>
 
           <div className="mb-4 flex items-center justify-between">
@@ -1417,30 +1579,51 @@ export default function AsignaturaDetailPage() {
 
       {/* ===== FORO TAB ===== */}
       {tab === 'foro' && !selectedTema && (
-        <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Foro de discusion</h3>
-            {canManageContent && <button onClick={function () { setShowTemaForm(!showTemaForm); }} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">{showTemaForm ? 'Cancelar' : '+ Nuevo tema'}</button>}
+        <div className="animate-in fade-in duration-300">
+          <div className="mb-6 flex items-center justify-between">
+            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Foro de discusión</h3>
+            <button
+              onClick={function () { setShowTemaForm(!showTemaForm); }}
+              className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5"
+            >
+              {showTemaForm ? 'Cancelar' : '+ Nuevo tema'}
+            </button>
           </div>
           {showTemaForm && (
-            <form onSubmit={handleCreateTema} className="mb-4 space-y-3 rounded-xl bg-white p-5 shadow-sm">
-              <input type="text" value={temaForm.titulo} onChange={function (e) { setTemaForm(Object.assign({}, temaForm, { titulo: e.target.value })); }} placeholder="Titulo del tema" required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <textarea value={temaForm.contenido} onChange={function (e) { setTemaForm(Object.assign({}, temaForm, { contenido: e.target.value })); }} placeholder="Contenido..." rows={3} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Publicar tema</button>
+            <form onSubmit={handleCreateTema} className="mb-8 space-y-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors animate-in fade-in slide-in-from-top-4">
+              <input type="text" value={temaForm.titulo} onChange={function (e) { setTemaForm(Object.assign({}, temaForm, { titulo: e.target.value })); }} placeholder="Título del debate..." required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+              <textarea value={temaForm.contenido} onChange={function (e) { setTemaForm(Object.assign({}, temaForm, { contenido: e.target.value })); }} placeholder="Inicia la conversación..." rows={4} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+              <button type="submit" className="w-full md:w-auto rounded-xl bg-sky-500 px-8 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Abrir debate</button>
             </form>
           )}
           {temas.length === 0 ? (
-            <p className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">No hay temas en el foro</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">💬</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">No hay temas abiertos en este foro todavía</p>
+            </div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-3">
               {temas.map(function (t) {
                 return (
-                  <div key={t.id} className="rounded-xl bg-white p-4 shadow-sm cursor-pointer hover:shadow-md transition" onClick={function () { handleSelectTema(t); }}>
-                    <div className="flex items-center gap-2">
-                      {t.fijado && <span className="text-amber-500">[PIN]</span>}
-                      <h4 className="font-semibold text-gray-900">{t.titulo}</h4>
+                  <div key={t.id} className="group flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl bg-white dark:bg-navy-950 p-5 shadow-sm border border-gray-100 dark:border-navy-900 transition-all hover:shadow-md hover:border-sky-200 cursor-pointer" onClick={function () { handleSelectTema(t); }}>
+                    <div className="flex-1 min-w-0 flex items-center gap-4">
+                      <div className="flex-shrink-0 w-10 h-10 rounded-full bg-navy-50 dark:bg-navy-900 flex items-center justify-center text-sky-500">
+                        {t.fijado ? '📌' : '💬'}
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-navy-900 dark:text-white truncate">{t.titulo}</h4>
+                        <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-0.5">{t.autorNombre} · {new Date(t.fechaCreacion).toLocaleString('es-ES')}</p>
+                      </div>
                     </div>
-                    <p className="mt-1 text-xs text-gray-400">{t.autorNombre} - {new Date(t.fechaCreacion).toLocaleString('es-ES')} - {t.totalRespuestas} respuestas</p>
+                    <div className="flex items-center gap-4 pl-14 md:pl-0">
+                      <div className="text-right">
+                        <p className="text-xs font-bold text-navy-900 dark:text-white">{t.totalRespuestas}</p>
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">respuestas</p>
+                      </div>
+                      <div className="w-8 h-8 rounded-lg bg-gray-50 dark:bg-navy-900 flex items-center justify-center text-gray-400 group-hover:bg-sky-500 group-hover:text-white transition-all">
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" /></svg>
+                      </div>
+                    </div>
                   </div>
                 );
               })}
@@ -1451,103 +1634,136 @@ export default function AsignaturaDetailPage() {
 
       {/* ===== FORO TEMA DETAIL ===== */}
       {tab === 'foro' && selectedTema && (
-        <div>
-          <button onClick={function () { setSelectedTema(null); }} className="mb-4 text-sm text-indigo-600 hover:text-indigo-500">&lt;- Volver al foro</button>
-          <div className="mb-4 rounded-xl bg-white p-5 shadow-sm">
-            <h3 className="text-lg font-semibold text-gray-900">{selectedTema.fijado ? '[PIN] ' : ''}{selectedTema.titulo}</h3>
-            <p className="text-xs text-gray-400">{selectedTema.autorNombre} - {new Date(selectedTema.fechaCreacion).toLocaleString('es-ES')}</p>
-            <p className="mt-3 text-sm text-gray-700 whitespace-pre-wrap">{selectedTema.contenido}</p>
+        <div className="animate-in fade-in slide-in-from-left-4 duration-300">
+          <button onClick={function () { setSelectedTema(null); }} className="mb-6 flex items-center gap-2 text-xs font-bold text-sky-500 hover:text-sky-600 transition-colors bg-sky-50 dark:bg-sky-900/20 px-4 py-2 rounded-xl border border-sky-100 dark:border-sky-900/50">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            Volver al foro
+          </button>
+          <div className="mb-8 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 rounded-full bg-navy-50 dark:bg-navy-900 flex items-center justify-center text-xl shadow-inner">👤</div>
+              <div>
+                <h3 className="text-xl font-bold text-navy-900 dark:text-white">{selectedTema.titulo}</h3>
+                <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">{selectedTema.autorNombre} · {new Date(selectedTema.fechaCreacion).toLocaleString('es-ES')}</p>
+              </div>
+            </div>
+            <p className="text-sm text-navy-900 dark:text-gray-300 leading-relaxed whitespace-pre-wrap border-t border-gray-50 dark:border-navy-900/50 pt-6">{selectedTema.contenido}</p>
           </div>
 
-          <h4 className="mb-3 font-semibold text-gray-900">Respuestas ({selectedTema.respuestas ? selectedTema.respuestas.length : 0})</h4>
+          <div className="mb-6 flex items-center gap-3">
+            <h4 className="text-lg font-bold text-navy-900 dark:text-white">Respuestas</h4>
+            <span className="bg-sky-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{selectedTema.respuestas ? selectedTema.respuestas.length : 0}</span>
+          </div>
 
-          {selectedTema.respuestas && selectedTema.respuestas.map(function (r: ForoRespuesta) {
-            return (
-              <div key={r.id} className="mb-2 rounded-lg bg-gray-50 p-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-gray-900">{r.autorNombre}</p>
-                  <p className="text-xs text-gray-400">{new Date(r.fechaCreacion).toLocaleString('es-ES')}</p>
+          <div className="space-y-4 mb-8">
+            {selectedTema.respuestas && selectedTema.respuestas.map(function (r: ForoRespuesta) {
+              return (
+                <div key={r.id} className="rounded-xl bg-gray-50 dark:bg-navy-900/30 p-5 border border-transparent dark:border-navy-900 transition-colors">
+                  <div className="flex items-center justify-between mb-3">
+                    <p className="text-xs font-bold text-navy-900 dark:text-white">{r.autorNombre}</p>
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{new Date(r.fechaCreacion).toLocaleString('es-ES')}</p>
+                  </div>
+                  <p className="text-sm text-navy-900 dark:text-gray-400 whitespace-pre-wrap leading-relaxed">{r.contenido}</p>
                 </div>
-                <p className="mt-1 text-sm text-gray-600 whitespace-pre-wrap">{r.contenido}</p>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
 
-          <form onSubmit={handleCreateRespuesta} className="mt-4 space-y-3 rounded-xl bg-white p-5 shadow-sm">
-            <textarea value={respuestaForm} onChange={function (e) { setRespuestaForm(e.target.value); }} placeholder="Escribe tu respuesta..." rows={3} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-            <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Responder</button>
+          <form onSubmit={handleCreateRespuesta} className="space-y-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
+            <textarea value={respuestaForm} onChange={function (e) { setRespuestaForm(e.target.value); }} placeholder="Escribe tu aportación..." rows={3} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+            <button type="submit" className="w-full md:w-auto rounded-xl bg-sky-500 px-8 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Enviar respuesta</button>
           </form>
         </div>
       )}
 
       {/* ===== GRUPOS TAB ===== */}
       {tab === 'grupos' && (
-        <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Grupos de la asignatura</h3>
-            {canManageContent && <button onClick={function () { setShowGrupoForm(!showGrupoForm); }} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">{showGrupoForm ? 'Cancelar' : '+ Nuevo grupo'}</button>}
+        <div className="animate-in fade-in duration-300">
+          <div className="mb-6 flex items-center justify-between">
+            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Grupos de trabajo</h3>
+            {canManageContent && (
+              <button
+                onClick={function () { setShowGrupoForm(!showGrupoForm); }}
+                className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5"
+              >
+                {showGrupoForm ? 'Cancelar' : '+ Nuevo grupo'}
+              </button>
+            )}
           </div>
           {showGrupoForm && (
-            <form onSubmit={handleCreateGrupo} className="mb-4 space-y-3 rounded-xl bg-white p-5 shadow-sm">
-              <input type="text" value={grupoForm.nombre} onChange={function (e) { setGrupoForm(Object.assign({}, grupoForm, { nombre: e.target.value })); }} placeholder="Nombre del grupo" required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <select value={grupoForm.tipo} onChange={function (e) { setGrupoForm(Object.assign({}, grupoForm, { tipo: e.target.value })); }} className="rounded-lg border border-gray-300 px-3 py-2">
-                <option value="TEORIA">Teoria</option>
-                <option value="PRACTICA">Practica</option>
-              </select>
-
-              <div className="flex items-center gap-2 px-1">
-                <input
-                  type="checkbox"
-                  id="inscribible-check"
-                  checked={grupoForm.inscribible}
-                  onChange={function (e) { setGrupoForm(Object.assign({}, grupoForm, { inscribible: e.target.checked })); }}
-                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                />
-                <label htmlFor="inscribible-check" className="text-sm text-gray-700">Libre acceso (estudiantes pueden apuntarse solos)</label>
+            <form onSubmit={handleCreateGrupo} className="mb-8 space-y-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors animate-in fade-in slide-in-from-top-4">
+              <input type="text" value={grupoForm.nombre} onChange={function (e) { setGrupoForm(Object.assign({}, grupoForm, { nombre: e.target.value })); }} placeholder="Nombre del equipo o grupo..." required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">Tipo de Grupo</label>
+                  <select value={grupoForm.tipo} onChange={function (e) { setGrupoForm(Object.assign({}, grupoForm, { tipo: e.target.value })); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all">
+                    <option value="TEORIA">Sesión de Teoría</option>
+                    <option value="PRACTICA">Sesión de Prácticas</option>
+                  </select>
+                </div>
+                <div className="flex items-center gap-3 pt-6 px-1">
+                  <input
+                    type="checkbox"
+                    id="inscribible-check"
+                    checked={grupoForm.inscribible}
+                    onChange={function (e) { setGrupoForm(Object.assign({}, grupoForm, { inscribible: e.target.checked })); }}
+                    className="rounded border-gray-300 text-sky-500 focus:ring-sky-500"
+                  />
+                  <label htmlFor="inscribible-check" className="text-sm font-bold text-navy-900 dark:text-gray-300">Permitir autoinscripción</label>
+                </div>
               </div>
-              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Crear grupo</button>
+              <button type="submit" className="w-full md:w-auto rounded-xl bg-sky-500 px-8 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Crear grupo</button>
             </form>
           )}
           {grupos.length === 0 ? (
-            <p className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">No hay grupos creados</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">👥</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">No se han creado grupos para esta asignatura</p>
+            </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               {grupos.map(function (g) {
                 var isMember = meId !== null && g.miembroIds && g.miembroIds.indexOf(meId) !== -1;
                 return (
-                  <div key={g.id} className={'rounded-xl bg-white p-5 shadow-sm' + (g.inscribible ? ' border-l-4 border-green-400' : '')}>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h4 className="font-semibold text-gray-900">{g.nombre}</h4>
-                        <span className={'mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium ' + (g.tipo === 'TEORIA' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700')}>{g.tipo === 'TEORIA' ? 'Teoria' : 'Practica'}</span>
-                        {g.inscribible && <span className="ml-1 inline-block rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">Libre acceso</span>}
-                        {!g.inscribible && <span className="ml-1 inline-block rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">Restringido</span>}
+                  <div key={g.id} className={'relative rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-sm border border-gray-100 dark:border-navy-900 transition-all hover:shadow-md ' + (isMember ? 'ring-2 ring-sky-500/20 border-sky-100 dark:border-navy-800' : '')}>
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                          <h4 className="font-bold text-navy-900 dark:text-white truncate" title={g.nombre}>{g.nombre}</h4>
+                          <span className={'rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ' + (g.tipo === 'TEORIA' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' : 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400')}>{g.tipo === 'TEORIA' ? 'Teoría' : 'Práctica'}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={'w-2 h-2 rounded-full ' + (g.inscribible ? 'bg-green-500' : 'bg-gray-300 dark:bg-navy-800')}></span>
+                          <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">{g.inscribible ? 'Inscripción abierta' : 'Inscripción cerrada'}</p>
+                        </div>
                       </div>
-                      <div className="flex flex-col items-end gap-1">
-                        {canManageContent && (
-                          <button onClick={function () { gruposApi.toggleInscribible(g.id).then(loadGrupos); }} className={'rounded px-2 py-1 text-xs transition ' + (g.inscribible ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-green-50 text-green-600 hover:bg-green-100')}>
-                            {g.inscribible ? 'Cambiar a Restringido' : 'Cambiar a Libre acceso'}
-                          </button>
-                        )}
-                        {canManageContent && <button onClick={function () { gruposApi.delete(g.id).then(loadGrupos); }} className="text-xs text-red-500 hover:text-red-700">Eliminar</button>}
+                      <div className="flex-shrink-0 flex items-center gap-1 bg-navy-50 dark:bg-navy-900 px-2.5 py-1.5 rounded-lg border border-navy-100 dark:border-navy-800">
+                        <span className="text-xs font-bold text-navy-900 dark:text-white">{g.miembroIds ? g.miembroIds.length : 0}</span>
+                        <svg className="w-3.5 h-3.5 text-sky-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a7 7 0 00-7 7v1h11v-1a7 7 0 00-7-7z" /></svg>
                       </div>
                     </div>
-                    <p className="mt-2 text-xs text-gray-400">{g.miembroIds ? g.miembroIds.length : 0} miembros</p>
-                    {/* Student self-enrollment */}
-                    {isEstudiante && g.inscribible && !isMember && (
-                      <button onClick={function () { gruposApi.selfEnrol(g.id).then(loadGrupos).catch(function (err) { alert(err.response && err.response.data && err.response.data.message || 'Error al inscribirse'); }); }} className="mt-2 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-green-700 transition">
-                        Inscribirse
-                      </button>
-                    )}
-                    {isEstudiante && isMember && (
-                      <div className="mt-2 flex items-center gap-2">
-                        <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700">Inscrito</span>
-                        <button onClick={function () { gruposApi.selfUnenrol(g.id).then(loadGrupos); }} className="text-xs text-red-500 hover:text-red-700">Desinscribirse</button>
+
+                    <div className="mt-6 flex items-center justify-between gap-2 border-t border-gray-50 dark:border-navy-900/50 pt-4">
+                      <div className="flex items-center gap-2">
+                        {isMember && <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-widest flex items-center gap-1"><svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg> Mi equipo</span>}
+                        {isEstudiante && g.inscribible && !isMember && (
+                          <button onClick={function () { gruposApi.selfEnrol(g.id).then(loadGrupos).catch(function (err) { alert(err.response?.data?.message || 'Error al inscribirse'); }); }} className="rounded-xl bg-sky-500 px-4 py-1.5 text-[11px] font-bold text-white hover:bg-sky-600 transition-all">Unirme</button>
+                        )}
+                        {isEstudiante && isMember && (
+                          <button onClick={function () { if(confirm('¿Abandonar este grupo?')) gruposApi.selfUnenrol(g.id).then(loadGrupos); }} className="text-[11px] font-bold text-red-500 hover:text-red-600 transition-colors">Abandonar</button>
+                        )}
                       </div>
-                    )}
-                    {isEstudiante && !g.inscribible && !isMember && (
-                      <p className="mt-2 text-xs text-gray-400 italic">Acceso restringido: solo un profesor puede asignarte a este grupo</p>
-                    )}
+                      {canManageContent && (
+                        <div className="flex gap-2">
+                          <button onClick={function () { gruposApi.toggleInscribible(g.id).then(loadGrupos); }} className="p-1.5 rounded-lg text-gray-400 hover:text-sky-500 hover:bg-sky-50 dark:hover:bg-sky-900/10 transition-all border border-transparent hover:border-sky-100" title="Alternar inscripción">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+                          </button>
+                          <button onClick={function () { if(confirm('¿Eliminar este grupo?')) gruposApi.delete(g.id).then(loadGrupos); }} className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 transition-all border border-transparent hover:border-red-100" title="Eliminar grupo">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 );
               })}
@@ -1558,29 +1774,37 @@ export default function AsignaturaDetailPage() {
 
       {/* ===== CALIFICACIONES TAB ===== */}
       {tab === 'calificaciones' && (
-        <div>
-          <h3 className="mb-4 text-lg font-semibold text-gray-900">Mis calificaciones</h3>
+        <div className="animate-in fade-in duration-300">
+          <div className="mb-6 flex items-center justify-between">
+            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Panel de Calificaciones</h3>
+          </div>
+          
           {misEntregas.filter(function (e) { return e.calificacion !== null; }).length === 0 ? (
-            <p className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">No hay calificaciones disponibles</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 mb-8 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">🏆</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">Aún no tienes calificaciones registradas</p>
+            </div>
           ) : (
-            <div className="overflow-hidden rounded-xl bg-white shadow-sm">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+            <div className="mb-10 overflow-hidden rounded-2xl bg-white dark:bg-navy-950 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
+              <table className="min-w-full divide-y divide-gray-200 dark:divide-navy-900">
+                <thead className="bg-navy-50 dark:bg-navy-900/50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Tarea</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Fecha entrega</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Calificacion</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Comentario</th>
+                    <th className="px-6 py-4 text-left text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Tarea / Actividad</th>
+                    <th className="px-6 py-4 text-left text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Fecha</th>
+                    <th className="px-6 py-4 text-left text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Nota</th>
+                    <th className="px-6 py-4 text-left text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Feedback</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody className="divide-y divide-gray-200 dark:divide-navy-900">
                   {misEntregas.filter(function (e) { return e.calificacion !== null; }).map(function (en) {
                     return (
-                      <tr key={en.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 text-sm font-medium text-gray-900">{en.tareaTitulo}</td>
-                        <td className="px-4 py-3 text-sm text-gray-500">{new Date(en.fechaEntrega).toLocaleDateString('es-ES')}</td>
-                        <td className="px-4 py-3 text-sm font-semibold text-indigo-600">{en.calificacion}</td>
-                        <td className="px-4 py-3 text-sm text-gray-500">{en.comentarioProfesor || '-'}</td>
+                      <tr key={en.id} className="hover:bg-sky-50/30 dark:hover:bg-sky-900/10 transition-colors">
+                        <td className="px-6 py-4 text-sm font-bold text-navy-900 dark:text-white">{en.tareaTitulo}</td>
+                        <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 font-medium">{new Date(en.fechaEntrega).toLocaleDateString('es-ES')}</td>
+                        <td className="px-6 py-4">
+                          <span className="inline-flex items-center justify-center min-w-[3rem] px-2 py-1 rounded-lg bg-sky-500 text-white font-bold text-sm shadow-sm shadow-sky-500/20">{en.calificacion}</span>
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400 max-w-xs">{en.comentarioProfesor || <span className="italic opacity-50">Sin comentarios</span>}</td>
                       </tr>
                     );
                   })}
@@ -1590,84 +1814,96 @@ export default function AsignaturaDetailPage() {
           )}
 
           {/* ===== VALORACIONES DE PROFESORES (ANONIMAS) ===== */}
-          <div className="mt-8 flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Valoraciones de profesores</h3>
+          <div className="mt-12 mb-8 flex items-center justify-between">
+            <div>
+              <h3 className="text-xl font-bold text-navy-900 dark:text-white">Flash-Feedback de Profesores</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Comparte tu opinión de forma 100% anónima para ayudar a mejorar el curso</p>
+            </div>
             {isEstudiante && (
-              <button onClick={function () { setShowValForm(!showValForm); setValError(''); }} className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600 transition">
+              <button onClick={function () { setShowValForm(!showValForm); setValError(''); }} className="rounded-xl bg-teal-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-teal-500/20 hover:bg-teal-600 transition-all transform hover:-translate-y-0.5">
                 {showValForm ? 'Cancelar' : '+ Valorar profesor'}
               </button>
             )}
           </div>
 
           {showValForm && isEstudiante && (
-            <form onSubmit={handleCreateValoracion} className="mb-6 space-y-4 rounded-xl bg-white p-6 shadow-sm border border-amber-100">
-              <div className="flex items-center gap-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-700">
-                <span>&#128274;</span>
-                <span>Tu valoracion es <strong>anonima</strong>. Solo los estudiantes matriculados pueden valorar.</span>
+            <form onSubmit={handleCreateValoracion} className="mb-8 space-y-6 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-xl border border-teal-100 dark:border-navy-900 transition-colors animate-in zoom-in-95 duration-200">
+              <div className="flex items-center gap-3 rounded-xl bg-teal-50 dark:bg-teal-900/10 p-4 text-sm text-teal-700 dark:text-teal-400 border border-teal-100 dark:border-teal-900/20 font-medium">
+                <span className="text-xl">🔒</span>
+                <span>Tu valoración es estricatmente <strong>anónima</strong>. Solo estudiantes matriculados pueden participar.</span>
               </div>
 
               {valError && (
-                <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700 border border-red-200">{valError}</div>
+                <div className="rounded-xl bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900/30 font-bold">{valError}</div>
               )}
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Profesor a valorar</label>
-                <select value={valForm.profesorId} onChange={function (e) { setValForm(Object.assign({}, valForm, { profesorId: Number(e.target.value) })); }} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                  <option value={0} disabled>Seleccionar profesor...</option>
-                  {asignatura && asignatura.profesorIds && asignatura.profesorIds.map(function (pid) {
-                    return <option key={pid} value={pid}>{'Profesor #' + pid}</option>;
-                  })}
-                </select>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Profesor a valorar</label>
+                    <select value={valForm.profesorId} onChange={function (e) { setValForm(Object.assign({}, valForm, { profesorId: Number(e.target.value) })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all">
+                      <option value={0} disabled>Seleccionar docente...</option>
+                      {asignatura?.profesorIds.map(function (pid) {
+                        return <option key={pid} value={pid}>{'Profesor #' + pid}</option>;
+                      })}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Tu calificación: <span className="text-teal-500 dark:text-teal-400 ml-2">{renderStars(valForm.puntuacion)}</span></label>
+                    <input type="range" min={1} max={5} value={valForm.puntuacion} onChange={function (e) { setValForm(Object.assign({}, valForm, { puntuacion: Number(e.target.value) })); }} className="w-full h-2 bg-gray-200 dark:bg-navy-900 rounded-lg appearance-none cursor-pointer accent-teal-500" />
+                    <div className="flex justify-between text-[10px] font-bold text-gray-400 mt-1 uppercase tracking-tighter"><span>Mejorable</span><span>Excelente</span></div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Comentarios generales</label>
+                    <textarea value={valForm.comentario} onChange={function (e) { setValForm(Object.assign({}, valForm, { comentario: e.target.value })); }} rows={3} placeholder="Describe tu experiencia..." className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all font-medium text-sm" />
+                  </div>
+                </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Puntuacion: <span className="text-amber-500">{renderStars(valForm.puntuacion)}</span> ({valForm.puntuacion}/5)</label>
-                <input type="range" min={1} max={5} value={valForm.puntuacion} onChange={function (e) { setValForm(Object.assign({}, valForm, { puntuacion: Number(e.target.value) })); }} className="w-full accent-amber-500" />
+                <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Propuestas de mejora (Opcional)</label>
+                <textarea value={valForm.puntosMejora} onChange={function (e) { setValForm(Object.assign({}, valForm, { puntosMejora: e.target.value })); }} rows={2} placeholder="Sugerencias constructivas sobre metodología, materiales..." className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all font-medium text-sm" />
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Comentario</label>
-                <textarea value={valForm.comentario} onChange={function (e) { setValForm(Object.assign({}, valForm, { comentario: e.target.value })); }} rows={3} placeholder="Describe tu experiencia de forma constructiva..." className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-4 border-t border-gray-100 dark:border-navy-900">
+                <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest italic">
+                  <span>⚠️</span> Los envíos pasan por un filtro ético automático
+                </div>
+                <button type="submit" disabled={valSaving} className="w-full md:w-auto rounded-xl bg-sky-500 px-8 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 disabled:opacity-50 transition-all transform hover:-translate-y-0.5">
+                  {valSaving ? 'Enviando...' : 'Enviar valoración anónima'}
+                </button>
               </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Puntos de mejora</label>
-                <textarea value={valForm.puntosMejora} onChange={function (e) { setValForm(Object.assign({}, valForm, { puntosMejora: e.target.value })); }} rows={3} placeholder="Sugiere aspectos concretos a mejorar (metodologia, materiales, comunicacion...)" className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              </div>
-
-              <div className="flex items-center gap-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-700">
-                <span>&#9888;&#65039;</span>
-                <span>Los comentarios son revisados por IA. No se permiten insultos ni ataques personales.</span>
-              </div>
-
-              <button type="submit" disabled={valSaving} className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600 disabled:opacity-50 transition">
-                {valSaving ? 'Enviando...' : 'Enviar valoracion anonima'}
-              </button>
             </form>
           )}
 
           {valoraciones.length === 0 ? (
-            <p className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">No hay valoraciones de profesores</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">⭐️</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">Aún no hay valoraciones públicas para el cuerpo docente</p>
+            </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {valoraciones.map(function (v) {
                 return (
-                  <div key={v.id} className="rounded-xl bg-white p-4 shadow-sm border border-gray-100">
-                    <div className="flex items-start justify-between mb-2">
+                  <div key={v.id} className="group rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-sm border border-gray-100 dark:border-navy-900 transition-all hover:shadow-lg hover:-translate-y-1">
+                    <div className="flex items-start justify-between mb-4">
                       <div>
-                        <p className="font-semibold text-gray-900">{v.profesorNombre}</p>
-                        <p className="text-xs text-gray-400">{v.fechaCreacion ? new Date(v.fechaCreacion).toLocaleDateString('es-ES') : ''}</p>
+                        <p className="font-bold text-navy-900 dark:text-white">{v.profesorNombre}</p>
+                        <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-0.5">{v.fechaCreacion ? new Date(v.fechaCreacion).toLocaleDateString('es-ES') : ''}</p>
                       </div>
-                      <span className="text-amber-400">{renderStars(v.puntuacion)}</span>
+                      <span className="text-teal-500 bg-teal-50 dark:bg-teal-900/20 px-2 py-0.5 rounded-lg text-sm">{renderStars(v.puntuacion)}</span>
                     </div>
-                    {v.comentario && <p className="text-sm text-gray-600 mb-2">{v.comentario}</p>}
+                    {v.comentario && <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed italic mb-4">"{v.comentario}"</p>}
                     {v.puntosMejora && (
-                      <div className="rounded-lg bg-amber-50 p-2 mb-2">
-                        <p className="text-xs font-medium text-amber-700 mb-0.5">Puntos de mejora:</p>
-                        <p className="text-xs text-amber-600">{v.puntosMejora}</p>
+                      <div className="rounded-xl bg-navy-50 dark:bg-navy-900/50 p-3 mb-2 border border-navy-100 dark:border-navy-800">
+                        <p className="text-[10px] font-extrabold text-teal-600 dark:text-teal-400 uppercase tracking-widest mb-1.5 flex items-center gap-1.5"><svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg> Sugerencia de mejora</p>
+                        <p className="text-xs text-navy-900 dark:text-gray-300 font-medium">{v.puntosMejora}</p>
                       </div>
                     )}
-                    <p className="text-xs text-gray-400 italic border-t border-gray-100 pt-2">Valoracion anonima</p>
                   </div>
                 );
               })}
@@ -1678,39 +1914,51 @@ export default function AsignaturaDetailPage() {
 
       {/* ===== ASISTENCIA TAB ===== */}
       {tab === 'asistencia' && (
-        <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Control de asistencia</h3>
+        <div className="animate-in fade-in duration-300">
+          <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-xl font-bold text-navy-900 dark:text-white">Panel de Asistencia</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Registro cronológico de participación en clase</p>
+            </div>
             {canManageContent && (
-              <div className="flex items-center gap-2">
-                <input type="date" value={asistenciaFecha} onChange={function (e) { setAsistenciaFecha(e.target.value); }} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+              <div className="flex items-center gap-3 bg-white dark:bg-navy-950 p-2 rounded-xl shadow-sm border border-gray-100 dark:border-navy-900">
+                <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest pl-2">Fecha de Sesión</label>
+                <input type="date" value={asistenciaFecha} onChange={function (e) { setAsistenciaFecha(e.target.value); }} className="rounded-lg border-none bg-navy-50 dark:bg-navy-900 px-3 py-1.5 text-sm font-bold text-navy-900 dark:text-white focus:ring-2 focus:ring-sky-500" />
               </div>
             )}
           </div>
 
           {canManageContent && asignatura && asignatura.estudianteIds && asignatura.estudianteIds.length > 0 ? (
-            <div className="rounded-xl bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
-              <table className="w-full">
-                <thead className="bg-gray-50 dark:bg-gray-700">
+            <div className="rounded-2xl bg-white dark:bg-navy-950 shadow-lg border border-gray-100 dark:border-navy-900 overflow-hidden transition-colors">
+              <table className="w-full divide-y divide-gray-200 dark:divide-navy-900">
+                <thead className="bg-navy-50 dark:bg-navy-900/50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300">Estudiante</th>
-                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-300">Estado</th>
+                    <th className="px-6 py-4 text-left text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Estudiante</th>
+                    <th className="px-6 py-4 text-center text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Control de Estado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                <tbody className="divide-y divide-gray-200 dark:divide-navy-900">
                   {asignatura.estudianteIds.map(function (estId) {
                     var registro = asistenciaList.find(function (a) { return a.estudianteId === estId && a.fecha === asistenciaFecha; });
                     var estadoActual = registro ? registro.estado : '';
                     return (
-                      <tr key={estId} className="hover:bg-gray-50 dark:hover:bg-gray-700">
-                        <td className="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white">{registro ? registro.estudianteNombre : 'Estudiante #' + estId}</td>
-                        <td className="px-4 py-3">
-                          <div className="flex justify-center gap-1">
-                            {['PRESENTE', 'AUSENTE', 'TARDANZA', 'JUSTIFICADO'].map(function (est) {
-                              var colors: Record<string, string> = { PRESENTE: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300', AUSENTE: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300', TARDANZA: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300', JUSTIFICADO: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' };
-                              var labels: Record<string, string> = { PRESENTE: 'P', AUSENTE: 'A', TARDANZA: 'T', JUSTIFICADO: 'J' };
+                      <tr key={estId} className="hover:bg-sky-50/30 dark:hover:bg-sky-900/10 transition-colors">
+                        <td className="px-6 py-4 text-sm font-bold text-navy-900 dark:text-white">{registro ? registro.estudianteNombre : 'Estudiante #' + estId}</td>
+                        <td className="px-6 py-4">
+                          <div className="flex justify-center gap-1.5">
+                            {(['PRESENTE', 'AUSENTE', 'TARDANZA', 'JUSTIFICADO'] as const).map(function (est) {
+                              var config: Record<string, { color: string, label: string }> = { 
+                                PRESENTE: { color: 'bg-green-500 shadow-green-500/20', label: 'Presente' }, 
+                                AUSENTE: { color: 'bg-red-500 shadow-red-500/20', label: 'Ausente' }, 
+                                TARDANZA: { color: 'bg-amber-500 shadow-amber-500/20', label: 'Tarde' }, 
+                                JUSTIFICADO: { color: 'bg-sky-500 shadow-sky-500/20', label: 'Justificado' } 
+                              };
+                              const isActive = estadoActual === est;
                               return (
-                                <button key={est} onClick={function () { handleRegistrarAsistencia(estId, est); }} className={'rounded-md px-2 py-1 text-xs font-medium transition ' + (estadoActual === est ? colors[est] + ' ring-2 ring-indigo-500' : 'bg-gray-100 text-gray-400 hover:bg-gray-200 dark:bg-gray-600 dark:text-gray-400')} title={est}>{labels[est]}</button>
+                                <button key={est} onClick={function () { handleRegistrarAsistencia(estId, est); }} className={'h-8 min-w-[32px] md:px-3 text-[10px] font-bold rounded-lg transition-all ' + (isActive ? config[est].color + ' text-white shadow-lg' : 'bg-gray-100 dark:bg-navy-900 text-gray-400 dark:text-gray-500 hover:bg-gray-200 dark:hover:bg-navy-800')} title={config[est].label}>
+                                  <span className="md:hidden">{config[est].label[0]}</span>
+                                  <span className="hidden md:inline">{config[est].label}</span>
+                                </button>
                               );
                             })}
                           </div>
@@ -1722,8 +1970,8 @@ export default function AsignaturaDetailPage() {
               </table>
             </div>
           ) : isEstudiante ? (
-            <div>
-              <div className="grid grid-cols-4 gap-3 mb-6">
+            <div className="animate-in fade-in duration-500">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                 {(function () {
                   var miAsistencia = asistenciaList.filter(function (a) { return a.estudianteId === meId; });
                   var total = miAsistencia.length;
@@ -1731,40 +1979,48 @@ export default function AsignaturaDetailPage() {
                   var ausentes = miAsistencia.filter(function (a) { return a.estado === 'AUSENTE'; }).length;
                   var tardanzas = miAsistencia.filter(function (a) { return a.estado === 'TARDANZA'; }).length;
                   return [
-                    { label: 'Total clases', value: total, color: 'bg-indigo-100 text-indigo-700' },
-                    { label: 'Presente', value: presentes, color: 'bg-green-100 text-green-700' },
-                    { label: 'Ausente', value: ausentes, color: 'bg-red-100 text-red-700' },
-                    { label: 'Tardanza', value: tardanzas, color: 'bg-yellow-100 text-yellow-700' },
+                    { label: 'Sesiones Totales', value: total, color: 'text-navy-900 dark:text-white', bg: 'bg-white dark:bg-navy-950' },
+                    { label: 'Asistencias', value: presentes, color: 'text-green-600 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20' },
+                    { label: 'Faltas', value: ausentes, color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20' },
+                    { label: 'Tardanzas', value: tardanzas, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/20' },
                   ].map(function (s) {
                     return (
-                      <div key={s.label} className="rounded-xl bg-white dark:bg-gray-800 p-4 shadow-sm text-center">
-                        <p className={'text-2xl font-bold ' + s.color}>{s.value}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{s.label}</p>
+                      <div key={s.label} className={'rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-navy-900 transition-all ' + s.bg}>
+                        <p className={'text-3xl font-black mb-1 ' + s.color}>{s.value}</p>
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{s.label}</p>
                       </div>
                     );
                   });
                 })()}
               </div>
               {asistenciaList.filter(function (a) { return a.estudianteId === meId; }).length === 0 ? (
-                <p className="rounded-xl bg-white dark:bg-gray-800 p-8 text-center text-gray-500 shadow-sm">No hay registros de asistencia</p>
+                <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+                  <div className="text-4xl mb-4 opacity-30">📅</div>
+                  <p className="text-gray-500 dark:text-gray-400 font-medium">Tu historial de asistencia está vacío por ahora</p>
+                </div>
               ) : (
-                <div className="rounded-xl bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
-                  <table className="w-full">
-                    <thead className="bg-gray-50 dark:bg-gray-700">
+                <div className="rounded-2xl bg-white dark:bg-navy-950 shadow-lg border border-gray-100 dark:border-navy-900 overflow-hidden transition-colors">
+                  <table className="w-full divide-y divide-gray-200 dark:divide-navy-900">
+                    <thead className="bg-navy-50 dark:bg-navy-900/50">
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300">Fecha</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300">Estado</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300">Observacion</th>
+                        <th className="px-6 py-4 text-left text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Fecha</th>
+                        <th className="px-6 py-4 text-left text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Estado de Asistencia</th>
+                        <th className="px-6 py-4 text-left text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Observaciones</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                    <tbody className="divide-y divide-gray-200 dark:divide-navy-900">
                       {asistenciaList.filter(function (a) { return a.estudianteId === meId; }).map(function (a) {
-                        var estadoColors: Record<string, string> = { PRESENTE: 'bg-green-100 text-green-700', AUSENTE: 'bg-red-100 text-red-700', TARDANZA: 'bg-yellow-100 text-yellow-700', JUSTIFICADO: 'bg-blue-100 text-blue-700' };
+                        var config: Record<string, string> = { 
+                          PRESENTE: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400', 
+                          AUSENTE: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400', 
+                          TARDANZA: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400', 
+                          JUSTIFICADO: 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400' 
+                        };
                         return (
-                          <tr key={a.id}>
-                            <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{a.fecha}</td>
-                            <td className="px-4 py-3"><span className={'rounded-full px-2 py-0.5 text-xs font-medium ' + (estadoColors[a.estado] || '')}>{a.estado}</span></td>
-                            <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">{a.observacion || '-'}</td>
+                          <tr key={a.id} className="hover:bg-sky-50/30 dark:hover:bg-sky-900/10 transition-colors">
+                            <td className="px-6 py-4 text-sm font-bold text-navy-900 dark:text-white">{a.fecha}</td>
+                            <td className="px-6 py-4"><span className={'rounded-lg px-3 py-1 text-[10px] font-bold uppercase tracking-wider ' + (config[a.estado] || '')}>{a.estado}</span></td>
+                            <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400 italic">{a.observacion || <span className="opacity-30">-</span>}</td>
                           </tr>
                         );
                       })}
@@ -1774,165 +2030,226 @@ export default function AsignaturaDetailPage() {
               )}
             </div>
           ) : (
-            <p className="rounded-xl bg-white dark:bg-gray-800 p-8 text-center text-gray-500 shadow-sm">No hay datos de asistencia</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">📊</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">No se han registrado datos de asistencia disponibles</p>
+            </div>
           )}
         </div>
       )}
 
       {/* ===== PROGRESO TAB ===== */}
       {tab === 'progreso' && (
-        <div>
-          <h3 className="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Seguimiento de progreso</h3>
-          {progreso ? (
-            <div className="space-y-6">
-              {/* Overall progress bar */}
-              <div className="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Progreso general</span>
-                  <span className="text-sm font-bold text-indigo-600">{progreso.porcentajeProgreso.toFixed(0)}%</span>
+        <div className="animate-in fade-in duration-300">
+          <div className="mb-8">
+            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Seguimiento Académico</h3>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Analítica de rendimiento y participación</p>
+          </div>
+
+          {!progreso ? (
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">📈</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">No hay suficientes datos para generar un informe de progreso</p>
+            </div>
+          ) : (
+            <div className="space-y-8">
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-all hover:shadow-xl">
+                  <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 text-center md:text-left">Tareas Totales</p>
+                  <p className="text-4xl font-black text-navy-900 dark:text-white text-center md:text-left">{progreso.totalTareas}</p>
                 </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4">
-                  <div className="bg-indigo-600 h-4 rounded-full transition-all" style={{ width: progreso.porcentajeProgreso + '%' }}></div>
+                <div className="rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-all hover:shadow-xl">
+                  <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 text-center md:text-left">Tareas Entregadas</p>
+                  <p className="text-4xl font-black text-sky-500 text-center md:text-left">{progreso.tareasEntregadas}</p>
+                </div>
+                <div className="rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-all hover:shadow-xl">
+                  <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 text-center md:text-left">Nota Media</p>
+                  <p className="text-4xl font-black text-teal-500 text-center md:text-left">{progreso.promedioCalificaciones.toFixed(1)}</p>
+                </div>
+                <div className="rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-all hover:shadow-xl">
+                  <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 text-center md:text-left">Clases Asistidas</p>
+                  <p className="text-4xl font-black text-amber-500 text-center md:text-left">{progreso.clasesAsistidas}<span className="text-sm font-bold text-gray-400 ml-1">/{progreso.totalClases}</span></p>
                 </div>
               </div>
 
-              {/* Stats grid */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {[
-                  { label: 'Tareas totales', value: progreso.totalTareas, icon: '📝' },
-                  { label: 'Entregadas', value: progreso.tareasEntregadas, icon: '✅' },
-                  { label: 'Calificadas', value: progreso.tareasCalificadas, icon: '📊' },
-                  { label: 'Promedio', value: progreso.promedioCalificaciones.toFixed(1), icon: '⭐' },
-                ].map(function (s) {
-                  return (
-                    <div key={s.label} className="rounded-xl bg-white dark:bg-gray-800 p-4 shadow-sm text-center">
-                      <p className="text-2xl mb-1">{s.icon}</p>
-                      <p className="text-xl font-bold text-gray-900 dark:text-white">{s.value}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{s.label}</p>
+              <div className="rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
+                <div className="flex items-center justify-between mb-8">
+                  <div>
+                    <h4 className="text-lg font-bold text-navy-900 dark:text-white">Progreso de la Asignatura</h4>
+                    <p className="text-xs text-gray-400 uppercase font-black tracking-widest mt-1">Porcentaje de avance estimado</p>
+                  </div>
+                </div>
+
+                <div className="space-y-8">
+                  <div>
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="text-sm font-bold text-navy-900 dark:text-gray-300">Progreso General</span>
+                      <span className="text-xs font-black text-sky-500">{progreso.porcentajeProgreso.toFixed(0)}%</span>
                     </div>
-                  );
-                })}
-              </div>
-
-              {/* Attendance stats */}
-              <div className="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm">
-                <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Asistencia</h4>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-gray-600 dark:text-gray-400">{progreso.clasesAsistidas} de {progreso.totalClases} clases</span>
-                  <span className="text-sm font-bold text-green-600">{progreso.porcentajeAsistencia.toFixed(0)}%</span>
-                </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
-                  <div className={'h-3 rounded-full transition-all ' + (progreso.porcentajeAsistencia >= 80 ? 'bg-green-500' : progreso.porcentajeAsistencia >= 60 ? 'bg-yellow-500' : 'bg-red-500')} style={{ width: progreso.porcentajeAsistencia + '%' }}></div>
+                    <div className="h-3 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-navy-900 p-0.5">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-sky-500 to-teal-500 transition-all duration-1000 shadow-sm"
+                        style={{ width: progreso.porcentajeProgreso + '%' }}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="text-sm font-bold text-navy-900 dark:text-gray-300">Ratio de Asistencia</span>
+                      <span className="text-xs font-black text-amber-500">{progreso.porcentajeAsistencia.toFixed(0)}%</span>
+                    </div>
+                    <div className="h-3 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-navy-900 p-0.5">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-600 transition-all duration-1000 shadow-sm"
+                        style={{ width: progreso.porcentajeAsistencia + '%' }}
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-          ) : (
-            <p className="rounded-xl bg-white dark:bg-gray-800 p-8 text-center text-gray-500 shadow-sm">Cargando datos de progreso...</p>
           )}
         </div>
       )}
 
       {/* ===== RUBRICAS TAB ===== */}
       {tab === 'rubricas' && (
-        <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Rubricas de evaluacion</h3>
-            {canManageContent && <button onClick={function () { setShowRubricaForm(!showRubricaForm); }} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">{showRubricaForm ? 'Cancelar' : '+ Nueva rubrica'}</button>}
+        <div className="animate-in fade-in duration-300">
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <h3 className="text-xl font-bold text-navy-900 dark:text-white">Rúbricas de Evaluación</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Criterios objetivos para una calificación transparente</p>
+            </div>
+            {canManageContent && (
+              <button
+                onClick={function () { setShowRubricaForm(!showRubricaForm); }}
+                className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5"
+              >
+                {showRubricaForm ? 'Cancelar' : '+ Nueva rúbrica'}
+              </button>
+            )}
           </div>
 
           {showRubricaForm && canManageContent && (
-            <form onSubmit={handleCreateRubrica} className="mb-6 space-y-4 rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre</label>
-                <input type="text" value={rubricaForm.nombre} onChange={function (e) { setRubricaForm(Object.assign({}, rubricaForm, { nombre: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Descripcion</label>
-                <textarea value={rubricaForm.descripcion} onChange={function (e) { setRubricaForm(Object.assign({}, rubricaForm, { descripcion: e.target.value })); }} rows={2} className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Tarea asociada</label>
-                <select value={rubricaForm.tareaId} onChange={function (e) { setRubricaForm(Object.assign({}, rubricaForm, { tareaId: Number(e.target.value) })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none">
-                  <option value={0} disabled>Seleccionar tarea...</option>
-                  {tareas.map(function (t) { return <option key={t.id} value={t.id}>{t.titulo}</option>; })}
-                </select>
-              </div>
-
-              {/* Criterios */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Criterios</label>
-                  <button type="button" onClick={addCriterio} className="rounded-lg bg-teal-600 px-2 py-1 text-xs font-medium text-white hover:bg-teal-700 transition">+ Criterio</button>
+            <form onSubmit={handleCreateRubrica} className="mb-8 space-y-6 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-xl border border-gray-100 dark:border-navy-900 transition-all animate-in slide-in-from-top-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Nombre de la Rúbrica</label>
+                    <input type="text" value={rubricaForm.nombre} onChange={function (e) { setRubricaForm(Object.assign({}, rubricaForm, { nombre: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Tarea Vinculada</label>
+                    <select value={rubricaForm.tareaId} onChange={function (e) { setRubricaForm(Object.assign({}, rubricaForm, { tareaId: Number(e.target.value) })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all">
+                      <option value={0} disabled>Seleccionar tarea asociada...</option>
+                      {tareas.map(function (t) { return <option key={t.id} value={t.id}>{t.titulo}</option>; })}
+                    </select>
+                  </div>
                 </div>
-                {rubricaForm.criterios.map(function (c, idx) {
-                  return (
-                    <div key={idx} className="mb-4 rounded-lg border border-gray-200 dark:border-gray-600 p-4 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Criterio {idx + 1}</span>
-                        <button type="button" onClick={function () { removeCriterio(idx); }} className="text-xs text-red-500 hover:text-red-700">Eliminar</button>
-                      </div>
-                      <input type="text" value={c.nombre} onChange={function (e) { updateCriterio(idx, 'nombre', e.target.value); }} placeholder="Nombre del criterio" className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-sm dark:bg-gray-700 dark:text-white" />
-                      <input type="number" value={c.puntuacionMaxima} onChange={function (e) { updateCriterio(idx, 'puntuacionMaxima', Number(e.target.value)); }} placeholder="Puntuacion maxima" className="w-32 rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-sm dark:bg-gray-700 dark:text-white" />
-                      <div className="grid grid-cols-2 gap-2">
-                        <input type="text" value={c.nivelExcelente} onChange={function (e) { updateCriterio(idx, 'nivelExcelente', e.target.value); }} placeholder="Nivel excelente" className="rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1 text-xs dark:bg-gray-700 dark:text-white" />
-                        <input type="text" value={c.nivelBueno} onChange={function (e) { updateCriterio(idx, 'nivelBueno', e.target.value); }} placeholder="Nivel bueno" className="rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1 text-xs dark:bg-gray-700 dark:text-white" />
-                        <input type="text" value={c.nivelSuficiente} onChange={function (e) { updateCriterio(idx, 'nivelSuficiente', e.target.value); }} placeholder="Nivel suficiente" className="rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1 text-xs dark:bg-gray-700 dark:text-white" />
-                        <input type="text" value={c.nivelInsuficiente} onChange={function (e) { updateCriterio(idx, 'nivelInsuficiente', e.target.value); }} placeholder="Nivel insuficiente" className="rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1 text-xs dark:bg-gray-700 dark:text-white" />
-                      </div>
-                    </div>
-                  );
-                })}
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Instrucciones o Detalles</label>
+                  <textarea value={rubricaForm.descripcion} onChange={function (e) { setRubricaForm(Object.assign({}, rubricaForm, { descripcion: e.target.value })); }} rows={4} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+                </div>
               </div>
 
-              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Crear rubrica</button>
+              {/* Criterios section */}
+              <div className="pt-6 border-t border-gray-100 dark:border-navy-900">
+                <div className="flex items-center justify-between mb-4">
+                  <h4 className="text-sm font-bold text-navy-900 dark:text-white uppercase tracking-widest">Dimensiones de Evaluación</h4>
+                  <button type="button" onClick={addCriterio} className="text-[10px] font-bold bg-navy-100 dark:bg-navy-900 text-sky-600 dark:text-sky-400 px-3 py-1.5 rounded-lg hover:bg-sky-500 hover:text-white transition-all">+ Añadir Dimensión</button>
+                </div>
+                
+                <div className="grid gap-4">
+                  {rubricaForm.criterios.map(function (c, idx) {
+                    return (
+                      <div key={idx} className="group relative rounded-2xl border border-gray-100 dark:border-navy-900 bg-gray-50/50 dark:bg-navy-900/30 p-6 transition-all hover:bg-white dark:hover:bg-navy-900 hover:shadow-md">
+                        <button type="button" onClick={function () { removeCriterio(idx); }} className="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors">
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                          <div className="md:col-span-3">
+                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-tighter mb-1 block">Título del Criterio</label>
+                            <input type="text" value={c.nombre} onChange={function (e) { updateCriterio(idx, 'nombre', e.target.value); }} placeholder="Ej: Calidad técnica, Ortografía..." className="w-full bg-transparent border-none p-0 text-sm font-bold text-navy-900 dark:text-white focus:ring-0 placeholder-gray-300" />
+                          </div>
+                          <div>
+                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-tighter mb-1 block">Peso (Pts)</label>
+                            <input type="number" value={c.puntuacionMaxima} onChange={function (e) { updateCriterio(idx, 'puntuacionMaxima', Number(e.target.value)); }} className="w-full bg-transparent border-none p-0 text-sm font-bold text-sky-500 focus:ring-0" />
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                          <input type="text" value={c.nivelExcelente} onChange={function (e) { updateCriterio(idx, 'nivelExcelente', e.target.value); }} placeholder="Excelente..." className="rounded-lg border border-gray-200 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-xs focus:border-green-500" />
+                          <input type="text" value={c.nivelBueno} onChange={function (e) { updateCriterio(idx, 'nivelBueno', e.target.value); }} placeholder="Bueno..." className="rounded-lg border border-gray-200 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-xs focus:border-sky-500" />
+                          <input type="text" value={c.nivelSuficiente} onChange={function (e) { updateCriterio(idx, 'nivelSuficiente', e.target.value); }} placeholder="Suficiente..." className="rounded-lg border border-gray-200 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-xs focus:border-amber-500" />
+                          <input type="text" value={c.nivelInsuficiente} onChange={function (e) { updateCriterio(idx, 'nivelInsuficiente', e.target.value); }} placeholder="Insuficiente..." className="rounded-lg border border-gray-200 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-xs focus:border-red-500" />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-4">
+                <button type="submit" className="rounded-xl bg-sky-500 px-8 py-3 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Finalizar y Crear Rúbrica</button>
+              </div>
             </form>
           )}
 
           {rubricasList.length === 0 ? (
-            <p className="rounded-xl bg-white dark:bg-gray-800 p-8 text-center text-gray-500 shadow-sm">No hay rubricas definidas</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">⚖️</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">No se han definido rúbricas para esta asignatura</p>
+            </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-6">
               {rubricasList.map(function (r) {
                 return (
-                  <div key={r.id} className="rounded-xl bg-white dark:bg-gray-800 p-5 shadow-sm">
-                    <div className="flex items-start justify-between mb-3">
+                  <div key={r.id} className="rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 transition-all">
+                    <div className="flex items-start justify-between mb-6">
                       <div>
-                        <h4 className="font-semibold text-gray-900 dark:text-white">{r.nombre}</h4>
-                        {r.tareaTitulo && <p className="text-xs text-indigo-500 mt-0.5">Tarea: {r.tareaTitulo}</p>}
-                        {r.descripcion && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{r.descripcion}</p>}
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="bg-sky-500 text-white text-[10px] font-bold uppercase py-0.5 px-2 rounded-lg">Rúbrica Oficial</span>
+                          <h4 className="text-lg font-bold text-navy-900 dark:text-white">{r.nombre}</h4>
+                        </div>
+                        {r.tareaTitulo && <p className="text-xs font-bold text-sky-600 dark:text-sky-400 uppercase tracking-widest">Vinculada a: {r.tareaTitulo}</p>}
+                        {r.descripcion && <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 font-medium max-w-2xl">{r.descripcion}</p>}
                       </div>
-                      {canManageContent && <button onClick={function () { if (confirm('¿Eliminar rubrica?')) rubricasApi.eliminar(r.id).then(function () { loadRubricas(Number(id)); }); }} className="text-xs text-red-500 hover:text-red-700">Eliminar</button>}
+                      {canManageContent && (
+                        <button onClick={function () { if (confirm('¿Eliminar rúbrica?')) rubricasApi.eliminar(r.id).then(function () { loadRubricas(Number(id)); }); }} className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 transition-all">
+                          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                      )}
                     </div>
-                    {r.criterios && r.criterios.length > 0 && (
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                          <thead>
-                            <tr className="border-b border-gray-200 dark:border-gray-700">
-                              <th className="py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Criterio</th>
-                              <th className="py-2 text-center text-xs font-medium text-gray-500 dark:text-gray-400">Max</th>
-                              <th className="py-2 text-center text-xs font-medium text-green-600">Excelente</th>
-                              <th className="py-2 text-center text-xs font-medium text-blue-600">Bueno</th>
-                              <th className="py-2 text-center text-xs font-medium text-yellow-600">Suficiente</th>
-                              <th className="py-2 text-center text-xs font-medium text-red-600">Insuficiente</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                            {r.criterios.map(function (c) {
-                              return (
-                                <tr key={c.id}>
-                                  <td className="py-2 font-medium text-gray-900 dark:text-white">{c.nombre}</td>
-                                  <td className="py-2 text-center text-gray-600 dark:text-gray-400">{c.puntuacionMaxima}</td>
-                                  <td className="py-2 text-center text-xs text-green-700 dark:text-green-400">{c.nivelExcelente || '-'}</td>
-                                  <td className="py-2 text-center text-xs text-blue-700 dark:text-blue-400">{c.nivelBueno || '-'}</td>
-                                  <td className="py-2 text-center text-xs text-yellow-700 dark:text-yellow-400">{c.nivelSuficiente || '-'}</td>
-                                  <td className="py-2 text-center text-xs text-red-700 dark:text-red-400">{c.nivelInsuficiente || '-'}</td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
+                    
+                    <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-navy-900">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="bg-navy-50/50 dark:bg-navy-900/50">
+                            <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-navy-900">Dimensión</th>
+                            <th className="p-4 text-center text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-navy-900">Pts</th>
+                            <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-green-600 border-b border-gray-100 dark:border-navy-900">Excelente</th>
+                            <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-sky-600 border-b border-gray-100 dark:border-navy-900">Bueno</th>
+                            <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-amber-600 border-b border-gray-100 dark:border-navy-900">Regular</th>
+                            <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-red-600 border-b border-gray-100 dark:border-navy-900">Insuficiente</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-50 dark:divide-navy-900">
+                          {r.criterios && r.criterios.map(function (c) {
+                            return (
+                              <tr key={c.id} className="hover:bg-gray-50/50 dark:hover:bg-navy-900/20 transition-colors">
+                                <td className="p-4 text-xs font-bold text-navy-900 dark:text-white">{c.nombre}</td>
+                                <td className="p-4 text-center text-xs font-black text-sky-500">{c.puntuacionMaxima}</td>
+                                <td className="p-4 text-[10px] font-medium text-gray-600 dark:text-gray-400 leading-tight min-w-[120px]">{c.nivelExcelente || '-'}</td>
+                                <td className="p-4 text-[10px] font-medium text-gray-600 dark:text-gray-400 leading-tight min-w-[120px]">{c.nivelBueno || '-'}</td>
+                                <td className="p-4 text-[10px] font-medium text-gray-600 dark:text-gray-400 leading-tight min-w-[120px]">{c.nivelSuficiente || '-'}</td>
+                                <td className="p-4 text-[10px] font-medium text-gray-600 dark:text-gray-400 leading-tight min-w-[120px]">{c.nivelInsuficiente || '-'}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 );
               })}
@@ -1943,61 +2260,78 @@ export default function AsignaturaDetailPage() {
 
       {/* ===== ESTUDIANTES TAB ===== */}
       {tab === 'estudiantes' && isAdmin && (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Gestionar estudiantes de la asignatura</h3>
+        <div className="animate-in fade-in duration-300 space-y-8">
+          <div className="mb-6">
+            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Gestión de Matriculación</h3>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Control de acceso y listado de alumnos inscritos</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <form onSubmit={handleAddEstudiante} className="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm flex flex-col gap-4">
-              <h4 className="font-semibold text-gray-900 dark:text-white">Añadir manualmente</h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <form onSubmit={handleAddEstudiante} className="rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 flex flex-col gap-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-900/20 flex items-center justify-center text-sky-500">👤</div>
+                <h4 className="font-bold text-navy-900 dark:text-white">Añadir Individualmente</h4>
+              </div>
               <div className="flex-1">
+                <label className="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2">Seleccionar Estudiante</label>
                 <select
                   value={selectedEstudianteId}
                   onChange={function (e) { setSelectedEstudianteId(Number(e.target.value)); }}
                   required
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-sm text-navy-900 dark:text-white focus:border-sky-500 transition-all font-bold"
                 >
-                  <option value="" disabled>Seleccionar estudiante...</option>
+                  <option value="" disabled>Buscar alumno disponible...</option>
                   {estudiantesList.filter(function(e) { return !(asignatura && asignatura.estudianteIds && asignatura.estudianteIds.indexOf(e.id) !== -1); }).map(function(est) {
                     return <option key={est.id} value={est.id}>{est.nombre} {est.apellido} ({est.email})</option>;
                   })}
                 </select>
               </div>
-              <button type="submit" className="self-end rounded-lg bg-indigo-600 px-6 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Añadir</button>
+              <button type="submit" className="w-full rounded-xl bg-sky-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Confirmar Matrícula</button>
             </form>
 
-            <form onSubmit={handleImportCsv} className="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm flex flex-col gap-4">
-              <h4 className="font-semibold text-gray-900 dark:text-white">Importar por CSV</h4>
-              <p className="text-xs text-gray-500">Sube un archivo CSV. La primera columna debe contener el <strong>email</strong> del estudiante.</p>
-              <div className="flex-1">
+            <form onSubmit={handleImportCsv} className="rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 flex flex-col gap-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-900/20 flex items-center justify-center text-teal-500">📄</div>
+                <h4 className="font-bold text-navy-900 dark:text-white">Importación Masiva (CSV)</h4>
+              </div>
+              <p className="text-xs text-gray-500 font-medium leading-relaxed">Sube un archivo .csv donde la primera columna contenga el <strong>email</strong> de los estudiantes a matricular.</p>
+              <div className="relative group">
                 <input 
                   type="file" 
                   accept=".csv"
                   onChange={function(e) { if(e.target.files) setCsvFile(e.target.files[0]); }} 
                   required
-                  className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-white" 
+                  className="w-full text-[10px] text-gray-500 font-bold file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 dark:file:bg-navy-900 dark:file:text-sky-400 group-hover:scale-[1.01] transition-all" 
                 />
               </div>
-              <button type="submit" disabled={savingCsv} className="self-end rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50 transition">{savingCsv ? 'Importando...' : 'Importar CSV'}</button>
+              <button type="submit" disabled={savingCsv} className="w-full rounded-xl bg-teal-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-teal-500/20 hover:bg-teal-600 disabled:opacity-50 transition-all transform hover:-translate-y-0.5">{savingCsv ? 'Procesando archivo...' : 'Ejecutar Importación'}</button>
             </form>
           </div>
 
-          <div className="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm">
-            <h4 className="mb-4 text-md font-semibold text-gray-900 dark:text-white">Estudiantes matriculados ({asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0})</h4>
-            {asignatura && asignatura.estudianteIds && asignatura.estudianteIds.length === 0 ? (
-              <p className="text-center text-sm text-gray-500">No hay estudiantes en esta asignatura</p>
+          <div className="rounded-2xl bg-white dark:bg-navy-950 shadow-lg border border-gray-100 dark:border-navy-900 overflow-hidden transition-colors">
+            <div className="p-6 border-b border-gray-100 dark:border-navy-900 flex items-center justify-between bg-navy-50/30 dark:bg-navy-900/30">
+              <h4 className="text-sm font-bold text-navy-900 dark:text-white uppercase tracking-widest">Estudiantes Matriculados</h4>
+              <span className="bg-sky-500 text-white text-[10px] font-black px-3 py-1 rounded-full">{asignatura?.estudianteIds?.length || 0} ALUMNOS</span>
+            </div>
+            
+            {(!asignatura || !asignatura.estudianteIds || asignatura.estudianteIds.length === 0) ? (
+              <div className="p-12 text-center italic text-gray-400 font-medium">No se han encontrado estudiantes matriculados en esta sección</div>
             ) : (
-              <ul className="divide-y divide-gray-100 dark:divide-gray-700">
-                {asignatura && asignatura.estudianteIds && asignatura.estudianteIds.map(function(estId) {
+              <ul className="divide-y divide-gray-100 dark:divide-navy-900">
+                {asignatura.estudianteIds.map(function(estId) {
                   var estData = estudiantesList.find(function(u) { return u.id === estId; });
                   return (
-                    <li key={estId} className="py-3 flex items-center justify-between">
-                      <div>
-                        <p className="font-medium text-gray-900 dark:text-white">{estData ? estData.nombre + ' ' + estData.apellido : 'Estudiante #' + estId}</p>
-                        {estData && <p className="text-sm text-gray-500 dark:text-gray-400">{estData.email}</p>}
+                    <li key={estId} className="px-6 py-4 flex items-center justify-between hover:bg-sky-50/20 dark:hover:bg-sky-900/10 transition-colors">
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-full bg-navy-100 dark:bg-navy-900 flex items-center justify-center font-bold text-navy-500 dark:text-navy-400 border-2 border-white dark:border-navy-950 shadow-sm">
+                          {estData ? estData.nombre[0] + (estData.apellido ? estData.apellido[0] : '') : '?'}
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-navy-900 dark:text-white uppercase tracking-tight">{estData ? estData.nombre + ' ' + (estData.apellido || '') : 'ID Alumno: ' + estId}</p>
+                          {estData && <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">{estData.email}</p>}
+                        </div>
                       </div>
-                      <button onClick={function() { handleRemoveEstudiante(estId); }} className="text-sm text-red-500 hover:text-red-700 font-medium">Desmatricular</button>
+                      <button onClick={function() { if(confirm('¿Deseas desmatricular a este estudiante?')) handleRemoveEstudiante(estId); }} className="text-[10px] font-black text-gray-400 hover:text-red-500 uppercase tracking-widest transition-colors border border-gray-200 dark:border-navy-800 rounded-lg px-3 py-1.5 hover:border-red-200">Baja</button>
                     </li>
                   )
                 })}
@@ -2009,73 +2343,103 @@ export default function AsignaturaDetailPage() {
 
       {/* ===== LOGROS TAB ===== */}
       {tab === 'logros' && (
-        <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Logros de la asignatura</h3>
-            {isAdmin && <button onClick={function () { setShowLogroForm(!showLogroForm); }} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">{showLogroForm ? 'Cancelar' : '+ Nuevo logro'}</button>}
+        <div className="animate-in fade-in duration-300">
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <h3 className="text-xl font-bold text-navy-900 dark:text-white">Sistema de Logros</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Recompensas y hitos alcanzados en esta asignatura</p>
+            </div>
+            {isAdmin && (
+              <button
+                onClick={function () { setShowLogroForm(!showLogroForm); }}
+                className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5"
+              >
+                {showLogroForm ? 'Cancelar' : '+ Nuevo logro'}
+              </button>
+            )}
           </div>
 
           {showLogroForm && isAdmin && (
-            <form onSubmit={handleCreateLogro} className="mb-6 space-y-4 rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Codigo (unico)</label>
-                  <input type="text" value={logroForm.codigo} onChange={function (e) { setLogroForm(Object.assign({}, logroForm, { codigo: e.target.value })); }} required placeholder="LOGRO_001" className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+            <form onSubmit={handleCreateLogro} className="mb-8 space-y-6 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-xl border border-gray-100 dark:border-navy-900 transition-all animate-in slide-in-from-top-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Código Único</label>
+                    <input type="text" value={logroForm.codigo} onChange={function (e) { setLogroForm(Object.assign({}, logroForm, { codigo: e.target.value })); }} required placeholder="LOGRO_001" className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Emoji/Icono</label>
+                    <input type="text" value={logroForm.icono} onChange={function (e) { setLogroForm(Object.assign({}, logroForm, { icono: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
+                  </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Icono (Emoji)</label>
-                  <input type="text" value={logroForm.icono} onChange={function (e) { setLogroForm(Object.assign({}, logroForm, { icono: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Nombre del Logro</label>
+                  <input type="text" value={logroForm.nombre} onChange={function (e) { setLogroForm(Object.assign({}, logroForm, { nombre: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre</label>
-                <input type="text" value={logroForm.nombre} onChange={function (e) { setLogroForm(Object.assign({}, logroForm, { nombre: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Descripcion</label>
-                <textarea value={logroForm.descripcion} onChange={function (e) { setLogroForm(Object.assign({}, logroForm, { descripcion: e.target.value })); }} rows={2} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Descripción Detallada</label>
+                <textarea value={logroForm.descripcion} onChange={function (e) { setLogroForm(Object.assign({}, logroForm, { descripcion: e.target.value })); }} rows={2} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Categoria</label>
-                  <select value={logroForm.categoria} onChange={function (e) { setLogroForm(Object.assign({}, logroForm, { categoria: e.target.value })); }} className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none">
-                    <option value="ACADEMICO">Academico</option>
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Categoría</label>
+                  <select value={logroForm.categoria} onChange={function (e) { setLogroForm(Object.assign({}, logroForm, { categoria: e.target.value })); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-sm text-navy-900 dark:text-white focus:border-sky-500 transition-all">
+                    <option value="ACADEMICO">Académico</option>
                     <option value="SOCIAL">Social</option>
                     <option value="ASISTENCIA">Asistencia</option>
                     <option value="ESPECIAL">Especial</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Valor Objetivo</label>
-                  <input type="number" value={logroForm.valorObjetivo} onChange={function (e) { setLogroForm(Object.assign({}, logroForm, { valorObjetivo: Number(e.target.value) })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Valor Objetivo</label>
+                  <input type="number" value={logroForm.valorObjetivo} onChange={function (e) { setLogroForm(Object.assign({}, logroForm, { valorObjetivo: Number(e.target.value) })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
                 </div>
               </div>
-              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Crear logro para esta asignatura</button>
+              <div className="flex justify-end">
+                <button type="submit" className="rounded-xl bg-sky-500 px-8 py-3 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Crear Logro</button>
+              </div>
             </form>
           )}
 
           {logros.length === 0 ? (
-            <p className="rounded-xl bg-white dark:bg-gray-800 p-8 text-center text-gray-500 shadow-sm">No hay logros especificos para esta asignatura</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">✨</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">Todavía no hay hazañas registradas en esta asignatura</p>
+            </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {logros.map(function (l) {
                 return (
-                  <div key={l.id} className={'relative overflow-hidden rounded-2xl bg-white dark:bg-gray-800 p-5 shadow-sm border transition-all ' + (l.obtenido ? 'border-amber-200 bg-amber-50/30' : 'border-gray-100 dark:border-gray-700 opacity-75 grayscale')}>
-                    <div className="flex items-center gap-4">
-                      <div className={'flex h-12 w-12 items-center justify-center rounded-xl text-3xl ' + (l.obtenido ? 'bg-amber-100 text-amber-600' : 'bg-gray-100 text-gray-400 dark:bg-gray-700')}>
+                  <div key={l.id} className={'group relative overflow-hidden rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border transition-all transform hover:-translate-y-1 ' + (l.obtenido ? 'border-amber-200 dark:border-amber-900/50 bg-amber-50/10' : 'border-gray-100 dark:border-navy-900 opacity-60 grayscale')}>
+                    <div className="flex items-center gap-4 mb-4">
+                      <div className={'flex h-14 w-14 items-center justify-center rounded-2xl text-4xl shadow-inner ' + (l.obtenido ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/20' : 'bg-gray-100 text-gray-400 dark:bg-navy-900')}>
                         {l.icono}
                       </div>
                       <div>
-                        <h4 className="font-bold text-gray-900 dark:text-white">{l.nombre}</h4>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-500">{l.categoria}</span>
+                        <h4 className="font-black text-navy-900 dark:text-white uppercase tracking-tight">{l.nombre}</h4>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-sky-500">{l.categoria}</span>
                       </div>
                     </div>
-                    <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">{l.descripcion}</p>
-                    {l.obtenido && (
-                      <div className="mt-3 flex items-center gap-1.5 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700 w-fit">
-                        <span>&#10004;</span> ¡CONSEGUIDO!
+                    <p className="text-xs text-gray-500 dark:text-gray-400 font-medium leading-relaxed">{l.descripcion}</p>
+                    
+                    {l.obtenido ? (
+                      <div className="mt-4 flex items-center gap-2">
+                        <div className="flex-1 h-1.5 bg-green-100 dark:bg-green-900/20 rounded-full overflow-hidden">
+                          <div className="h-full w-full bg-green-500" />
+                        </div>
+                        <span className="text-[9px] font-black text-green-600 dark:text-green-400 uppercase tracking-widest">Desbloqueado</span>
+                      </div>
+                    ) : (
+                      <div className="mt-4 flex items-center gap-2">
+                        <div className="flex-1 h-1.5 bg-gray-100 dark:bg-navy-900 rounded-full overflow-hidden">
+                          <div className="h-full w-1/3 bg-gray-300 dark:bg-navy-800" />
+                        </div>
+                        <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">En Progreso</span>
                       </div>
                     )}
+                    
+                    {l.obtenido && <div className="absolute -top-2 -right-2 w-12 h-12 bg-amber-500 rotate-45 flex items-end justify-center pb-1 shadow-lg"><span className="text-white text-[10px] font-black -rotate-45 mb-1">★</span></div>}
                   </div>
                 );
               })}
@@ -2085,21 +2449,24 @@ export default function AsignaturaDetailPage() {
       )}
       {/* ===== TUTORÍAS TAB ===== */}
       {tab === 'tutorias' && (
-        <div className="space-y-6">
+        <div className="animate-in fade-in duration-300 space-y-8">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Tutorías</h3>
+            <div>
+              <h3 className="text-xl font-bold text-navy-900 dark:text-white">Sesiones de Tutoría</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Reserva de citas personalizadas con el profesorado</p>
+            </div>
             {canManageContent && (
               <button
                 onClick={function () { setShowHorarioForm(!showHorarioForm); setTutoriaError(''); }}
-                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition"
+                className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5"
               >
-                {showHorarioForm ? 'Cancelar' : '+ Nuevo horario de tutoría'}
+                {showHorarioForm ? 'Cancelar' : '+ Publicar Horario'}
               </button>
             )}
           </div>
 
           {tutoriaError && (
-            <div className="rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400">{tutoriaError}</div>
+            <div className="rounded-xl bg-red-50 dark:bg-red-900/20 p-4 border border-red-100 dark:border-red-900/50 text-sm font-bold text-red-600 dark:text-red-400 animate-pulse">{tutoriaError}</div>
           )}
 
           {/* ===== TEACHER: Create horario form ===== */}
@@ -2123,36 +2490,31 @@ export default function AsignaturaDetailPage() {
                   loadHorariosTutoria();
                 }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error al crear el horario'); });
               }}
-              className="space-y-4 rounded-xl bg-white dark:bg-gray-800 p-5 shadow-sm border border-indigo-100 dark:border-indigo-900"
+              className="space-y-6 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-xl border border-sky-100 dark:border-sky-900/30 transition-all animate-in slide-in-from-top-4"
             >
-              <h4 className="font-semibold text-gray-900 dark:text-white">Nuevo horario de tutoría</h4>
-              <div className="grid grid-cols-2 gap-4">
+              <h4 className="text-sm font-black text-navy-900 dark:text-white uppercase tracking-widest border-b border-gray-100 dark:border-navy-900 pb-4">Configurar Ventana de Atención</h4>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Título (opcional)</label>
-                  <input type="text" value={horarioForm.titulo || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { titulo: e.target.value })); }} placeholder="Ej: Consultas de teoría" className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Título Descriptivo (Opcional)</label>
+                  <input type="text" value={horarioForm.titulo || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { titulo: e.target.value })); }} placeholder="Ej: Consultas Examen Final" className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Días de la semana</label>
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Días Disponibles</label>
                   <div className="flex flex-wrap gap-2">
                     {[
-                      { id: 'MONDAY', label: 'Lunes' },
-                      { id: 'TUESDAY', label: 'Martes' },
-                      { id: 'WEDNESDAY', label: 'Miércoles' },
-                      { id: 'THURSDAY', label: 'Jueves' },
-                      { id: 'FRIDAY', label: 'Viernes' }
+                      { id: 'MONDAY', label: 'L' }, { id: 'TUESDAY', label: 'M' }, { id: 'WEDNESDAY', label: 'X' }, { id: 'THURSDAY', label: 'J' }, { id: 'FRIDAY', label: 'V' }
                     ].map(d => (
-                      <label key={d.id} className="flex items-center gap-1.5 text-sm dark:text-gray-300 bg-gray-50 dark:bg-gray-700 px-2 py-1 rounded border border-gray-200 dark:border-gray-600 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600">
+                      <label key={d.id} className={'flex h-9 w-9 items-center justify-center rounded-xl border-2 transition-all cursor-pointer font-black text-xs ' + ((horarioForm.diasSemana || []).includes(d.id) ? 'bg-sky-500 border-sky-500 text-white shadow-lg' : 'bg-gray-50 dark:bg-navy-900 border-gray-100 dark:border-navy-800 text-gray-400')}>
                         <input
                           type="checkbox"
                           checked={(horarioForm.diasSemana || []).includes(d.id)}
                           onChange={(e) => {
                             const current = horarioForm.diasSemana || [];
-                            const newDias = e.target.checked
-                              ? [...current, d.id]
-                              : current.filter(day => day !== d.id);
+                            const newDias = e.target.checked ? [...current, d.id] : current.filter(day => day !== d.id);
                             setHorarioForm({ ...horarioForm, diasSemana: newDias });
                           }}
-                          className="rounded text-indigo-600 focus:ring-indigo-500 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                          className="hidden"
                         />
                         {d.label}
                       </label>
@@ -2160,71 +2522,86 @@ export default function AsignaturaDetailPage() {
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Hora inicio</label>
-                  <input type="time" value={horarioForm.horaInicio || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { horaInicio: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Hora Inicio</label>
+                  <input type="time" value={horarioForm.horaInicio || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { horaInicio: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Hora fin</label>
-                  <input type="time" value={horarioForm.horaFin || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { horaFin: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Hora Fin</label>
+                  <input type="time" value={horarioForm.horaFin || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { horaFin: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Desde</label>
+                  <input type="date" value={horarioForm.fechaInicio || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { fechaInicio: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Hasta</label>
+                  <input type="date" value={horarioForm.fechaFin || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { fechaFin: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500" />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Fecha inicio</label>
-                  <input type="date" value={horarioForm.fechaInicio || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { fechaInicio: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
-                </div>
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Fecha fin</label>
-                  <input type="date" value={horarioForm.fechaFin || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { fechaFin: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
-                </div>
-              </div>
+
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Duración máxima por reserva (minutos) — dejar vacío para permitir todo el horario</label>
-                <input type="number" min="5" max="480" value={horarioForm.duracionMaximaMinutos || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { duracionMaximaMinutos: e.target.value ? Number(e.target.value) : undefined })); }} placeholder="Sin límite" className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Límite de Tiempo por Estudiante (Minutos)</label>
+                <div className="flex items-center gap-4">
+                  <input type="number" min="5" max="480" value={horarioForm.duracionMaximaMinutos || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { duracionMaximaMinutos: e.target.value ? Number(e.target.value) : undefined })); }} placeholder="Sin límite temporal" className="flex-1 rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500" />
+                  <p className="text-[10px] text-gray-400 font-medium italic italic">Recomendado: 15-30 min para una atención eficiente</p>
+                </div>
               </div>
-              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Publicar horario</button>
+
+              <div className="flex justify-end pt-4">
+                <button type="submit" className="rounded-xl bg-sky-500 px-8 py-3 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Publicar Ventana de Tutorías</button>
+              </div>
             </form>
           )}
 
           {/* ===== List of horarios ===== */}
           {horariosTutoria.length === 0 ? (
-            <p className="rounded-xl bg-white dark:bg-gray-800 p-8 text-center text-gray-500 shadow-sm">No hay horarios de tutoría publicados para esta asignatura</p>
+            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
+              <div className="text-4xl mb-4 opacity-30">🗓️</div>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">No hay horarios de tutoría disponibles actualmente</p>
+            </div>
           ) : (
-            <div className="space-y-4">
+            <div className="grid gap-6">
               {horariosTutoria.map(function (h) {
-                var diaNombre: Record<string, string> = { MONDAY: 'Lunes', TUESDAY: 'Martes', WEDNESDAY: 'Miércoles', THURSDAY: 'Jueves', FRIDAY: 'Viernes', SATURDAY: 'Sábado', SUNDAY: 'Domingo' };
+                var diaNombre: Record<string, string> = { MONDAY: 'Lun', TUESDAY: 'Mar', WEDNESDAY: 'Mié', THURSDAY: 'Jue', FRIDAY: 'Vie', SATURDAY: 'Sáb', SUNDAY: 'Dom' };
                 return (
-                  <div key={h.id} className="rounded-xl bg-white dark:bg-gray-800 shadow-sm p-5 border border-gray-100 dark:border-gray-700">
-                    <div className="flex items-start justify-between flex-wrap gap-2">
-                      <div>
-                        <h4 className="font-semibold text-gray-900 dark:text-white">
-                          📅 {h.titulo || 'Horario de tutoría'} — {(h.diasSemana || []).map(function(d) { return diaNombre[d] || d; }).join(', ')}
-                        </h4>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
-                          {h.horaInicio.substring(0, 5)} — {h.horaFin.substring(0, 5)} · {h.fechaInicio} → {h.fechaFin}
-                          {h.duracionMaximaMinutos && <span className="ml-2 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 text-xs">Máx. {h.duracionMaximaMinutos} min/reserva</span>}
-                        </p>
-                        <p className="text-xs text-gray-400 mt-1">Profesor: {h.profesorNombre}</p>
+                  <div key={h.id} className="rounded-2xl bg-white dark:bg-navy-950 shadow-lg p-6 border border-gray-100 dark:border-navy-900 transition-all hover:border-sky-200 dark:hover:border-sky-900/50">
+                    <div className="flex items-start justify-between flex-wrap gap-4">
+                      <div className="flex gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-sky-50 dark:bg-sky-900/20 flex items-center justify-center text-sky-500 text-2xl">📅</div>
+                        <div>
+                          <h4 className="text-md font-bold text-navy-900 dark:text-white uppercase tracking-tight">
+                            {h.titulo || 'Mesa de Tutoría'}
+                          </h4>
+                          <div className="flex flex-wrap items-center gap-2 mt-1">
+                            {(h.diasSemana || []).map(d => (
+                              <span key={d} className="bg-gray-100 dark:bg-navy-900 text-[9px] font-black px-2 py-0.5 rounded text-gray-500 dark:text-gray-400">{diaNombre[d] || d}</span>
+                            ))}
+                            <span className="text-gray-300 dark:text-navy-800 mx-1">|</span>
+                            <p className="text-xs font-bold text-sky-600 dark:text-sky-400">
+                              {h.horaInicio.substring(0, 5)} — {h.horaFin.substring(0, 5)}
+                            </p>
+                          </div>
+                          <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest mt-2">{h.fechaInicio} ➔ {h.fechaFin} · Por {h.profesorNombre}</p>
+                        </div>
                       </div>
-                      <div className="flex gap-2">
-                        {canManageContent && (
+
+                      <div className="flex gap-3">
+                        {canManageContent ? (
                           <button
-                            onClick={function () {
-                              tutoriasApi.deleteHorario(h.id).then(function () { loadHorariosTutoria(); }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error al eliminar'); });
-                            }}
-                            className="rounded-lg px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 border border-red-200 dark:border-red-800 transition"
+                            onClick={function () { if(confirm('¿Eliminar este horario?')) tutoriasApi.deleteHorario(h.id).then(function () { loadHorariosTutoria(); }); }}
+                            className="bg-red-50 dark:bg-red-900/10 text-red-500 p-2.5 rounded-xl hover:bg-red-500 hover:text-white transition-all shadow-sm border border-red-100 dark:border-red-900/30"
                           >
-                            Eliminar
+                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                           </button>
-                        )}
-                        {!canManageContent && (
+                        ) : (
                           <button
                             onClick={function () { setSelectedHorario(h); setShowSolicitudForm(true); setSolicitudForm({ fecha: '', horaInicio: h.horaInicio.substring(0, 5), horaFin: h.horaFin.substring(0, 5) }); setTutoriaError(''); }}
-                            className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition"
+                            className="rounded-xl bg-navy-900 dark:bg-navy-800 px-5 py-2.5 text-xs font-black text-white shadow-lg hover:bg-sky-500 transition-all uppercase tracking-widest"
                           >
-                            Solicitar tutoría
+                            Solicitar Cita
                           </button>
                         )}
                       </div>
@@ -2232,25 +2609,31 @@ export default function AsignaturaDetailPage() {
 
                     {/* ===== TEACHER: see bookings for this horario ===== */}
                     {canManageContent && solicitudesTutoria.filter(function (s) { return s.horarioId === h.id; }).length > 0 && (
-                      <div className="mt-4 border-t border-gray-100 dark:border-gray-700 pt-3">
-                        <h5 className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Solicitudes</h5>
-                        <div className="space-y-2">
+                      <div className="mt-6 pt-6 border-t border-gray-100 dark:border-navy-900">
+                        <h5 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Solicitudes Recibidas:</h5>
+                        <div className="grid gap-3">
                           {solicitudesTutoria.filter(function (s) { return s.horarioId === h.id; }).map(function (s) {
+                            var statusColors: Record<string, string> = { CONFIRMADA: 'bg-green-100 text-green-700', CANCELADA: 'bg-red-100 text-red-700', PENDIENTE: 'bg-amber-100 text-amber-700' };
                             return (
-                              <div key={s.id} className="flex items-center justify-between rounded-lg bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm">
-                                <div>
-                                  <span className="font-medium text-gray-900 dark:text-white">{s.estudianteNombre}</span>
-                                  <span className="ml-2 text-gray-500 dark:text-gray-400">{s.fecha} · {s.horaInicio.substring(0, 5)}–{s.horaFin.substring(0, 5)}</span>
-                                  <span className={'ml-2 rounded-full px-2 py-0.5 text-xs font-medium ' + (s.estado === 'CONFIRMADA' ? 'bg-green-100 text-green-700' : s.estado === 'CANCELADA' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700')}>
+                              <div key={s.id} className="flex items-center justify-between rounded-xl bg-gray-50/50 dark:bg-navy-900/50 p-4 border border-gray-50 dark:border-navy-900/50">
+                                <div className="flex items-center gap-3">
+                                  <div className="w-8 h-8 rounded-full bg-white dark:bg-navy-950 flex items-center justify-center font-bold text-[10px] border border-gray-100 dark:border-navy-800 shadow-sm">{s.estudianteNombre[0]}</div>
+                                  <div>
+                                    <p className="text-xs font-bold text-navy-900 dark:text-white uppercase tracking-tight">{s.estudianteNombre}</p>
+                                    <p className="text-[10px] text-gray-400 font-bold">{s.fecha} · <span className="text-sky-500">{s.horaInicio.substring(0, 5)}–{s.horaFin.substring(0, 5)}</span></p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                  <span className={'rounded-lg px-2.5 py-1 text-[9px] font-black uppercase tracking-widest ' + (statusColors[s.estado] || 'bg-gray-100')}>
                                     {s.estado}
                                   </span>
+                                  {s.estado === 'PENDIENTE' && (
+                                    <div className="flex gap-2">
+                                      <button onClick={function () { tutoriasApi.confirmarSolicitud(s.id).then(function () { loadSolicitudesTutoria(); }); }} className="bg-white dark:bg-navy-900 p-2 rounded-lg text-green-500 hover:bg-green-500 hover:text-white transition-all shadow-sm border border-green-100 dark:border-green-900/30">✓</button>
+                                      <button onClick={function () { tutoriasApi.cancelarSolicitud(s.id).then(function () { loadSolicitudesTutoria(); }); }} className="bg-white dark:bg-navy-900 p-2 rounded-lg text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-sm border border-red-100 dark:border-red-900/30">✕</button>
+                                    </div>
+                                  )}
                                 </div>
-                                {s.estado === 'PENDIENTE' && (
-                                  <div className="flex gap-2">
-                                    <button onClick={function () { tutoriasApi.confirmarSolicitud(s.id).then(function () { loadSolicitudesTutoria(); }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error'); }); }} className="rounded-lg bg-green-600 px-2 py-1 text-xs text-white hover:bg-green-700 transition">Confirmar</button>
-                                    <button onClick={function () { tutoriasApi.cancelarSolicitud(s.id).then(function () { loadSolicitudesTutoria(); }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error'); }); }} className="rounded-lg bg-red-100 px-2 py-1 text-xs text-red-700 hover:bg-red-200 transition">Cancelar</button>
-                                  </div>
-                                )}
                               </div>
                             );
                           })}
@@ -2275,26 +2658,26 @@ export default function AsignaturaDetailPage() {
                             loadSolicitudesTutoria();
                           }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error al solicitar'); });
                         }}
-                        className="mt-4 border-t border-gray-100 dark:border-gray-700 pt-4 space-y-3"
+                        className="mt-6 pt-6 border-t border-gray-100 dark:border-navy-900 space-y-4 animate-in slide-in-from-top-2"
                       >
-                        <h5 className="text-sm font-medium text-gray-700 dark:text-gray-300">Solicitar slot de tutoría</h5>
-                        <div className="grid grid-cols-3 gap-3">
+                        <h5 className="text-[10px] font-black text-navy-900 dark:text-white uppercase tracking-widest">Solicitar Nueva Cita</h5>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                           <div>
-                            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">Fecha</label>
-                            <input type="date" value={solicitudForm.fecha} onChange={function (e) { setSolicitudForm(Object.assign({}, solicitudForm, { fecha: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1.5 text-sm dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                            <label className="block text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Fecha</label>
+                            <input type="date" value={solicitudForm.fecha} onChange={function (e) { setSolicitudForm(Object.assign({}, solicitudForm, { fecha: e.target.value })); }} required className="w-full rounded-lg border border-gray-200 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs text-navy-900 dark:text-white focus:border-sky-500" />
                           </div>
                           <div>
-                            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">Hora inicio</label>
-                            <input type="time" value={solicitudForm.horaInicio} onChange={function (e) { setSolicitudForm(Object.assign({}, solicitudForm, { horaInicio: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1.5 text-sm dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                            <label className="block text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Hora Inicio</label>
+                            <input type="time" value={solicitudForm.horaInicio} onChange={function (e) { setSolicitudForm(Object.assign({}, solicitudForm, { horaInicio: e.target.value })); }} required className="w-full rounded-lg border border-gray-200 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs text-navy-900 dark:text-white focus:border-sky-500" />
                           </div>
                           <div>
-                            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">Hora fin</label>
-                            <input type="time" value={solicitudForm.horaFin} onChange={function (e) { setSolicitudForm(Object.assign({}, solicitudForm, { horaFin: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1.5 text-sm dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                            <label className="block text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Hora Fin</label>
+                            <input type="time" value={solicitudForm.horaFin} onChange={function (e) { setSolicitudForm(Object.assign({}, solicitudForm, { horaFin: e.target.value })); }} required className="w-full rounded-lg border border-gray-200 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs text-navy-900 dark:text-white focus:border-sky-500" />
                           </div>
                         </div>
-                        <div className="flex gap-2">
-                          <button type="submit" className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">Enviar solicitud</button>
-                          <button type="button" onClick={function () { setShowSolicitudForm(false); setSelectedHorario(null); setTutoriaError(''); }} className="rounded-lg bg-gray-100 dark:bg-gray-700 px-3 py-1.5 text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition">Cancelar</button>
+                        <div className="flex justify-end gap-3">
+                          <button type="button" onClick={function () { setShowSolicitudForm(false); setSelectedHorario(null); setTutoriaError(''); }} className="px-4 py-2 text-[10px] font-black uppercase text-gray-400 hover:text-navy-900 dark:hover:text-white transition-colors">Cerrar</button>
+                          <button type="submit" className="rounded-xl bg-sky-500 px-6 py-2 text-xs font-black text-white shadow-lg hover:bg-sky-600 transition-all uppercase tracking-widest">Enviar Solicitud</button>
                         </div>
                       </form>
                     )}
@@ -2306,28 +2689,30 @@ export default function AsignaturaDetailPage() {
 
           {/* ===== STUDENT: My tutoring requests ===== */}
           {!canManageContent && solicitudesTutoria.length > 0 && (
-            <div>
-              <h4 className="mb-3 font-semibold text-gray-900 dark:text-white">Mis solicitudes de tutoría</h4>
-              <div className="space-y-2">
+            <div className="pt-10">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="p-2.5 rounded-xl bg-navy-900 dark:bg-navy-800 text-white shadow-lg">📋</div>
+                <h4 className="text-lg font-bold text-navy-900 dark:text-white">Estado de Mis Solicitudes</h4>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {solicitudesTutoria.map(function (s) {
+                  var statusConfig: Record<string, { bg: string, text: string, icon: string }> = { 
+                    CONFIRMADA: { bg: 'bg-green-50 dark:bg-green-900/10', text: 'text-green-600', icon: '✓' }, 
+                    CANCELADA: { bg: 'bg-red-50 dark:bg-red-900/10', text: 'text-red-600', icon: '✕' }, 
+                    PENDIENTE: { bg: 'bg-amber-50 dark:bg-amber-900/10', text: 'text-amber-600', icon: '⌛' } 
+                  };
+                  var conf = statusConfig[s.estado] || { bg: 'bg-gray-50', text: 'text-gray-500', icon: '?' };
                   return (
-                    <div key={s.id} className="flex items-center justify-between rounded-xl bg-white dark:bg-gray-800 p-4 shadow-sm border border-gray-100 dark:border-gray-700">
-                      <div>
-                        <p className="font-medium text-gray-900 dark:text-white">Con {s.profesorNombre}</p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">{s.fecha} · {s.horaInicio.substring(0, 5)}–{s.horaFin.substring(0, 5)}</p>
+                    <div key={s.id} className={'rounded-2xl p-6 border shadow-sm transition-all hover:shadow-md ' + conf.bg + ' ' + (s.estado === 'CONFIRMADA' ? 'border-green-100 dark:border-green-900/50' : 'border-gray-100 dark:border-navy-900')}>
+                      <div className="flex justify-between items-start mb-4">
+                        <span className={'text-2xl ' + conf.text}>{conf.icon}</span>
+                        <span className={'text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-white dark:bg-navy-950 shadow-sm border border-gray-100 dark:border-navy-800 ' + conf.text}>{s.estado}</span>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <span className={'rounded-full px-3 py-1 text-xs font-medium ' + (s.estado === 'CONFIRMADA' ? 'bg-green-100 text-green-700' : s.estado === 'CANCELADA' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700')}>
-                          {s.estado}
-                        </span>
-                        {s.estado !== 'CANCELADA' && (
-                          <button
-                            onClick={function () { tutoriasApi.cancelarSolicitud(s.id).then(function () { loadSolicitudesTutoria(); }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error'); }); }}
-                            className="text-xs text-red-500 hover:text-red-700"
-                          >
-                            Cancelar
-                          </button>
-                        )}
+                      <p className="text-xs font-black text-navy-900 dark:text-white uppercase tracking-tight mb-1">{s.fecha}</p>
+                      <p className="text-[10px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-widest mb-3">{s.horaInicio.substring(0, 5)} — {s.horaFin.substring(0, 5)}</p>
+                      <div className="pt-3 border-t border-navy-100/30 dark:border-navy-800/50">
+                        <p className="text-[9px] text-gray-400 font-black uppercase tracking-tighter">Profesorado Asignado:</p>
+                        <p className="text-xs font-bold text-navy-800 dark:text-gray-300 mt-0.5">{s.profesorNombre}</p>
                       </div>
                     </div>
                   );
