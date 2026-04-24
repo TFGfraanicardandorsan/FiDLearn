@@ -8,6 +8,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import com.fadd.models.Question;
+import com.fadd.service.TareaEvaluationService;
 import java.util.List;
 
 @RestController
@@ -15,9 +17,11 @@ import java.util.List;
 public class TareaController {
 
     private final TareaService tareaService;
+    private final TareaEvaluationService tareaEvaluationService;
 
-    public TareaController(TareaService tareaService) {
+    public TareaController(TareaService tareaService, TareaEvaluationService tareaEvaluationService) {
         this.tareaService = tareaService;
+        this.tareaEvaluationService = tareaEvaluationService;
     }
 
     @GetMapping("/asignatura/{asignaturaId}")
@@ -41,5 +45,15 @@ public class TareaController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         tareaService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/generate-exam")
+    public ResponseEntity<List<Question>> generateExamQuestions(@PathVariable Long id) {
+        try {
+            List<Question> questions = tareaEvaluationService.generateExamQuestions(id);
+            return ResponseEntity.ok(questions);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(null);
+        }
     }
 }

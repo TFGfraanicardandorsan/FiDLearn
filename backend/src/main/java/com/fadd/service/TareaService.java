@@ -15,19 +15,29 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.fadd.models.EvaluationConfig;
+import com.fadd.models.EvaluationBankConfig;
+import com.fadd.models.QuestionBank;
+import com.fadd.dto.EvaluationConfigDTO;
+import com.fadd.dto.EvaluationBankConfigDTO;
+import com.fadd.repository.QuestionBankRepository;
+
 @Service
 public class TareaService {
 
     private final TareaRepository tareaRepository;
     private final AsignaturaRepository asignaturaRepository;
     private final PersonaRepository personaRepository;
+    private final QuestionBankRepository questionBankRepository;
 
     public TareaService(TareaRepository tareaRepository,
                         AsignaturaRepository asignaturaRepository,
-                        PersonaRepository personaRepository) {
+                        PersonaRepository personaRepository,
+                        QuestionBankRepository questionBankRepository) {
         this.tareaRepository = tareaRepository;
         this.asignaturaRepository = asignaturaRepository;
         this.personaRepository = personaRepository;
+        this.questionBankRepository = questionBankRepository;
     }
 
     public List<TareaDTO> findByAsignatura(Long asignaturaId) {
@@ -59,6 +69,27 @@ public class TareaService {
         t.setAsignatura(asignatura);
         t.setCreador(creador);
 
+        if (t.getTipoTarea() == Tarea.TipoTarea.EVALUACION && dto.getEvaluationConfig() != null) {
+            EvaluationConfigDTO configDto = dto.getEvaluationConfig();
+            EvaluationConfig config = new EvaluationConfig();
+            config.setTotalQuestions(configDto.getTotalQuestions());
+            config.setUseQuestionBank(configDto.getUseQuestionBank() != null ? configDto.getUseQuestionBank() : false);
+            config.setRandomMode(configDto.getRandomMode() != null ? configDto.getRandomMode() : false);
+            config.setTarea(t);
+
+            if (config.getUseQuestionBank() && configDto.getBankConfigs() != null) {
+                for (EvaluationBankConfigDTO bConfigDto : configDto.getBankConfigs()) {
+                    QuestionBank bank = questionBankRepository.findById(bConfigDto.getQuestionBankId())
+                            .orElseThrow(() -> new RuntimeException("QuestionBank no encontrado: " + bConfigDto.getQuestionBankId()));
+                    EvaluationBankConfig bConfig = new EvaluationBankConfig();
+                    bConfig.setQuestionBank(bank);
+                    bConfig.setQuestionCount(bConfigDto.getQuestionCount());
+                    config.addBankConfig(bConfig);
+                }
+            }
+            t.setEvaluationConfig(config);
+        }
+
         return toDTO(tareaRepository.save(t));
     }
 
@@ -83,6 +114,26 @@ public class TareaService {
         dto.setCreadorId(t.getCreador().getId());
         dto.setCreadorNombre(t.getCreador().getNombreCompleto());
         dto.setTotalEntregas(t.getEntregas() != null ? t.getEntregas().size() : 0);
+
+        if (t.getEvaluationConfig() != null) {
+            EvaluationConfigDTO configDto = new EvaluationConfigDTO();
+            configDto.setId(t.getEvaluationConfig().getId());
+            configDto.setTotalQuestions(t.getEvaluationConfig().getTotalQuestions());
+            configDto.setUseQuestionBank(t.getEvaluationConfig().getUseQuestionBank());
+            configDto.setRandomMode(t.getEvaluationConfig().getRandomMode());
+            
+            List<EvaluationBankConfigDTO> bankConfigDtos = t.getEvaluationConfig().getBankConfigs().stream().map(bc -> {
+                EvaluationBankConfigDTO bcDto = new EvaluationBankConfigDTO();
+                bcDto.setId(bc.getId());
+                bcDto.setQuestionBankId(bc.getQuestionBank().getId());
+                bcDto.setQuestionCount(bc.getQuestionCount());
+                return bcDto;
+            }).collect(Collectors.toList());
+            
+            configDto.setBankConfigs(bankConfigDtos);
+            dto.setEvaluationConfig(configDto);
+        }
+
         return dto;
     }
 }
