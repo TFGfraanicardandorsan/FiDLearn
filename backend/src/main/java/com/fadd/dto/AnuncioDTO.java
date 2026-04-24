@@ -20,9 +20,13 @@ public class AnuncioDTO {
     private String contenido;
     private String fechaCreacion;
     private Boolean importante;
-    @NotNull
+    private Long gradoId;
+    private String gradoNombre;
     private Long asignaturaId;
     private String asignaturaNombre;
+    private Long grupoId;
+    private String grupoNombre;
+    private Boolean esGeneral;
     private Long autorId;
     private String autorNombre;
 }

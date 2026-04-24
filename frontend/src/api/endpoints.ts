@@ -23,7 +23,19 @@ import type {
   Rubrica,
   Logro,
   Grado,
+  Sala,
+  SalaCreateRequest,
+  SalaTokenRequest,
+  SalaTokenResponse,
+  SalaSesionRequest,
+  Incidencia,
+  CreateIncidencia,
+  HorarioTutoria,
+  CreateHorarioTutoria,
+  SolicitudTutoria,
+  CreateSolicitudTutoria,
 } from '../types';
+
 
 // ===== Auth =====
 export const authApi = {
@@ -49,9 +61,25 @@ export const usuariosApi = {
 // ===== Grados =====
 export const gradosApi = {
   getAll: () => api.get<Grado[]>('/grados'),
+  getPage: (page: number, size: number) => api.get<{ items: Grado[]; total: number }>(`/grados?page=${page}&size=${size}`),
+  search: (q: string | undefined, centro: string | undefined, page: number, size: number) => {
+    const qp = q ? `q=${encodeURIComponent(q)}` : '';
+    const cp = centro ? `centro=${encodeURIComponent(centro)}` : '';
+    const params = [qp, cp].filter(Boolean).join('&');
+    return api.get<{ items: Grado[]; total: number }>(`/grados/search?${params}${params ? '&' : ''}page=${page}&size=${size}`);
+  },
+  getCentros: () => api.get<string[]>('/grados/centros'),
   create: (data: Partial<Grado>) => api.post<Grado>('/grados', data),
+  importCsv: (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post<Grado[]>('/grados/import-csv', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
   addAsignatura: (gradoId: number, asigId: number) => api.post<Grado>(`/grados/${gradoId}/asignaturas/${asigId}`),
   removeAsignatura: (gradoId: number, asigId: number) => api.delete<Grado>(`/grados/${gradoId}/asignaturas/${asigId}`),
+  createAsignaturaInGrado: (gradoId: number, data: Partial<Asignatura>) => api.post<Grado>(`/grados/${gradoId}/asignaturas`, data),
 };
 
 // ===== Asignaturas =====
@@ -66,6 +94,13 @@ export const asignaturasApi = {
     const formData = new FormData();
     formData.append('file', file);
     return api.post<Asignatura[]>('/asignaturas/import-csv', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+  importEstudiantesCsv: (asignaturaId: number, file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post<Asignatura>(`/asignaturas/${asignaturaId}/estudiantes/import-csv`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
@@ -108,6 +143,47 @@ export const valoracionesApi = {
   delete: (id: number) => api.delete(`/valoraciones/${id}`),
 };
 
+// ===== Incidencias =====
+export const incidenciasApi = {
+  getAll: () => api.get<Incidencia[]>('/incidencias'),
+  getById: (id: number) => api.get<Incidencia>(`/incidencias/${id}`),
+  create: (data: CreateIncidencia) => api.post<Incidencia>('/incidencias', data),
+  addComentario: (id: number, comentario: string) => api.post<Incidencia>(`/incidencias/${id}/comentarios`, { comentario }),
+  addAdjunto: (id: number, url: string, filename: string) => api.post<Incidencia>(`/incidencias/${id}/adjuntos`, { url, filename }),
+  updateStatus: (id: number, status: string) => api.put<Incidencia>(`/incidencias/${id}/status?status=${status}`),
+  updatePriority: (id: number, priority: string) => api.put<Incidencia>(`/incidencias/${id}/priority?priority=${priority}`),
+  updateTags: (id: number, tags: string) => api.put<Incidencia>(`/incidencias/${id}/tags`, { tags }),
+};
+
+// ===== Tutorías =====
+export const tutoriasApi = {
+  // Horarios (office-hours windows published by teachers)
+  getHorariosByAsignatura: (asignaturaId: number) =>
+    api.get<HorarioTutoria[]>(`/tutorias/horarios/asignatura/${asignaturaId}`),
+  getMisHorarios: () =>
+    api.get<HorarioTutoria[]>('/tutorias/horarios/mis-horarios'),
+  crearHorario: (data: CreateHorarioTutoria) =>
+    api.post<HorarioTutoria>('/tutorias/horarios', data),
+  deleteHorario: (id: number) =>
+    api.delete(`/tutorias/horarios/${id}`),
+
+  // Solicitudes (bookings by students)
+  getMisSolicitudes: () =>
+    api.get<SolicitudTutoria[]>('/tutorias/solicitudes/mis-solicitudes'),
+  getMisReuniones: () =>
+    api.get<SolicitudTutoria[]>('/tutorias/solicitudes/mis-reuniones'),
+  getSolicitudesByHorario: (horarioId: number) =>
+    api.get<SolicitudTutoria[]>(`/tutorias/solicitudes/horario/${horarioId}`),
+  getSolicitudesByAsignatura: (asignaturaId: number) =>
+    api.get<SolicitudTutoria[]>(`/tutorias/solicitudes/asignatura/${asignaturaId}`),
+  solicitarTutoria: (data: CreateSolicitudTutoria) =>
+    api.post<SolicitudTutoria>('/tutorias/solicitudes', data),
+  confirmarSolicitud: (id: number) =>
+    api.patch<SolicitudTutoria>(`/tutorias/solicitudes/${id}/confirmar`),
+  cancelarSolicitud: (id: number) =>
+    api.patch<SolicitudTutoria>(`/tutorias/solicitudes/${id}/cancelar`),
+};
+
 // ===== Materiales =====
 export const materialesApi = {
   getAll: () => api.get<Material[]>('/materiales'),
@@ -132,6 +208,7 @@ export const anunciosApi = {
   getById: (id: number) => api.get<Anuncio>(`/anuncios/${id}`),
   create: (data: Partial<Anuncio>) => api.post<Anuncio>('/anuncios', data),
   delete: (id: number) => api.delete(`/anuncios/${id}`),
+  getAllForUser: () => api.get<Anuncio[]>(`/anuncios/mis-anuncios`),
 };
 
 // ===== Tareas =====
@@ -253,3 +330,14 @@ export const archivosApi = {
   },
 };
 
+// ===== Salas =====
+export const salasApi = {
+  listarPorAsignatura: (asignaturaId: number) =>
+    api.get<Sala[]>(`/salas/asignaturas/${asignaturaId}`),
+  crear: (data: SalaCreateRequest) => api.post<Sala[]>('/salas', data),
+  generarToken: (data: SalaTokenRequest) => api.post<SalaTokenResponse>('/salas/token', data),
+  marcarIngreso: (data: SalaSesionRequest) =>
+    api.post<void>('/salas/token/join', null, { params: data }),
+  marcarSalida: (data: SalaSesionRequest) =>
+    api.post<void>('/salas/token/leave', null, { params: data }),
+};

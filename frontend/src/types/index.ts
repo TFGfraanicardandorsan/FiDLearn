@@ -146,10 +146,107 @@ export interface Anuncio {
   contenido: string;
   fechaCreacion: string;
   importante: boolean;
-  asignaturaId: number;
-  asignaturaNombre: string;
+  // Destinatarios agrupados
+  gradoId?: number;
+  gradoNombre?: string;
+  asignaturaId?: number;
+  asignaturaNombre?: string;
+  grupoId?: number;
+  grupoNombre?: string;
+  esGeneral?: boolean;
+  // Autor
   autorId: number;
   autorNombre: string;
+}
+
+// ===== Incidencias =====
+export interface IncidenciaAdjunto {
+  id: number;
+  url: string;
+  nombreArchivo: string;
+}
+
+export interface IncidenciaComentario {
+  id: number;
+  comentario: string;
+  creadorId: number;
+  creadorNombre: string;
+  createdAt: string;
+}
+
+export interface Incidencia {
+  id: number;
+  titulo: string;
+  descripcion: string;
+  status: 'ABIERTA' | 'EN_PROGRESO' | 'RESUELTA';
+  priority: 'BAJA' | 'MEDIA' | 'ALTA';
+  etiquetas: string;
+  creadorId: number;
+  creadorNombre: string;
+  creadorUsername: string;
+  createdAt: string;
+  updatedAt: string;
+  comentarios: IncidenciaComentario[];
+  adjuntos: IncidenciaAdjunto[];
+}
+
+export interface CreateIncidencia {
+  titulo: string;
+  descripcion: string;
+  priority: 'BAJA' | 'MEDIA' | 'ALTA';
+  etiquetas: string;
+}
+
+
+// ===== Tutorías =====
+export interface HorarioTutoria {
+  id: number;
+  titulo: string | null;
+  diasSemana: string[]; // e.g. ["MONDAY", "WEDNESDAY"]
+  horaInicio: string; // HH:mm:ss
+  horaFin: string;
+  fechaInicio: string; // yyyy-MM-dd
+  fechaFin: string;
+  duracionMaximaMinutos: number | null;
+  asignaturaId: number;
+  asignaturaNombre: string;
+  profesorId: number;
+  profesorNombre: string;
+  solicitudes: SolicitudTutoria[];
+}
+
+export interface CreateHorarioTutoria {
+  titulo?: string;
+  diasSemana: string[];
+  horaInicio: string;
+  horaFin: string;
+  fechaInicio: string;
+  fechaFin: string;
+  duracionMaximaMinutos?: number | null;
+  asignaturaId: number;
+}
+
+export interface SolicitudTutoria {
+  id: number;
+  fecha: string;
+  horaInicio: string;
+  horaFin: string;
+  estado: 'PENDIENTE' | 'CONFIRMADA' | 'CANCELADA';
+  horarioId: number;
+  estudianteId: number;
+  estudianteNombre: string;
+  profesorId: number;
+  profesorNombre: string;
+  asignaturaId: number;
+  asignaturaNombre: string;
+  createdAt: string;
+}
+
+export interface CreateSolicitudTutoria {
+  horarioId: number;
+  fecha: string;
+  horaInicio: string;
+  horaFin: string;
 }
 
 // ===== Tarea (Assignment) =====
@@ -303,3 +400,65 @@ export interface Logro {
   asignaturaNombre?: string;
   obtenido: boolean;
 }
+// ======== Salas =======
+
+export interface SalaAsignacion {
+  personaId: number;
+  personaNombre: string;
+  rol: Usuario['role'];
+  estado: EstadoAsignacion;
+  moderador: boolean;
+  asignadoEn: string;
+}
+
+export interface Sala {
+  id: number;
+  salaId: string;
+  titulo: string;
+  estado: EstadoSala;
+  capacidad: number;
+  porcentajeActivo: number;
+  esSalaProfesor: boolean;
+  jitsiRoom: string;
+  horaInicio: string;
+  horaFin: string;
+  profesor?: Usuario;
+  moderador?: Usuario;
+  asignaciones: SalaAsignacion[];
+}
+
+export interface SalaCreateRequest {
+  asignaturaId: number;
+  profesorId: number;
+  porcentajeSalas: number;
+  alumnosEstimados?: number;
+  horaInicio: string;
+  horaFin: string;
+  tituloBase?: string;
+  capacidadPorSala?: number;
+  crearSalaProfesor?: boolean;
+  crearSalasEstudio?: boolean;
+}
+
+export interface SalaTokenRequest {
+  salaId: number;
+  personaId: number;
+  ipSolicitada?: string;
+}
+
+export interface SalaSesionRequest {
+  salaId: number;
+  personaId: number;
+}
+
+export interface SalaTokenResponse {
+  token: string;
+  expiraEn: string;
+  roomId: string;
+  jitsiRoom: string;
+  salaId: number;
+  moderador: boolean;
+}
+
+export type EstadoSala = 'CREADA' | 'ABIERTA' | 'CERRADA';
+export type EstadoAsignacion = 'PENDIENTE' | 'UNIDO' | 'ABANDONADO';

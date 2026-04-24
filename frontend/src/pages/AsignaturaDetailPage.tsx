@@ -19,11 +19,12 @@ import {
   gradosApi,
   archivosApi,
   logrosApi,
+  tutoriasApi,
 } from '../api/endpoints';
-import type { Asignatura, Anuncio, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Valoracion, Grupo, Carpeta, Clase, AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro } from '../types';
 import { EvaluationConfigPanel } from '../components/tareas/EvaluationConfigPanel';
+import type { Asignatura, Anuncio, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Valoracion, Grupo, Carpeta, Clase, AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
 
-type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros';
+type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias';
 
 var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[] = [
   { key: 'info', label: 'Informacion', icon: 'i', roles: null },
@@ -40,9 +41,20 @@ var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[
   { key: 'progreso', label: 'Progreso', icon: 'P', roles: null },
   { key: 'rubricas', label: 'Rubricas', icon: 'R', roles: null },
   { key: 'logros', label: 'Logros', icon: '🏆', roles: null },
+  { key: 'tutorias', label: 'Tutorías', icon: '📅', roles: null },
 ];
 
 export default function AsignaturaDetailPage() {
+    // Estado para asignar profesor
+    var profesorSearchState = useState('');
+    var profesorSearch = profesorSearchState[0];
+    var setProfesorSearch = profesorSearchState[1];
+    var profesorResultsState = useState([] as Usuario[]);
+    var profesorResults = profesorResultsState[0];
+    var setProfesorResults = profesorResultsState[1];
+    var asignandoProfesorState = useState(false);
+    var asignandoProfesor = asignandoProfesorState[0];
+    var setAsignandoProfesor = asignandoProfesorState[1];
   var params = useParams<{ id: string }>();
   var id = params.id;
   var navigate = useNavigate();
@@ -85,7 +97,15 @@ export default function AsignaturaDetailPage() {
   var showAnuncioFormState = useState(false);
   var showAnuncioForm = showAnuncioFormState[0];
   var setShowAnuncioForm = showAnuncioFormState[1];
-  var anuncioFormState = useState({ titulo: '', contenido: '', importante: false });
+  var anuncioFormState = useState({
+    titulo: '',
+    contenido: '',
+    importante: false,
+    tipoDestino: 'asignatura', // 'general' | 'grado' | 'asignatura' | 'grupo'
+    gradoId: '',
+    grupoId: '',
+    esGeneral: false
+  });
   var anuncioForm = anuncioFormState[0];
   var setAnuncioForm = anuncioFormState[1];
 
@@ -235,7 +255,21 @@ export default function AsignaturaDetailPage() {
   var rubricaFormState = useState({ nombre: '', descripcion: '', tareaId: 0, criterios: [] as CriterioRubrica[] });
   var rubricaForm = rubricaFormState[0];
   var setRubricaForm = rubricaFormState[1];
-  
+
+  // Estudiantes
+  var estudiantesListState = useState<Usuario[]>([]);
+  var estudiantesList = estudiantesListState[0];
+  var setEstudiantesList = estudiantesListState[1];
+  var selectedEstudianteIdState = useState<number | ''>('');
+  var selectedEstudianteId = selectedEstudianteIdState[0];
+  var setSelectedEstudianteId = selectedEstudianteIdState[1];
+  var csvFileState = useState<File | null>(null);
+  var csvFile = csvFileState[0];
+  var setCsvFile = csvFileState[1];
+  var savingCsvState = useState(false);
+  var savingCsv = savingCsvState[0];
+  var setSavingCsv = savingCsvState[1];
+
   // Logros
   var logrosState = useState<Logro[]>([]);
   var logros = logrosState[0];
@@ -246,6 +280,41 @@ export default function AsignaturaDetailPage() {
   var logroFormState = useState({ codigo: '', nombre: '', descripcion: '', icono: '🏆', categoria: 'ACADEMICO', valorObjetivo: 1 });
   var logroForm = logroFormState[0];
   var setLogroForm = logroFormState[1];
+
+  // Tutorías
+  var horariosState = useState<HorarioTutoria[]>([]);
+  var horariosTutoria = horariosState[0];
+  var setHorariosTutoria = horariosState[1];
+  var solicitudesState = useState<SolicitudTutoria[]>([]);
+  var solicitudesTutoria = solicitudesState[0];
+  var setSolicitudesTutoria = solicitudesState[1];
+  var showHorarioFormState = useState(false);
+  var showHorarioForm = showHorarioFormState[0];
+  var setShowHorarioForm = showHorarioFormState[1];
+  var horarioFormState = useState<Partial<CreateHorarioTutoria>>({
+    titulo: '',
+    diasSemana: ['MONDAY'],
+    horaInicio: '09:00',
+    horaFin: '10:00',
+    fechaInicio: new Date().toISOString().split('T')[0],
+    fechaFin: '',
+    duracionMaximaMinutos: undefined,
+  });
+  var horarioForm = horarioFormState[0];
+  var setHorarioForm = horarioFormState[1];
+  // For student booking
+  var selectedHorarioState = useState<HorarioTutoria | null>(null);
+  var selectedHorario = selectedHorarioState[0];
+  var setSelectedHorario = selectedHorarioState[1];
+  var showSolicitudFormState = useState(false);
+  var showSolicitudForm = showSolicitudFormState[0];
+  var setShowSolicitudForm = showSolicitudFormState[1];
+  var solicitudFormState = useState({ fecha: '', horaInicio: '', horaFin: '' });
+  var solicitudForm = solicitudFormState[0];
+  var setSolicitudForm = solicitudFormState[1];
+  var tutoriaErrorState = useState('');
+  var tutoriaError = tutoriaErrorState[0];
+  var setTutoriaError = tutoriaErrorState[1];
 
 
   // Role check
@@ -267,49 +336,64 @@ export default function AsignaturaDetailPage() {
         .finally(function () { setLoading(false); });
     }
     // Fetch current user ID (for grupo membership checks)
-    usuariosApi.me().then(function (r) { setMeId(r.data.id); }).catch(function () {});
+    usuariosApi.me().then(function (r) { setMeId(r.data.id); }).catch(function () { });
     // Fetch degrees for the dropdown
-    gradosApi.getAll().then(function (r) { 
-      setGradosList(r.data); 
+    gradosApi.getAll().then(function (r) {
+      setGradosList(r.data);
       if (isNew && r.data.length > 0) {
         update('gradoId', r.data[0].id);
       }
-    }).catch(function () {});
+    }).catch(function () { });
   }, [id, isNew]);
 
   // Load tab data when switching
   useEffect(function () {
     if (!id || isNew) return;
     var numId = Number(id);
-    if (tab === 'anuncios') anunciosApi.getByAsignatura(numId).then(function (r) { setAnuncios(r.data); }).catch(function () {});
+    if (tab === 'anuncios') anunciosApi.getByAsignatura(numId).then(function (r) { setAnuncios(r.data); }).catch(function () { });
     if (tab === 'materiales') {
-      materialesApi.getByAsignatura(numId).then(function (r) { setMateriales(r.data); }).catch(function () {});
-      carpetasApi.getByAsignatura(numId).then(function (r) { setCarpetas(r.data); }).catch(function () {});
+      materialesApi.getByAsignatura(numId).then(function (r) { setMateriales(r.data); }).catch(function () { });
+      carpetasApi.getByAsignatura(numId).then(function (r) { setCarpetas(r.data); }).catch(function () { });
     }
-    if (tab === 'tareas') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () {});
-    if (tab === 'evaluaciones') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () {});
-    if (tab === 'simulacros') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () {});
+    if (tab === 'tareas') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
+    if (tab === 'evaluaciones') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
+    if (tab === 'simulacros') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
     if (tab === 'horarios') clasesApi.getAll().then(function (r) {
       setClases(r.data.filter(function (c) { return c.asignaturaId === numId; }));
-    }).catch(function () {});
-    if (tab === 'foro') foroApi.getTemasByAsignatura(numId).then(function (r) { setTemas(r.data); }).catch(function () {});
-    if (tab === 'grupos') gruposApi.getByAsignatura(numId).then(function (r) { setGrupos(r.data); }).catch(function () {});
+    }).catch(function () { });
+    if (tab === 'foro') foroApi.getTemasByAsignatura(numId).then(function (r) { setTemas(r.data); }).catch(function () { });
+    if (tab === 'grupos') gruposApi.getByAsignatura(numId).then(function (r) { setGrupos(r.data); }).catch(function () { });
     if (tab === 'calificaciones') {
-      entregasApi.getMisEntregas().then(function (r) { setMisEntregas(r.data); }).catch(function () {});
-      valoracionesApi.getByAsignatura(numId).then(function (r) { setValoraciones(r.data); }).catch(function () {});
+      entregasApi.getMisEntregas().then(function (r) { setMisEntregas(r.data); }).catch(function () { });
+      valoracionesApi.getByAsignatura(numId).then(function (r) { setValoraciones(r.data); }).catch(function () { });
     }
     if (tab === 'asistencia') {
-      asistenciaApi.getByAsignatura(numId).then(function (r) { setAsistenciaList(r.data); }).catch(function () {});
+      asistenciaApi.getByAsignatura(numId).then(function (r) { setAsistenciaList(r.data); }).catch(function () { });
     }
     if (tab === 'progreso') {
-      progresoApi.getByAsignatura(numId).then(function (r) { setProgreso(r.data); }).catch(function () {});
+      progresoApi.getByAsignatura(numId).then(function (r) { setProgreso(r.data); }).catch(function () { });
     }
     if (tab === 'rubricas') {
-      tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () {});
+      tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
       loadRubricas(numId);
     }
     if (tab === 'logros') {
-      logrosApi.getByAsignatura(numId).then(function (r) { setLogros(r.data); }).catch(function () {});
+      logrosApi.getByAsignatura(numId).then(function (r) { setLogros(r.data); }).catch(function () { });
+    }
+    if (tab === 'estudiantes' && isAdmin) {
+      usuariosApi.getAll().then(function (r) {
+        setEstudiantesList(r.data.filter(function(u: Usuario) { return u.role === 'ROLE_ESTUDIANTE'; }));
+      }).catch(function() {});
+    }
+    if (tab === 'tutorias') {
+      tutoriasApi.getHorariosByAsignatura(numId).then(function (r) { setHorariosTutoria(r.data); }).catch(function () {});
+      if (canManageContent) {
+        tutoriasApi.getSolicitudesByAsignatura(numId).then(function (r) { setSolicitudesTutoria(r.data); }).catch(function () {});
+      } else {
+        tutoriasApi.getMisSolicitudes().then(function (r) {
+          setSolicitudesTutoria(r.data.filter(function (s) { return s.asignaturaId === numId; }));
+        }).catch(function () {});
+      }
     }
   }, [tab, id, isNew]);
 
@@ -333,6 +417,17 @@ export default function AsignaturaDetailPage() {
   function loadGrupos() { gruposApi.getByAsignatura(Number(id)).then(function (r) { setGrupos(r.data); }); }
   function loadCarpetas() { carpetasApi.getByAsignatura(Number(id)).then(function (r) { setCarpetas(r.data); }); }
   function loadClases() { clasesApi.getAll().then(function (r) { setClases(r.data.filter(function (c) { return c.asignaturaId === Number(id); })); }); }
+  function loadHorariosTutoria() { tutoriasApi.getHorariosByAsignatura(Number(id)).then(function (r) { setHorariosTutoria(r.data); }).catch(function () {}); }
+  function loadSolicitudesTutoria() {
+    var numId = Number(id);
+    if (canManageContent) {
+      tutoriasApi.getSolicitudesByAsignatura(numId).then(function (r) { setSolicitudesTutoria(r.data); }).catch(function () {});
+    } else {
+      tutoriasApi.getMisSolicitudes().then(function (r) {
+        setSolicitudesTutoria(r.data.filter(function (s) { return s.asignaturaId === numId; }));
+      }).catch(function () {});
+    }
+  }
   function loadAsistencia() { asistenciaApi.getByAsignatura(Number(id)).then(function (r) { setAsistenciaList(r.data); }).catch(function () {}); }
   function loadRubricas(asigId: number) {
     tareasApi.getByAsignatura(asigId).then(function (res) {
@@ -340,16 +435,16 @@ export default function AsignaturaDetailPage() {
       var promises = res.data.map(function (t) {
         return rubricasApi.getByTarea(t.id).then(function (rr) {
           if (rr.data) allRubricas.push(rr.data);
-        }).catch(function () {});
+        }).catch(function () { });
       });
       Promise.all(promises).then(function () { setRubricasList(allRubricas); });
-    }).catch(function () {});
+    }).catch(function () { });
   }
 
   function handleRegistrarAsistencia(estudianteId: number, estado: string) {
     asistenciaApi.registrar({ estudianteId: estudianteId, asignaturaId: Number(id), fecha: asistenciaFecha, estado: estado, observacion: '' })
       .then(function () { loadAsistencia(); })
-      .catch(function () {});
+      .catch(function () { });
   }
 
   function handleCreateRubrica(e: FormEvent) {
@@ -376,8 +471,26 @@ export default function AsignaturaDetailPage() {
 
   function handleCreateAnuncio(e: FormEvent) {
     e.preventDefault();
-    anunciosApi.create(Object.assign({}, anuncioForm, { asignaturaId: Number(id) }))
-      .then(function () { setShowAnuncioForm(false); setAnuncioForm({ titulo: '', contenido: '', importante: false }); loadAnuncios(); });
+    let payload: any = {
+      titulo: anuncioForm.titulo,
+      contenido: anuncioForm.contenido,
+      importante: anuncioForm.importante
+    };
+    if (anuncioForm.tipoDestino === 'general') {
+      payload.esGeneral = true;
+    } else if (anuncioForm.tipoDestino === 'grado') {
+      payload.gradoId = anuncioForm.gradoId ? Number(anuncioForm.gradoId) : undefined;
+    } else if (anuncioForm.tipoDestino === 'grupo') {
+      payload.grupoId = anuncioForm.grupoId ? Number(anuncioForm.grupoId) : undefined;
+    } else {
+      payload.asignaturaId = Number(id);
+    }
+    anunciosApi.create(payload)
+      .then(function () {
+        setShowAnuncioForm(false);
+        setAnuncioForm({ titulo: '', contenido: '', importante: false, tipoDestino: 'asignatura', gradoId: '', grupoId: '', esGeneral: false });
+        loadAnuncios();
+      });
   }
 
   function handleCreateMaterial(e: FormEvent) {
@@ -413,19 +526,19 @@ export default function AsignaturaDetailPage() {
     const currentTarea = selectedTarea;
     if (!currentTarea) return;
 
-    var promise = selectedFile 
-      ? archivosApi.upload(selectedFile).then(function(res) { return res.data.url; })
+    var promise = selectedFile
+      ? archivosApi.upload(selectedFile).then(function (res) { return res.data.url; })
       : Promise.resolve(entregaForm.urlAdjunto);
 
-    promise.then(function(finalUrl) {
+    promise.then(function (finalUrl) {
       entregasApi.submit(Object.assign({}, entregaForm, { tareaId: currentTarea.id, urlAdjunto: finalUrl }))
-        .then(function () { 
-          setShowEntregaForm(false); 
-          setEntregaForm({ contenido: '', urlAdjunto: '' }); 
+        .then(function () {
+          setShowEntregaForm(false);
+          setEntregaForm({ contenido: '', urlAdjunto: '' });
           setSelectedFile(null);
-          handleSelectTarea(currentTarea); 
+          handleSelectTarea(currentTarea);
         });
-    }).catch(function() {
+    }).catch(function () {
       alert('Error al subir el archivo o enviar la entrega');
     });
   }
@@ -480,6 +593,44 @@ export default function AsignaturaDetailPage() {
 
   function loadValoraciones() { valoracionesApi.getByAsignatura(Number(id)).then(function (r) { setValoraciones(r.data); }); }
 
+  function handleAddEstudiante(e: FormEvent) {
+    e.preventDefault();
+    if (!selectedEstudianteId || !asignatura) return;
+    asignaturasApi.addEstudiante(Number(id), Number(selectedEstudianteId))
+      .then(function(res) {
+        setAsignatura(res.data);
+        setSelectedEstudianteId('');
+      })
+      .catch(function(err: any) { alert((err.response && err.response.data && err.response.data.message) || 'Error al añadir estudiante'); });
+  }
+
+  function handleRemoveEstudiante(estudianteId: number) {
+    if (!confirm('¿Desmatricular estudiante?')) return;
+    asignaturasApi.removeEstudiante(Number(id), estudianteId)
+      .then(function(res) {
+        setAsignatura(res.data);
+      })
+      .catch(function() { alert('Error al remover estudiante'); });
+  }
+
+  function handleImportCsv(e: FormEvent) {
+    e.preventDefault();
+    if (!csvFile || !asignatura) return;
+    setSavingCsv(true);
+    asignaturasApi.importEstudiantesCsv(Number(id), csvFile)
+      .then(function(res) {
+        setAsignatura(res.data);
+        setCsvFile(null);
+        alert('Estudiantes importados correctamente');
+      })
+      .catch(function(err: any) {
+        alert((err.response && err.response.data && err.response.data.message) || 'Error al importar CSV');
+      })
+      .finally(function() {
+        setSavingCsv(false);
+      });
+  }
+
   function handleCreateValoracion(e: FormEvent) {
     e.preventDefault();
     setValSaving(true);
@@ -533,10 +684,10 @@ export default function AsignaturaDetailPage() {
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">Grado</label>
-            <select 
-              value={form.gradoId || ''} 
-              onChange={function (e) { update('gradoId', Number(e.target.value)); }} 
-              required 
+            <select
+              value={form.gradoId || ''}
+              onChange={function (e) { update('gradoId', Number(e.target.value)); }}
+              required
               className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
               <option value="" disabled>Selecciona un grado</option>
@@ -585,6 +736,71 @@ export default function AsignaturaDetailPage() {
         <div className="mt-3 flex gap-2">
           <span className="rounded-full bg-white bg-opacity-20 px-3 py-1 text-xs">{asignatura && asignatura.profesorIds ? asignatura.profesorIds.length : 0} profesores</span>
           <span className="rounded-full bg-white bg-opacity-20 px-3 py-1 text-xs">{asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0} estudiantes</span>
+          {/* Admin: asignar profesor */}
+          {isAdmin && asignatura && (
+            <div className="relative flex items-center gap-2">
+              <input
+                type="text"
+                placeholder="Buscar profesor..."
+                value={profesorSearch}
+                onChange={function (e) {
+                  setProfesorSearch(e.target.value);
+                  if (e.target.value.length > 2) {
+                    usuariosApi.search(e.target.value).then(function (r) {
+                      setProfesorResults(r.data.filter(function (u) { return u.role === 'ROLE_PROFESOR'; }));
+                    });
+                  } else {
+                    setProfesorResults([]);
+                  }
+                }}
+                className="rounded-lg border border-gray-300 px-2 py-1 text-xs focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+              {profesorResults.length > 0 && (
+                <div className="absolute mt-8 z-10 w-64 rounded-lg bg-white shadow-lg border border-gray-200">
+                  {profesorResults.map(function (p) {
+                    const alreadyAssigned = asignatura.profesorIds.includes(p.id);
+                    return (
+                      <div key={p.id} className="flex items-center justify-between px-3 py-2 border-b last:border-b-0">
+                        <span className="text-xs text-gray-700">{p.nombre} {p.apellido}</span>
+                        <div className="flex gap-1">
+                          <button
+                            disabled={alreadyAssigned || asignandoProfesor}
+                            className={`ml-2 rounded bg-indigo-600 px-2 py-1 text-xs text-white hover:bg-indigo-700 disabled:bg-gray-300`}
+                            onClick={function () {
+                              setAsignandoProfesor(true);
+                              asignaturasApi.addProfesor(asignatura.id, p.id)
+                                .then(function () {
+                                  setProfesorSearch('');
+                                  setProfesorResults([]);
+                                  asignaturasApi.getById(asignatura.id).then(function (r) { setAsignatura(r.data); });
+                                })
+                                .finally(function () { setAsignandoProfesor(false); });
+                            }}
+                          >{alreadyAssigned ? 'Asignado' : 'Asignar'}</button>
+                          {alreadyAssigned && (
+                            <button
+                              disabled={asignandoProfesor}
+                              className="ml-2 rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700 disabled:bg-gray-300"
+                              onClick={function () {
+                                setAsignandoProfesor(true);
+                                asignaturasApi.removeProfesor(asignatura.id, p.id)
+                                  .then(function () {
+                                    setProfesorSearch('');
+                                    setProfesorResults([]);
+                                    asignaturasApi.getById(asignatura.id).then(function (r) { setAsignatura(r.data); });
+                                  })
+                                  .finally(function () { setAsignandoProfesor(false); });
+                              }}
+                            >Quitar</button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -630,10 +846,10 @@ export default function AsignaturaDetailPage() {
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">Grado</label>
-            <select 
-              value={form.gradoId || ''} 
-              onChange={function (e) { update('gradoId', Number(e.target.value)); }} 
-              required 
+            <select
+              value={form.gradoId || ''}
+              onChange={function (e) { update('gradoId', Number(e.target.value)); }}
+              required
               className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
               <option value="" disabled>Selecciona un grado</option>
@@ -672,6 +888,33 @@ export default function AsignaturaDetailPage() {
               <input type="text" value={anuncioForm.titulo} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { titulo: e.target.value })); }} placeholder="Titulo del anuncio" required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
               <textarea value={anuncioForm.contenido} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { contenido: e.target.value })); }} placeholder="Contenido..." rows={3} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={anuncioForm.importante} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { importante: e.target.checked })); }} /> Marcar como importante</label>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de destinatario</label>
+                <select value={anuncioForm.tipoDestino} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { tipoDestino: e.target.value })); }} className="w-full rounded-lg border border-gray-300 px-3 py-2">
+                  <option value="asignatura">Asignatura</option>
+                  <option value="grado">Grado</option>
+                  <option value="grupo">Grupo</option>
+                  <option value="general">General</option>
+                </select>
+              </div>
+              {anuncioForm.tipoDestino === 'grado' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Selecciona grado</label>
+                  <select value={anuncioForm.gradoId} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { gradoId: e.target.value })); }} className="w-full rounded-lg border border-gray-300 px-3 py-2">
+                    <option value="">Selecciona un grado</option>
+                    {gradosList.map(function (g) { return <option key={g.id} value={g.id}>{g.nombre} ({g.cursoAcademico})</option>; })}
+                  </select>
+                </div>
+              )}
+              {anuncioForm.tipoDestino === 'grupo' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Selecciona grupo</label>
+                  <select value={anuncioForm.grupoId} onChange={function (e) { setAnuncioForm(Object.assign({}, anuncioForm, { grupoId: e.target.value })); }} className="w-full rounded-lg border border-gray-300 px-3 py-2">
+                    <option value="">Selecciona un grupo</option>
+                    {grupos.map(function (gr) { return <option key={gr.id} value={gr.id}>{gr.nombre} ({gr.tipo})</option>; })}
+                  </select>
+                </div>
+              )}
               <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Publicar</button>
             </form>
           )}
@@ -680,12 +923,18 @@ export default function AsignaturaDetailPage() {
           ) : (
             <div className="space-y-3">
               {anuncios.map(function (a) {
+                let destino = '';
+                if (a.esGeneral) destino = 'Todos los usuarios';
+                else if (a.gradoNombre) destino = 'Grado: ' + a.gradoNombre;
+                else if (a.grupoNombre) destino = 'Grupo: ' + a.grupoNombre;
+                else if (a.asignaturaNombre) destino = 'Asignatura: ' + a.asignaturaNombre;
                 return (
                   <div key={a.id} className={'rounded-xl bg-white p-5 shadow-sm ' + (a.importante ? 'border-l-4 border-amber-400' : '')}>
                     <div className="flex items-start justify-between">
                       <div>
                         <h4 className="font-semibold text-gray-900">{a.importante ? '[!] ' : ''}{a.titulo}</h4>
                         <p className="text-xs text-gray-400">{a.autorNombre} - {new Date(a.fechaCreacion).toLocaleString('es-ES')}</p>
+                        <span className="text-xs text-indigo-600 font-medium">{destino}</span>
                       </div>
                       {canManageContent && <button onClick={function () { anunciosApi.delete(a.id).then(loadAnuncios); }} className="text-xs text-red-500 hover:text-red-700">Eliminar</button>}
                     </div>
@@ -933,10 +1182,10 @@ export default function AsignaturaDetailPage() {
               <textarea value={entregaForm.contenido} onChange={function (e) { setEntregaForm(Object.assign({}, entregaForm, { contenido: e.target.value })); }} placeholder="Tu respuesta..." rows={4} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
               <div className="space-y-1">
                 <label className="block text-xs font-medium text-gray-500">Archivo adjunto</label>
-                <input 
-                  type="file" 
-                  onChange={function(e) { if(e.target.files) setSelectedFile(e.target.files[0]); }} 
-                  className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" 
+                <input
+                  type="file"
+                  onChange={function (e) { if (e.target.files) setSelectedFile(e.target.files[0]); }}
+                  className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
                 />
               </div>
               <div className="text-xs text-gray-400 text-center">O bien, indica una URL:</div>
@@ -1261,11 +1510,11 @@ export default function AsignaturaDetailPage() {
               </select>
 
               <div className="flex items-center gap-2 px-1">
-                <input 
-                  type="checkbox" 
-                  id="inscribible-check" 
-                  checked={grupoForm.inscribible} 
-                  onChange={function(e) { setGrupoForm(Object.assign({}, grupoForm, { inscribible: e.target.checked })); }} 
+                <input
+                  type="checkbox"
+                  id="inscribible-check"
+                  checked={grupoForm.inscribible}
+                  onChange={function (e) { setGrupoForm(Object.assign({}, grupoForm, { inscribible: e.target.checked })); }}
                   className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                 />
                 <label htmlFor="inscribible-check" className="text-sm text-gray-700">Libre acceso (estudiantes pueden apuntarse solos)</label>
@@ -1706,6 +1955,72 @@ export default function AsignaturaDetailPage() {
         </div>
       )}
 
+      {/* ===== ESTUDIANTES TAB ===== */}
+      {tab === 'estudiantes' && isAdmin && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Gestionar estudiantes de la asignatura</h3>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form onSubmit={handleAddEstudiante} className="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm flex flex-col gap-4">
+              <h4 className="font-semibold text-gray-900 dark:text-white">Añadir manualmente</h4>
+              <div className="flex-1">
+                <select
+                  value={selectedEstudianteId}
+                  onChange={function (e) { setSelectedEstudianteId(Number(e.target.value)); }}
+                  required
+                  className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                >
+                  <option value="" disabled>Seleccionar estudiante...</option>
+                  {estudiantesList.filter(function(e) { return !(asignatura && asignatura.estudianteIds && asignatura.estudianteIds.indexOf(e.id) !== -1); }).map(function(est) {
+                    return <option key={est.id} value={est.id}>{est.nombre} {est.apellido} ({est.email})</option>;
+                  })}
+                </select>
+              </div>
+              <button type="submit" className="self-end rounded-lg bg-indigo-600 px-6 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Añadir</button>
+            </form>
+
+            <form onSubmit={handleImportCsv} className="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm flex flex-col gap-4">
+              <h4 className="font-semibold text-gray-900 dark:text-white">Importar por CSV</h4>
+              <p className="text-xs text-gray-500">Sube un archivo CSV. La primera columna debe contener el <strong>email</strong> del estudiante.</p>
+              <div className="flex-1">
+                <input 
+                  type="file" 
+                  accept=".csv"
+                  onChange={function(e) { if(e.target.files) setCsvFile(e.target.files[0]); }} 
+                  required
+                  className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-white" 
+                />
+              </div>
+              <button type="submit" disabled={savingCsv} className="self-end rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50 transition">{savingCsv ? 'Importando...' : 'Importar CSV'}</button>
+            </form>
+          </div>
+
+          <div className="rounded-xl bg-white dark:bg-gray-800 p-6 shadow-sm">
+            <h4 className="mb-4 text-md font-semibold text-gray-900 dark:text-white">Estudiantes matriculados ({asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0})</h4>
+            {asignatura && asignatura.estudianteIds && asignatura.estudianteIds.length === 0 ? (
+              <p className="text-center text-sm text-gray-500">No hay estudiantes en esta asignatura</p>
+            ) : (
+              <ul className="divide-y divide-gray-100 dark:divide-gray-700">
+                {asignatura && asignatura.estudianteIds && asignatura.estudianteIds.map(function(estId) {
+                  var estData = estudiantesList.find(function(u) { return u.id === estId; });
+                  return (
+                    <li key={estId} className="py-3 flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-gray-900 dark:text-white">{estData ? estData.nombre + ' ' + estData.apellido : 'Estudiante #' + estId}</p>
+                        {estData && <p className="text-sm text-gray-500 dark:text-gray-400">{estData.email}</p>}
+                      </div>
+                      <button onClick={function() { handleRemoveEstudiante(estId); }} className="text-sm text-red-500 hover:text-red-700 font-medium">Desmatricular</button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* ===== LOGROS TAB ===== */}
       {tab === 'logros' && (
         <div>
@@ -1778,6 +2093,260 @@ export default function AsignaturaDetailPage() {
                   </div>
                 );
               })}
+            </div>
+          )}
+        </div>
+      )}
+      {/* ===== TUTORÍAS TAB ===== */}
+      {tab === 'tutorias' && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Tutorías</h3>
+            {canManageContent && (
+              <button
+                onClick={function () { setShowHorarioForm(!showHorarioForm); setTutoriaError(''); }}
+                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition"
+              >
+                {showHorarioForm ? 'Cancelar' : '+ Nuevo horario de tutoría'}
+              </button>
+            )}
+          </div>
+
+          {tutoriaError && (
+            <div className="rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400">{tutoriaError}</div>
+          )}
+
+          {/* ===== TEACHER: Create horario form ===== */}
+          {canManageContent && showHorarioForm && (
+            <form
+              onSubmit={function (e) {
+                e.preventDefault();
+                setTutoriaError('');
+                tutoriasApi.crearHorario({
+                  titulo: horarioForm.titulo,
+                  diasSemana: horarioForm.diasSemana!,
+                  horaInicio: horarioForm.horaInicio! + ':00',
+                  horaFin: horarioForm.horaFin! + ':00',
+                  fechaInicio: horarioForm.fechaInicio!,
+                  fechaFin: horarioForm.fechaFin!,
+                  duracionMaximaMinutos: horarioForm.duracionMaximaMinutos || undefined,
+                  asignaturaId: Number(id),
+                }).then(function () {
+                  setShowHorarioForm(false);
+                  setHorarioForm({ titulo: '', diasSemana: ['MONDAY'], horaInicio: '09:00', horaFin: '10:00', fechaInicio: new Date().toISOString().split('T')[0], fechaFin: '', duracionMaximaMinutos: undefined });
+                  loadHorariosTutoria();
+                }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error al crear el horario'); });
+              }}
+              className="space-y-4 rounded-xl bg-white dark:bg-gray-800 p-5 shadow-sm border border-indigo-100 dark:border-indigo-900"
+            >
+              <h4 className="font-semibold text-gray-900 dark:text-white">Nuevo horario de tutoría</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Título (opcional)</label>
+                  <input type="text" value={horarioForm.titulo || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { titulo: e.target.value })); }} placeholder="Ej: Consultas de teoría" className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Días de la semana</label>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: 'MONDAY', label: 'Lunes' },
+                      { id: 'TUESDAY', label: 'Martes' },
+                      { id: 'WEDNESDAY', label: 'Miércoles' },
+                      { id: 'THURSDAY', label: 'Jueves' },
+                      { id: 'FRIDAY', label: 'Viernes' }
+                    ].map(d => (
+                      <label key={d.id} className="flex items-center gap-1.5 text-sm dark:text-gray-300 bg-gray-50 dark:bg-gray-700 px-2 py-1 rounded border border-gray-200 dark:border-gray-600 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600">
+                        <input
+                          type="checkbox"
+                          checked={(horarioForm.diasSemana || []).includes(d.id)}
+                          onChange={(e) => {
+                            const current = horarioForm.diasSemana || [];
+                            const newDias = e.target.checked
+                              ? [...current, d.id]
+                              : current.filter(day => day !== d.id);
+                            setHorarioForm({ ...horarioForm, diasSemana: newDias });
+                          }}
+                          className="rounded text-indigo-600 focus:ring-indigo-500 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                        />
+                        {d.label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Hora inicio</label>
+                  <input type="time" value={horarioForm.horaInicio || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { horaInicio: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Hora fin</label>
+                  <input type="time" value={horarioForm.horaFin || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { horaFin: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Fecha inicio</label>
+                  <input type="date" value={horarioForm.fechaInicio || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { fechaInicio: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Fecha fin</label>
+                  <input type="date" value={horarioForm.fechaFin || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { fechaFin: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Duración máxima por reserva (minutos) — dejar vacío para permitir todo el horario</label>
+                <input type="number" min="5" max="480" value={horarioForm.duracionMaximaMinutos || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { duracionMaximaMinutos: e.target.value ? Number(e.target.value) : undefined })); }} placeholder="Sin límite" className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+              </div>
+              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Publicar horario</button>
+            </form>
+          )}
+
+          {/* ===== List of horarios ===== */}
+          {horariosTutoria.length === 0 ? (
+            <p className="rounded-xl bg-white dark:bg-gray-800 p-8 text-center text-gray-500 shadow-sm">No hay horarios de tutoría publicados para esta asignatura</p>
+          ) : (
+            <div className="space-y-4">
+              {horariosTutoria.map(function (h) {
+                var diaNombre: Record<string, string> = { MONDAY: 'Lunes', TUESDAY: 'Martes', WEDNESDAY: 'Miércoles', THURSDAY: 'Jueves', FRIDAY: 'Viernes', SATURDAY: 'Sábado', SUNDAY: 'Domingo' };
+                return (
+                  <div key={h.id} className="rounded-xl bg-white dark:bg-gray-800 shadow-sm p-5 border border-gray-100 dark:border-gray-700">
+                    <div className="flex items-start justify-between flex-wrap gap-2">
+                      <div>
+                        <h4 className="font-semibold text-gray-900 dark:text-white">
+                          📅 {h.titulo || 'Horario de tutoría'} — {(h.diasSemana || []).map(function(d) { return diaNombre[d] || d; }).join(', ')}
+                        </h4>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                          {h.horaInicio.substring(0, 5)} — {h.horaFin.substring(0, 5)} · {h.fechaInicio} → {h.fechaFin}
+                          {h.duracionMaximaMinutos && <span className="ml-2 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 text-xs">Máx. {h.duracionMaximaMinutos} min/reserva</span>}
+                        </p>
+                        <p className="text-xs text-gray-400 mt-1">Profesor: {h.profesorNombre}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        {canManageContent && (
+                          <button
+                            onClick={function () {
+                              tutoriasApi.deleteHorario(h.id).then(function () { loadHorariosTutoria(); }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error al eliminar'); });
+                            }}
+                            className="rounded-lg px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 border border-red-200 dark:border-red-800 transition"
+                          >
+                            Eliminar
+                          </button>
+                        )}
+                        {!canManageContent && (
+                          <button
+                            onClick={function () { setSelectedHorario(h); setShowSolicitudForm(true); setSolicitudForm({ fecha: '', horaInicio: h.horaInicio.substring(0, 5), horaFin: h.horaFin.substring(0, 5) }); setTutoriaError(''); }}
+                            className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition"
+                          >
+                            Solicitar tutoría
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* ===== TEACHER: see bookings for this horario ===== */}
+                    {canManageContent && solicitudesTutoria.filter(function (s) { return s.horarioId === h.id; }).length > 0 && (
+                      <div className="mt-4 border-t border-gray-100 dark:border-gray-700 pt-3">
+                        <h5 className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Solicitudes</h5>
+                        <div className="space-y-2">
+                          {solicitudesTutoria.filter(function (s) { return s.horarioId === h.id; }).map(function (s) {
+                            return (
+                              <div key={s.id} className="flex items-center justify-between rounded-lg bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm">
+                                <div>
+                                  <span className="font-medium text-gray-900 dark:text-white">{s.estudianteNombre}</span>
+                                  <span className="ml-2 text-gray-500 dark:text-gray-400">{s.fecha} · {s.horaInicio.substring(0, 5)}–{s.horaFin.substring(0, 5)}</span>
+                                  <span className={'ml-2 rounded-full px-2 py-0.5 text-xs font-medium ' + (s.estado === 'CONFIRMADA' ? 'bg-green-100 text-green-700' : s.estado === 'CANCELADA' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700')}>
+                                    {s.estado}
+                                  </span>
+                                </div>
+                                {s.estado === 'PENDIENTE' && (
+                                  <div className="flex gap-2">
+                                    <button onClick={function () { tutoriasApi.confirmarSolicitud(s.id).then(function () { loadSolicitudesTutoria(); }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error'); }); }} className="rounded-lg bg-green-600 px-2 py-1 text-xs text-white hover:bg-green-700 transition">Confirmar</button>
+                                    <button onClick={function () { tutoriasApi.cancelarSolicitud(s.id).then(function () { loadSolicitudesTutoria(); }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error'); }); }} className="rounded-lg bg-red-100 px-2 py-1 text-xs text-red-700 hover:bg-red-200 transition">Cancelar</button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* ===== STUDENT: booking form for this horario ===== */}
+                    {!canManageContent && showSolicitudForm && selectedHorario && selectedHorario.id === h.id && (
+                      <form
+                        onSubmit={function (e) {
+                          e.preventDefault();
+                          setTutoriaError('');
+                          tutoriasApi.solicitarTutoria({
+                            horarioId: h.id,
+                            fecha: solicitudForm.fecha,
+                            horaInicio: solicitudForm.horaInicio + ':00',
+                            horaFin: solicitudForm.horaFin + ':00',
+                          }).then(function () {
+                            setShowSolicitudForm(false);
+                            setSelectedHorario(null);
+                            loadSolicitudesTutoria();
+                          }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error al solicitar'); });
+                        }}
+                        className="mt-4 border-t border-gray-100 dark:border-gray-700 pt-4 space-y-3"
+                      >
+                        <h5 className="text-sm font-medium text-gray-700 dark:text-gray-300">Solicitar slot de tutoría</h5>
+                        <div className="grid grid-cols-3 gap-3">
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">Fecha</label>
+                            <input type="date" value={solicitudForm.fecha} onChange={function (e) { setSolicitudForm(Object.assign({}, solicitudForm, { fecha: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1.5 text-sm dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">Hora inicio</label>
+                            <input type="time" value={solicitudForm.horaInicio} onChange={function (e) { setSolicitudForm(Object.assign({}, solicitudForm, { horaInicio: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1.5 text-sm dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">Hora fin</label>
+                            <input type="time" value={solicitudForm.horaFin} onChange={function (e) { setSolicitudForm(Object.assign({}, solicitudForm, { horaFin: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-2 py-1.5 text-sm dark:bg-gray-700 dark:text-white focus:border-indigo-500 focus:outline-none" />
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <button type="submit" className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">Enviar solicitud</button>
+                          <button type="button" onClick={function () { setShowSolicitudForm(false); setSelectedHorario(null); setTutoriaError(''); }} className="rounded-lg bg-gray-100 dark:bg-gray-700 px-3 py-1.5 text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition">Cancelar</button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* ===== STUDENT: My tutoring requests ===== */}
+          {!canManageContent && solicitudesTutoria.length > 0 && (
+            <div>
+              <h4 className="mb-3 font-semibold text-gray-900 dark:text-white">Mis solicitudes de tutoría</h4>
+              <div className="space-y-2">
+                {solicitudesTutoria.map(function (s) {
+                  return (
+                    <div key={s.id} className="flex items-center justify-between rounded-xl bg-white dark:bg-gray-800 p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+                      <div>
+                        <p className="font-medium text-gray-900 dark:text-white">Con {s.profesorNombre}</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">{s.fecha} · {s.horaInicio.substring(0, 5)}–{s.horaFin.substring(0, 5)}</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className={'rounded-full px-3 py-1 text-xs font-medium ' + (s.estado === 'CONFIRMADA' ? 'bg-green-100 text-green-700' : s.estado === 'CANCELADA' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700')}>
+                          {s.estado}
+                        </span>
+                        {s.estado !== 'CANCELADA' && (
+                          <button
+                            onClick={function () { tutoriasApi.cancelarSolicitud(s.id).then(function () { loadSolicitudesTutoria(); }).catch(function (err: any) { setTutoriaError(err.response?.data?.message || 'Error'); }); }}
+                            className="text-xs text-red-500 hover:text-red-700"
+                          >
+                            Cancelar
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
