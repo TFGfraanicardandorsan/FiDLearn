@@ -43,9 +43,15 @@ public class MensajeService {
     }
 
     public List<MensajeDTO> getMensajesUsuario(Long userId) {
-        return mensajeRepository.findByUsuario(userId).stream()
+        // Combine 1-to-1 messages + group messages for the initial load
+        List<MensajeDTO> directMessages = mensajeRepository.findByUsuario(userId).stream()
             .map(this::toDTO)
             .collect(Collectors.toList());
+        List<MensajeDTO> groupMessages = mensajeRepository.findMensajesGruposDeUsuario(userId).stream()
+            .map(this::toDTO)
+            .collect(Collectors.toList());
+        directMessages.addAll(groupMessages);
+        return directMessages;
     }
 
     public List<MensajeDTO> getConversacion(Long userId1, Long userId2) {
@@ -54,7 +60,16 @@ public class MensajeService {
             .collect(Collectors.toList());
     }
 
-    public List<MensajeDTO> getMensajesGrupo(Long grupoId) {
+    public List<MensajeDTO> getMensajesGrupo(Long grupoId, Long requestingUserId) {
+        ChatGrupo grupo = chatGrupoRepository.findByIdWithMiembros(grupoId)
+                .orElseThrow(() -> new RuntimeException("Grupo no encontrado"));
+
+        boolean isMember = grupo.getMiembros().stream()
+                .anyMatch(m -> m.getId().equals(requestingUserId));
+        if (!isMember) {
+            throw new RuntimeException("No tienes acceso a este grupo");
+        }
+
         return mensajeRepository.findByChatGrupoId(grupoId).stream()
             .map(this::toDTO)
             .collect(Collectors.toList());
@@ -76,11 +91,19 @@ public class MensajeService {
 
         if (dto.getChatGrupoId() != null) {
             // Group Message
-            ChatGrupo grupo = chatGrupoRepository.findById(dto.getChatGrupoId())
+            ChatGrupo grupo = chatGrupoRepository.findByIdWithMiembros(dto.getChatGrupoId())
                     .orElseThrow(() -> new RuntimeException("Grupo no encontrado"));
+
+            // Validate sender is a member of the group
+            boolean isMember = grupo.getMiembros().stream()
+                    .anyMatch(m -> m.getId().equals(remitente.getId()));
+            if (!isMember) {
+                throw new RuntimeException("No eres miembro de este grupo");
+            }
+
             mensaje.setChatGrupo(grupo);
             
-            // To simplify, we do not set a destinatario
+            // Group messages don't have a single destinatario
         } else {
             // 1-to-1 message
             Persona destinatario = personaRepository.findById(dto.getDestinatarioId() != null ? dto.getDestinatarioId() : 0L)

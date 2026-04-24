@@ -28,4 +28,9 @@ public interface MensajeRepository extends JpaRepository<Mensaje, Long> {
 
     @Query("SELECT m FROM Mensaje m WHERE m.chatGrupo.id = :grupoId ORDER BY m.fechaEnvio ASC")
     List<Mensaje> findByChatGrupoId(@Param("grupoId") Long grupoId);
+
+    @Query("SELECT m FROM Mensaje m WHERE m.chatGrupo.id IN " +
+           "(SELECT cg.id FROM ChatGrupo cg JOIN cg.miembros mb WHERE mb.id = :userId) " +
+           "ORDER BY m.fechaEnvio DESC")
+    List<Mensaje> findMensajesGruposDeUsuario(@Param("userId") Long userId);
 }

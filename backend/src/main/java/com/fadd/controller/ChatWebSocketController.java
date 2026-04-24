@@ -43,7 +43,8 @@ public class ChatWebSocketController {
         MensajeDTO saved = mensajeService.enviarMensaje(dto, principal.getName());
 
         if (saved.getChatGrupoId() != null) {
-            ChatGrupo grupo = chatGrupoRepository.findById(saved.getChatGrupoId()).orElse(null);
+            // Group message: broadcast to all group members except sender
+            ChatGrupo grupo = chatGrupoRepository.findByIdWithMiembros(saved.getChatGrupoId()).orElse(null);
             if (grupo != null) {
                 for (com.fadd.models.Persona miembro : grupo.getMiembros()) {
                     if (!miembro.getUsername().equals(principal.getName())) {
@@ -56,13 +57,12 @@ public class ChatWebSocketController {
                 }
             }
         } else {
-            // Buscar username del destinatario para el routing (1-to-1)
+            // 1-to-1: send to recipient
             String destinatarioUsername = personaRepository.findById(saved.getDestinatarioId())
                 .map(p -> p.getUsername())
                 .orElse(null);
 
             if (destinatarioUsername != null) {
-                // Enviar al destinatario en tiempo real
                 messagingTemplate.convertAndSendToUser(
                     destinatarioUsername,
                     "/queue/chat",
@@ -82,21 +82,39 @@ public class ChatWebSocketController {
     /**
      * Indicador de "escribiendo..."
      * Cliente envía a: /app/chat.typing
+     * Soporta tanto chats 1-to-1 como grupos.
      */
     @MessageMapping("/chat.typing")
     public void typing(@Payload TypingIndicator indicator, Principal principal) {
         if (principal == null) return;
 
-        String destinatarioUsername = personaRepository.findById(indicator.getDestinatarioId())
-            .map(p -> p.getUsername())
-            .orElse(null);
+        if (indicator.getChatGrupoId() != null) {
+            // Group typing: broadcast to all group members except sender
+            ChatGrupo grupo = chatGrupoRepository.findByIdWithMiembros(indicator.getChatGrupoId()).orElse(null);
+            if (grupo != null) {
+                for (com.fadd.models.Persona miembro : grupo.getMiembros()) {
+                    if (!miembro.getUsername().equals(principal.getName())) {
+                        messagingTemplate.convertAndSendToUser(
+                            miembro.getUsername(),
+                            "/queue/typing",
+                            indicator
+                        );
+                    }
+                }
+            }
+        } else if (indicator.getDestinatarioId() != null) {
+            // 1-to-1 typing
+            String destinatarioUsername = personaRepository.findById(indicator.getDestinatarioId())
+                .map(p -> p.getUsername())
+                .orElse(null);
 
-        if (destinatarioUsername != null) {
-            messagingTemplate.convertAndSendToUser(
-                destinatarioUsername,
-                "/queue/typing",
-                indicator
-            );
+            if (destinatarioUsername != null) {
+                messagingTemplate.convertAndSendToUser(
+                    destinatarioUsername,
+                    "/queue/typing",
+                    indicator
+                );
+            }
         }
     }
 
@@ -129,6 +147,7 @@ public class ChatWebSocketController {
         private Long remitenteId;
         private String remitenteNombre;
         private Long destinatarioId;
+        private Long chatGrupoId;
 
         public Long getRemitenteId() { return remitenteId; }
         public void setRemitenteId(Long remitenteId) { this.remitenteId = remitenteId; }
@@ -136,6 +155,8 @@ public class ChatWebSocketController {
         public void setRemitenteNombre(String remitenteNombre) { this.remitenteNombre = remitenteNombre; }
         public Long getDestinatarioId() { return destinatarioId; }
         public void setDestinatarioId(Long destinatarioId) { this.destinatarioId = destinatarioId; }
+        public Long getChatGrupoId() { return chatGrupoId; }
+        public void setChatGrupoId(Long chatGrupoId) { this.chatGrupoId = chatGrupoId; }
     }
 
     public static class ReadReceipt {

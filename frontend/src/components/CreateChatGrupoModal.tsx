@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { asignaturasApi, chatGruposApi } from '../api/endpoints';
-import type { Asignatura, CreateChatGrupo, Usuario } from '../types';
+import { asignaturasApi, chatGruposApi, usuariosApi } from '../api/endpoints';
+import type { Asignatura, ChatGrupo, CreateChatGrupo, Usuario } from '../types';
 
 interface UserInfo {
   id: number;
@@ -14,7 +14,7 @@ export default function CreateChatGrupoModal({
   onSuccess 
 }: { 
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (grupo: ChatGrupo) => void;
 }) {
   const [asignaturas, setAsignaturas] = useState<Asignatura[]>([]);
   const [selectedAsignaturaId, setSelectedAsignaturaId] = useState<number | ''>('');
@@ -31,25 +31,13 @@ export default function CreateChatGrupoModal({
     asignaturasApi.getAll().then(res => setAsignaturas(res.data)).catch(() => {});
   }, []);
 
-  useEffect(() => {
-    if (!selectedAsignaturaId) {
-      setUsuariosDisponibles([]);
-      return;
-    }
-    asignaturasApi.getById(Number(selectedAsignaturaId)).then(() => {
-      // Collect students and professors to let the creator choose who to add
-      // The API doesn't return full user details in but we assume it contains the IDs
-      // Wait, `asignaturasApi.getById` returns `profesorIds` and `estudianteIds`
-      // We might need to fetch `usuariosApi.getAll()` or we can just fetch all users and filter
-    }).catch(() => {});
-  }, [selectedAsignaturaId]);
+
+
 
   // Alternative approach: load ALL users and let frontend filter if we have all data.
   const [allUsers, setAllUsers] = useState<Usuario[]>([]);
   useEffect(() => {
-    import('../api/endpoints').then(({ usuariosApi }) => {
-      usuariosApi.getAll().then(res => setAllUsers(res.data)).catch(() => {});
-    });
+    usuariosApi.getAll().then(res => setAllUsers(res.data)).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -85,8 +73,8 @@ export default function CreateChatGrupoModal({
         asignaturaId: Number(selectedAsignaturaId),
         miembroIds: Array.from(selectedMiembros)
       };
-      await chatGruposApi.crearGrupo(data);
-      onSuccess();
+      const res = await chatGruposApi.crearGrupo(data);
+      onSuccess(res.data);
     } catch (err: any) {
       setError('Error al crear el grupo: ' + (err.response?.data?.message || err.message));
     } finally {

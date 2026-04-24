@@ -100,7 +100,8 @@ export default function ChatPage() {
   interface TypingInfo {
     remitenteId: number;
     remitenteNombre: string;
-    destinatarioId: number;
+    destinatarioId?: number;
+    chatGrupoId?: number;
   }
 
   // --- Init: Load data + connect WS ---
@@ -225,12 +226,11 @@ export default function ChatPage() {
         }, 3000);
       });
 
-      // Subscribe to read receipts
+      // Subscribe to read receipts (only applies to 1-to-1 chats)
       client.subscribe('/user/queue/read', function () {
-        // Refresh messages to show read status
         var sel = selectedRef.current;
-        if (sel) {
-          mensajesApi.getConversacion(sel.user!.id).then(function (res) {
+        if (sel && !sel.isGroup && sel.user) {
+          mensajesApi.getConversacion(sel.user.id).then(function (res) {
             setMessages(res.data);
           }).catch(function () {});
         }
@@ -258,13 +258,19 @@ export default function ChatPage() {
   }
 
   // --- Fallback polling if WS fails ---
-  function startPolling(meData: Usuario) {
+  function startPolling(_meData: Usuario) {
     var interval = setInterval(function () {
       var sel = selectedRef.current;
       if (sel) {
-        mensajesApi.getConversacion(sel.user!.id).then(function (res) {
-          setMessages(res.data);
-        }).catch(function () {});
+        if (sel.isGroup && sel.grupo) {
+          mensajesApi.getMensajesGrupo(sel.grupo.id).then(function (res) {
+            setMessages(res.data);
+          }).catch(function () {});
+        } else if (sel.user) {
+          mensajesApi.getConversacion(sel.user.id).then(function (res) {
+            setMessages(res.data);
+          }).catch(function () {});
+        }
       }
     }, 3000);
 
@@ -409,8 +415,11 @@ export default function ChatPage() {
     if (!inputText.trim() || !selected || !me) return;
 
     var dto: any = { contenido: inputText };
-    if (selected.isGroup && selected.grupo) dto.chatGrupoId = selected.grupo.id;
-    else if (selected.user) dto.destinatarioId = (selected.isGroup ? selected.grupo?.id : selected.user?.id);
+    if (selected.isGroup && selected.grupo) {
+      dto.chatGrupoId = selected.grupo.id;
+    } else if (selected.user) {
+      dto.destinatarioId = selected.user.id;
+    }
 
     if (stompClientRef.current && stompClientRef.current.connected) {
       // Send via WebSocket
@@ -429,11 +438,16 @@ export default function ChatPage() {
   function handleTyping() {
     if (!selected || !me) return;
     if (stompClientRef.current && stompClientRef.current.connected) {
-      stompClientRef.current.send('/app/chat.typing', {}, JSON.stringify({
+      var payload: any = {
         remitenteId: me.id,
         remitenteNombre: me.nombre,
-        destinatarioId: (selected.isGroup ? selected.grupo?.id : selected.user?.id),
-      }));
+      };
+      if (selected.isGroup && selected.grupo) {
+        payload.chatGrupoId = selected.grupo.id;
+      } else if (selected.user) {
+        payload.destinatarioId = selected.user.id;
+      }
+      stompClientRef.current.send('/app/chat.typing', {}, JSON.stringify(payload));
     }
   }
 
@@ -529,7 +543,11 @@ export default function ChatPage() {
   }
 
   var messageGroups = groupMessagesByDate(messages);
-  var showTyping = typingInfo && selected && typingInfo.remitenteId === (selected.isGroup ? selected.grupo?.id : selected.user?.id);
+  var showTyping = typingInfo && selected && (
+    selected.isGroup
+      ? (typingInfo.chatGrupoId === selected.grupo?.id)
+      : (typingInfo.remitenteId === selected.user?.id)
+  );
 
   return (
     <div className="flex h-[calc(100vh-7rem)] rounded-2xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700">
@@ -549,6 +567,15 @@ export default function ChatPage() {
             </h3>
             <p className="text-xs text-green-500">En línea</p>
           </div>
+          <button
+            onClick={function () { setShowCreateGroup(true); }}
+            className="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+            title="Crear grupo de chat"
+          >
+            <svg className="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
           <span className="text-lg" title="Chat FiDLearn">💬</span>
         </div>
 
@@ -672,9 +699,23 @@ export default function ChatPage() {
       {showCreateGroup && (
         <CreateChatGrupoModal 
           onClose={() => setShowCreateGroup(false)} 
-          onSuccess={() => {
+          onSuccess={(newGrupo) => {
             setShowCreateGroup(false);
-            window.location.reload(); // Quick reload to fetch new groups
+            // Add the new group to contacts list without reloading
+            var newContact: ContactInfo = {
+              id: 'g_' + newGrupo.id,
+              isGroup: true,
+              grupo: newGrupo,
+              name: newGrupo.nombre,
+              roleColor: getAvatarColor('GRUPO'),
+              initials: getInitials(newGrupo.nombre, ''),
+              lastMessage: null,
+              unread: 0,
+            };
+            setContacts(function (prev) {
+              return [newContact].concat(prev);
+            });
+            selectContact(newContact);
           }} 
         />
       )}
@@ -777,12 +818,18 @@ export default function ChatPage() {
                               ? 'bg-emerald-100 dark:bg-emerald-900/40 text-gray-900 dark:text-white rounded-tr-none'
                               : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-tl-none')
                           }>
+                            {/* Show sender name in group chats */}
+                            {selected && selected.isGroup && !isMine && (
+                              <p className="text-xs font-semibold text-indigo-500 dark:text-indigo-400 mb-0.5">
+                                {m.remitenteNombre}
+                              </p>
+                            )}
                             <p className="break-words whitespace-pre-wrap">{m.contenido}</p>
                             <div className={'flex items-center justify-end gap-1 mt-0.5 -mb-0.5'}>
                               <span className="text-[10px] text-gray-400 dark:text-gray-500">
                                 {formatTime(m.fechaEnvio)}
                               </span>
-                              {isMine && (
+                              {isMine && !selected?.isGroup && (
                                 <span className={'text-[10px] ' + (m.leido ? 'text-blue-500' : 'text-gray-400')}>
                                   {m.leido ? '✓✓' : '✓'}
                                 </span>
@@ -800,6 +847,9 @@ export default function ChatPage() {
               {showTyping && (
                 <div className="flex justify-start mb-1">
                   <div className="bg-white dark:bg-gray-800 rounded-lg rounded-tl-none px-4 py-2 shadow-sm">
+                    {selected?.isGroup && typingInfo && (
+                      <p className="text-xs text-indigo-500 font-medium mb-1">{typingInfo.remitenteNombre}</p>
+                    )}
                     <div className="flex gap-1">
                       <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                       <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />

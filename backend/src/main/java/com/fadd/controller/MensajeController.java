@@ -45,8 +45,10 @@ public class MensajeController {
     }
 
     @GetMapping("/grupo/{grupoId}")
-    public ResponseEntity<List<MensajeDTO>> getMensajesGrupo(@PathVariable Long grupoId) {
-        return ResponseEntity.ok(mensajeService.getMensajesGrupo(grupoId));
+    public ResponseEntity<List<MensajeDTO>> getMensajesGrupo(@PathVariable Long grupoId, Authentication auth) {
+        var persona = personaRepository.findByUsername(auth.getName())
+            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        return ResponseEntity.ok(mensajeService.getMensajesGrupo(grupoId, persona.getId()));
     }
 
     @GetMapping("/no-leidos/count")
