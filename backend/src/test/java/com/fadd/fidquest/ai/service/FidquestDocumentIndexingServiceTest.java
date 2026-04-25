@@ -7,12 +7,10 @@ import com.fadd.fidquest.enums.EstadoIndexacionFidquest;
 import com.fadd.fidquest.repository.ChunkFidquestRepository;
 import com.fadd.fidquest.repository.DocumentoFidquestRepository;
 import com.fadd.fidquest.service.FidquestOperationalMetricsService;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.TransactionDefinition;
-import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 import org.springframework.transaction.support.DefaultTransactionStatus;
 

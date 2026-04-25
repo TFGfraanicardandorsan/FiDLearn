@@ -4,13 +4,9 @@ import com.fadd.fidquest.ai.config.FidquestIngestionProperties;
 import com.fadd.fidquest.ai.dto.FidquestPdfPageDraft;
 import com.fadd.fidquest.enums.DificultadFidquest;
 import org.junit.jupiter.api.Test;
-
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 class FidquestPdfChunkerTest {
 
     @Test
