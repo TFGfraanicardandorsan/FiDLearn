@@ -665,7 +665,7 @@ export default function ChatPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <h4 className="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                      {c.name} {''}
+                      {c.name}
                     </h4>
                     {c.lastMessage && (
                       <span className={'text-xs flex-shrink-0 ml-2 ' +
