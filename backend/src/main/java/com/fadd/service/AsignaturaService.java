@@ -28,10 +28,13 @@ public class AsignaturaService {
     private final PersonaRepository personaRepository;
     private final GradoRepository gradoRepository;
 
-    public AsignaturaService(AsignaturaRepository asignaturaRepository, PersonaRepository personaRepository, GradoRepository gradoRepository) {
+    private final LogroService logroService;
+
+    public AsignaturaService(AsignaturaRepository asignaturaRepository, PersonaRepository personaRepository, GradoRepository gradoRepository, LogroService logroService) {
         this.asignaturaRepository = asignaturaRepository;
         this.personaRepository = personaRepository;
         this.gradoRepository = gradoRepository;
+        this.logroService = logroService;
     }
 
     public List<AsignaturaDTO> findAll() {
@@ -178,7 +181,18 @@ public class AsignaturaService {
         Persona p = personaRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         a.getEstudiantes().add(p);
-        return toDTO(asignaturaRepository.save(a));
+        Asignatura saved = asignaturaRepository.save(a);
+        // achievements: first course and course-count milestones
+        try {
+            Persona reloaded = personaRepository.findById(p.getId()).orElse(p);
+            int cursos = reloaded.getAsignaturasInscritas() != null ? reloaded.getAsignaturasInscritas().size() : 0;
+            if (cursos >= 1) logroService.otorgarLogro(p.getId(), "PRIMER_CURSO");
+            if (cursos >= 3) logroService.otorgarLogro(p.getId(), "TRES_CURSOS");
+            if (cursos >= 5) logroService.otorgarLogro(p.getId(), "PLENO_CURSOS");
+        } catch (Exception ex) {
+            // ignore
+        }
+        return toDTO(saved);
     }
 
     @Transactional

@@ -112,6 +112,9 @@ export default function LogrosPage() {
                   </div>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{logro.descripcion}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {logro.obtenido && logro.fechaObtenido && (
+                      <div className="w-full text-xs text-gray-400 dark:text-gray-500">Obtenido: {new Date(logro.fechaObtenido).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}</div>
+                    )}
                     <span className={'text-xs px-2 py-0.5 rounded-full ' +
                       (logro.categoria === 'ACADEMICO' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400' :
                        logro.categoria === 'SOCIAL' ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400' :

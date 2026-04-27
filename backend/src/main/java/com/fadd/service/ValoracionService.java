@@ -23,13 +23,16 @@ public class ValoracionService {
     private final PersonaRepository personaRepository;
     private final AsignaturaRepository asignaturaRepository;
     private final ContentModerationService moderationService;
+    private final LogroService logroService;
 
     public ValoracionService(ValoracionRepository valoracionRepository, PersonaRepository personaRepository,
-                             AsignaturaRepository asignaturaRepository, ContentModerationService moderationService) {
+                             AsignaturaRepository asignaturaRepository, ContentModerationService moderationService,
+                             LogroService logroService) {
         this.valoracionRepository = valoracionRepository;
         this.personaRepository = personaRepository;
         this.asignaturaRepository = asignaturaRepository;
         this.moderationService = moderationService;
+        this.logroService = logroService;
     }
 
     public List<ValoracionDTO> findAll() {
@@ -137,6 +140,13 @@ public class ValoracionService {
         if (promedio != null) {
             profesor.setPuntuacion(Math.round(promedio * 100.0) / 100.0);
             personaRepository.save(profesor);
+        }
+
+        // award valoracion logro to the student who made the rating
+        try {
+            logroService.otorgarLogro(alumno.getId(), "VALORACION");
+        } catch (Exception ex) {
+            // ignore
         }
 
         return toDTO(saved);

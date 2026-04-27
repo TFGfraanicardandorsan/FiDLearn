@@ -4,7 +4,6 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
@@ -89,13 +88,16 @@ public class Persona extends Usuarios {
 
     /** Logros obtenidos */
     @JsonIgnore
-    @ManyToMany
-    @JoinTable(
-        name = "persona_logro",
-        joinColumns = @JoinColumn(name = "persona_id"),
-        inverseJoinColumns = @JoinColumn(name = "logro_id")
-    )
-    private Set<Logro> logros = new HashSet<>();
+    @OneToMany(mappedBy = "persona", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<PersonaLogro> personaLogros = new HashSet<>();
+
+    @Transient
+    @JsonIgnore
+    public java.util.Set<Logro> getLogros() {
+        return personaLogros.stream()
+            .map(PersonaLogro::getLogro)
+            .collect(java.util.stream.Collectors.toSet());
+    }
 
     @Transient
     public String getNombreCompleto() {

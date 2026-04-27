@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface ForoRespuestaRepository extends JpaRepository<ForoRespuesta, Long> {
     List<ForoRespuesta> findByTemaIdOrderByFechaCreacionAsc(Long temaId);
+    long countByAutorId(Long autorId);
 }
