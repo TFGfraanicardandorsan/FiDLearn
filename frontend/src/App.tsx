@@ -19,8 +19,11 @@ import MensajesPage from './pages/MensajesPage';
 import CalificacionesGlobalPage from './pages/CalificacionesGlobalPage';
 import LogrosPage from './pages/LogrosPage';
 import ChatPage from './pages/ChatPage';
+import { QuestionBanksPage } from './pages/QuestionBanksPage';
+import { QuestionBankDetailPage } from './pages/QuestionBankDetailPage';
 import { SalasPage } from './pages/SalasPage';
 import AnunciosPage from './pages/AnunciosPage';
+
 
 export default function App() {
   return (
@@ -55,6 +58,8 @@ export default function App() {
             <Route path="clases" element={<ClasesPage />} />
             <Route path="valoraciones" element={<ValoracionesPage />} />
             <Route path="materiales" element={<MaterialesPage />} />
+            <Route path="banks" element={<QuestionBanksPage />} />
+            <Route path="banks/:id" element={<QuestionBankDetailPage />} />
           </Route>
         </Routes>
       </BrowserRouter>
