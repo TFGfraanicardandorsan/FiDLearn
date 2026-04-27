@@ -1,7 +1,7 @@
 package com.fadd.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,9 +19,16 @@ public class MensajeDTO {
     private Boolean leido;
     private Long remitenteId;
     private String remitenteNombre;
-    @NotNull(message = "El destinatario es obligatorio")
+    
+    // For 1-to-1 chats
     private Long destinatarioId;
     private String destinatarioNombre;
+    
+    // For subject context
     private Long asignaturaId;
     private String asignaturaNombre;
+
+    // For group chats
+    private Long chatGrupoId;
+    private String chatGrupoNombre;
 }
