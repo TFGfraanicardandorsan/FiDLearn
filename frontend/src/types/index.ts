@@ -399,6 +399,7 @@ export interface Logro {
   asignaturaId?: number;
   asignaturaNombre?: string;
   obtenido: boolean;
+  fechaObtenido?: string | null;
 }
 // ======== Salas =======
 

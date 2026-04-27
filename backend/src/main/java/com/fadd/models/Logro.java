@@ -44,9 +44,8 @@ public class Logro {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "asignatura_id")
     private Asignatura asignatura;
-
-    @ManyToMany(mappedBy = "logros")
-    private Set<Persona> usuarios = new HashSet<>();
+    @OneToMany(mappedBy = "logro", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<PersonaLogro> personaLogros = new HashSet<>();
 
     public enum CategoriaLogro {
         ACADEMICO,

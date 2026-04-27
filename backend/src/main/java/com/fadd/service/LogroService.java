@@ -16,6 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
+import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
 @Service
@@ -44,13 +46,17 @@ public class LogroService {
     public List<LogroDTO> getAllLogros(Long userId) {
         Persona persona = personaRepository.findById(userId)
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-        Set<Long> obtenidosIds = persona.getLogros().stream()
-            .map(Logro::getId).collect(Collectors.toSet());
+        Set<Long> obtenidosIds = persona.getPersonaLogros().stream()
+            .map(pl -> pl.getLogro().getId()).collect(Collectors.toSet());
+        Map<Long, LocalDateTime> fechas = persona.getPersonaLogros().stream()
+            .collect(Collectors.toMap(pl -> pl.getLogro().getId(), pl -> pl.getObtenidoAt()));
 
         return logroRepository.findAll().stream()
             .map(logro -> {
                 LogroDTO dto = toDTO(logro);
-                dto.setObtenido(obtenidosIds.contains(logro.getId()));
+                boolean obt = obtenidosIds.contains(logro.getId());
+                dto.setObtenido(obt);
+                if (obt) dto.setFechaObtenido(fechas.get(logro.getId()));
                 return dto;
             })
             .collect(Collectors.toList());
@@ -59,10 +65,11 @@ public class LogroService {
     public List<LogroDTO> getLogrosObtenidos(Long userId) {
         Persona persona = personaRepository.findById(userId)
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-        return persona.getLogros().stream()
-            .map(logro -> {
-                LogroDTO dto = toDTO(logro);
+        return persona.getPersonaLogros().stream()
+            .map(pl -> {
+                LogroDTO dto = toDTO(pl.getLogro());
                 dto.setObtenido(true);
+                dto.setFechaObtenido(pl.getObtenidoAt());
                 return dto;
             })
             .collect(Collectors.toList());
@@ -71,13 +78,17 @@ public class LogroService {
     public List<LogroDTO> getLogrosByAsignatura(Long userId, Long asignaturaId) {
         Persona persona = personaRepository.findById(userId)
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-        Set<Long> obtenidosIds = persona.getLogros().stream()
-            .map(Logro::getId).collect(Collectors.toSet());
+        Set<Long> obtenidosIds = persona.getPersonaLogros().stream()
+            .map(pl -> pl.getLogro().getId()).collect(Collectors.toSet());
+        Map<Long, LocalDateTime> fechas = persona.getPersonaLogros().stream()
+            .collect(Collectors.toMap(pl -> pl.getLogro().getId(), pl -> pl.getObtenidoAt()));
 
         return logroRepository.findByAsignaturaId(asignaturaId).stream()
             .map(logro -> {
                 LogroDTO dto = toDTO(logro);
-                dto.setObtenido(obtenidosIds.contains(logro.getId()));
+                boolean obt = obtenidosIds.contains(logro.getId());
+                dto.setObtenido(obt);
+                if (obt) dto.setFechaObtenido(fechas.get(logro.getId()));
                 return dto;
             })
             .collect(Collectors.toList());
@@ -86,13 +97,17 @@ public class LogroService {
     public List<LogroDTO> getLogrosGenerales(Long userId) {
         Persona persona = personaRepository.findById(userId)
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-        Set<Long> obtenidosIds = persona.getLogros().stream()
-            .map(Logro::getId).collect(Collectors.toSet());
+        Set<Long> obtenidosIds = persona.getPersonaLogros().stream()
+            .map(pl -> pl.getLogro().getId()).collect(Collectors.toSet());
+        Map<Long, LocalDateTime> fechas = persona.getPersonaLogros().stream()
+            .collect(Collectors.toMap(pl -> pl.getLogro().getId(), pl -> pl.getObtenidoAt()));
 
         return logroRepository.findByAsignaturaIdIsNull().stream()
             .map(logro -> {
                 LogroDTO dto = toDTO(logro);
-                dto.setObtenido(obtenidosIds.contains(logro.getId()));
+                boolean obt = obtenidosIds.contains(logro.getId());
+                dto.setObtenido(obt);
+                if (obt) dto.setFechaObtenido(fechas.get(logro.getId()));
                 return dto;
             })
             .collect(Collectors.toList());
@@ -104,9 +119,12 @@ public class LogroService {
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         Logro logro = logroRepository.findByCodigo(codigoLogro)
             .orElseThrow(() -> new RuntimeException("Logro no encontrado: " + codigoLogro));
-
-        if (!persona.getLogros().contains(logro)) {
-            persona.getLogros().add(logro);
+        boolean already = persona.getPersonaLogros().stream()
+            .anyMatch(pl -> pl.getLogro().getId().equals(logro.getId()));
+        if (!already) {
+            com.fadd.models.PersonaLogro pl = new com.fadd.models.PersonaLogro(persona, logro);
+            persona.getPersonaLogros().add(pl);
+            logro.getPersonaLogros().add(pl);
             personaRepository.save(persona);
 
             notificacionService.crearNotificaciones(
@@ -137,8 +155,8 @@ public class LogroService {
     }
 
     private boolean tieneLogro(Persona persona, String codigo) {
-        return persona.getLogros().stream()
-            .anyMatch(l -> l.getCodigo().equals(codigo));
+        return persona.getPersonaLogros().stream()
+            .anyMatch(pl -> pl.getLogro().getCodigo().equals(codigo));
     }
 
     public LogroDTO crearLogro(LogroDTO dto) {
@@ -180,8 +198,14 @@ public class LogroService {
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         Logro logro = logroRepository.findById(logroId != null ? logroId : 0L)
             .orElseThrow(() -> new RuntimeException("Logro no encontrado"));
-        persona.getLogros().add(logro);
-        personaRepository.save(persona);
+        boolean already = persona.getPersonaLogros().stream()
+            .anyMatch(pl -> pl.getLogro().getId().equals(logro.getId()));
+        if (!already) {
+            com.fadd.models.PersonaLogro pl = new com.fadd.models.PersonaLogro(persona, logro);
+            persona.getPersonaLogros().add(pl);
+            logro.getPersonaLogros().add(pl);
+            personaRepository.save(persona);
+        }
         // Notificar logro (DB + email async)
         notificacionService.crearNotificaciones(
             java.util.Collections.singletonList(persona),
