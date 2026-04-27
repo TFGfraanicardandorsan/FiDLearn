@@ -7,12 +7,12 @@ import com.fadd.fidquest.ai.dto.FidquestQuestionDraft;
 import com.fadd.fidquest.ai.dto.FidquestQuestionOptionDraft;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.Objects;
 
 @Component
 public class FidquestQuestionResponseParser {
@@ -222,12 +222,10 @@ public class FidquestQuestionResponseParser {
             opciones.add(new FidquestQuestionOptionDraft(canonicalLabel(index), optionTexts[index].trim()));
         }
 
-        return new FidquestQuestionDraft(
-                pregunta.trim(),
-                List.copyOf(opciones),
-                normalizeCorrectAnswer(correcta),
-                StringUtils.hasText(explicacion) ? explicacion.trim() : null
-        );
+        String preguntaNormalizada = Objects.requireNonNull(pregunta, "pregunta no puede ser null").trim();
+        String explicacionNormalizada = explicacion == null ? null : StringUtils.hasText(explicacion) ? explicacion.trim() : null;
+
+        return new FidquestQuestionDraft(preguntaNormalizada,List.copyOf(opciones), normalizeCorrectAnswer(correcta),explicacionNormalizada);
     }
 
     private String readFirstText(JsonNode node, String... fieldNames) {
@@ -268,7 +266,6 @@ public class FidquestQuestionResponseParser {
                 };
             }
         }
-
         return null;
     }
 

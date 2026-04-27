@@ -4,7 +4,6 @@ import com.fadd.fidquest.service.FidquestOperationalMetricsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.embedding.EmbeddingModel;
-
 import java.lang.reflect.Array;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
@@ -71,11 +70,14 @@ final class FidquestEmbeddingModelTelemetry {
             }
             catch (InvocationTargetException exception) {
                 Throwable cause = exception.getTargetException();
+                if (cause == null) {
+                    cause = exception;
+                }
                 if (telemetryRelevant) {
                     long elapsedNanos = System.nanoTime() - startedAt;
                     log.error("FiDQuest embedding call failed: operation={}, inputCount={}, textChars={}, elapsedMs={}, cause={}",
                             method.getName(), stats.inputCount(), stats.textChars(), elapsedNanos / 1_000_000L,
-                            cause != null ? cause.getMessage() : exception.getMessage(), cause);
+                            cause.getMessage(), cause);
                     if (metricsService != null) {
                         metricsService.recordEmbeddingFailure(method.getName(), stats.inputCount(), elapsedNanos);
                     }
