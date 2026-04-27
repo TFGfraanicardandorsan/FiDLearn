@@ -7,6 +7,7 @@ import com.fadd.dto.LogroDTO;
 import com.fadd.repository.AsignaturaRepository;
 import com.fadd.repository.LogroRepository;
 import com.fadd.repository.PersonaRepository;
+import com.fadd.repository.PersonaLogroRepository;
 import com.fadd.security.InputSanitizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +28,7 @@ public class LogroService {
 
     private final LogroRepository logroRepository;
     private final PersonaRepository personaRepository;
+    private final PersonaLogroRepository personaLogroRepository;
     private final NotificacionService notificacionService;
     private final AsignaturaRepository asignaturaRepository;
 
@@ -35,10 +37,12 @@ public class LogroService {
 
     public LogroService(LogroRepository logroRepository,
                         PersonaRepository personaRepository,
+                        PersonaLogroRepository personaLogroRepository,
                         NotificacionService notificacionService,
                         AsignaturaRepository asignaturaRepository) {
         this.logroRepository = logroRepository;
         this.personaRepository = personaRepository;
+        this.personaLogroRepository = personaLogroRepository;
         this.notificacionService = notificacionService;
         this.asignaturaRepository = asignaturaRepository;
     }
@@ -119,13 +123,11 @@ public class LogroService {
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         Logro logro = logroRepository.findByCodigo(codigoLogro)
             .orElseThrow(() -> new RuntimeException("Logro no encontrado: " + codigoLogro));
-        boolean already = persona.getPersonaLogros().stream()
-            .anyMatch(pl -> pl.getLogro().getId().equals(logro.getId()));
-        if (!already) {
+        boolean exists = personaLogroRepository.existsByPersonaIdAndLogroId(persona.getId(), logro.getId());
+        if (!exists) {
             com.fadd.models.PersonaLogro pl = new com.fadd.models.PersonaLogro(persona, logro);
-            persona.getPersonaLogros().add(pl);
-            logro.getPersonaLogros().add(pl);
-            personaRepository.save(persona);
+            // persist the join entity directly to avoid race conditions / duplicate PK
+            personaLogroRepository.save(pl);
 
             notificacionService.crearNotificaciones(
                 java.util.Collections.singletonList(persona),
@@ -198,13 +200,10 @@ public class LogroService {
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         Logro logro = logroRepository.findById(logroId != null ? logroId : 0L)
             .orElseThrow(() -> new RuntimeException("Logro no encontrado"));
-        boolean already = persona.getPersonaLogros().stream()
-            .anyMatch(pl -> pl.getLogro().getId().equals(logro.getId()));
-        if (!already) {
+        boolean exists = personaLogroRepository.existsByPersonaIdAndLogroId(persona.getId(), logro.getId());
+        if (!exists) {
             com.fadd.models.PersonaLogro pl = new com.fadd.models.PersonaLogro(persona, logro);
-            persona.getPersonaLogros().add(pl);
-            logro.getPersonaLogros().add(pl);
-            personaRepository.save(persona);
+            personaLogroRepository.save(pl);
         }
         // Notificar logro (DB + email async)
         notificacionService.crearNotificaciones(
