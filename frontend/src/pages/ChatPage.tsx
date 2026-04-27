@@ -654,7 +654,7 @@ export default function ChatPage() {
                 {/* Avatar with online dot */}
                 <div className="relative flex-shrink-0">
                   <div className={'w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-sm ' + c.roleColor}>
-                    {getInitials(c.name, '')}
+                    {c.initials}
                   </div>
                   {(!c.isGroup && c.user ? isOnline(c.user.id) : false) && (
                     <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full" />
