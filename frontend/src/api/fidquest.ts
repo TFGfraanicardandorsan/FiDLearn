@@ -2,7 +2,6 @@ import api from './client';
 import type {
   CrearCuestionarioFidquestRequest,
   CuestionarioFidquestView,
-  DificultadFidquest,
   FidquestDocumentoIngestaResponse,
   FidquestDocumentoStatusView,
   PartidaFidquestView,
@@ -14,16 +13,14 @@ import type {
 export interface UploadFidquestPdfRequest {
   file: File;
   asignaturaId: number;
-  dificultadEstimada: DificultadFidquest;
   titulo?: string;
 }
 
 export const fidquestApi = {
-  uploadPdf: ({ file, asignaturaId, dificultadEstimada, titulo }: UploadFidquestPdfRequest) => {
+  uploadPdf: ({ file, asignaturaId, titulo }: UploadFidquestPdfRequest) => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('asignaturaId', String(asignaturaId));
-    formData.append('dificultadEstimada', dificultadEstimada);
     if (titulo) {
       formData.append('titulo', titulo);
     }

@@ -96,25 +96,23 @@ public class FidquestVectorIndexService {
 
         List<Document> documents = buscarConFiltro(documentId, query, dificultad, properties.getSimilarityThreshold());
         if (!documents.isEmpty()) {
-            List<Document> filtrados = filtrarPorDificultad(documents, dificultad);
-            logRetrievalResult(documentId, dificultad, "similarity-threshold", filtrados.size(), startedAt);
-            return filtrados;
+            logRetrievalResult(documentId, dificultad, "similarity-threshold", documents.size(), startedAt);
+            return documents;
         }
 
         documents = buscarConFiltro(documentId, query, dificultad, 0.0);
         if (!documents.isEmpty()) {
-            List<Document> filtrados = filtrarPorDificultad(documents, dificultad);
-            logRetrievalResult(documentId, dificultad, "similarity-fallback", filtrados.size(), startedAt);
-            return filtrados;
+            logRetrievalResult(documentId, dificultad, "similarity-fallback", documents.size(), startedAt);
+            return documents;
         }
 
-        documents = buscarPorDocumentoSinSimilitud(documentId, dificultad);
+        documents = buscarPorDocumentoSinSimilitud(documentId);
         if (!documents.isEmpty()) {
             logRetrievalResult(documentId, dificultad, "document-fallback", documents.size(), startedAt);
             return documents;
         }
 
-        List<Document> persisted = buscarChunksPersistidos(documentId, dificultad);
+        List<Document> persisted = buscarChunksPersistidos(documentId);
         logRetrievalResult(documentId, dificultad, "persisted-chunks", persisted.size(), startedAt);
         return persisted;
     }
@@ -130,7 +128,7 @@ public class FidquestVectorIndexService {
         return documents != null ? documents : List.of();
     }
 
-    private List<Document> buscarPorDocumentoSinSimilitud(Long documentId, DificultadFidquest dificultad) {
+    private List<Document> buscarPorDocumentoSinSimilitud(Long documentId) {
         SearchRequest.Builder requestBuilder = SearchRequest.builder()
             .query("FiDQuest documento " + documentId)
             .topK(Math.max(properties.getTopK(), properties.getContextChunkLimit()))
@@ -138,29 +136,17 @@ public class FidquestVectorIndexService {
             .filterExpression("documentoId == " + documentId);
 
         List<Document> documents = vectorStore.similaritySearch(requestBuilder.build());
-        return filtrarPorDificultad(documents != null ? documents : List.of(), dificultad);
+        return documents != null ? documents : List.of();
     }
 
-    private List<Document> buscarChunksPersistidos(Long documentId, DificultadFidquest dificultad) {
+    private List<Document> buscarChunksPersistidos(Long documentId) {
         List<Document> documents = chunkRepository.findByDocumentoIdOrderByIndiceChunkAsc(documentId).stream()
                 .filter(chunk -> chunk != null && StringUtils.hasText(chunk.getTexto()))
                 .map(chunkDocumentMapper::toDocument)
                 .limit(Math.max(properties.getContextChunkLimit(), 1))
                 .collect(Collectors.toList());
 
-        return filtrarPorDificultad(documents, dificultad);
-    }
-
-    private List<Document> filtrarPorDificultad(List<Document> documents, DificultadFidquest dificultad) {
-        if (dificultad == null) {
-            return documents;
-        }
-
-        List<Document> filtrados = documents.stream()
-            .filter(document -> dificultad.name().equals(String.valueOf(document.getMetadata().get("difficulty"))))
-            .collect(Collectors.toList());
-
-        return filtrados.isEmpty() ? documents : filtrados;
+        return documents;
     }
 
     private void logRetrievalResult(Long documentId, DificultadFidquest dificultad, String path, int resultCount,

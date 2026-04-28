@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import type { Asignatura, DificultadFidquest } from '../../types';
+import type { Asignatura } from '../../types';
 
 interface FidquestSetupScreenProps {
   loadingAsignaturas: boolean;
@@ -11,8 +11,6 @@ interface FidquestSetupScreenProps {
   onFileChange: (file: File | null) => void;
   titulo: string;
   onTituloChange: (value: string) => void;
-  dificultad: DificultadFidquest;
-  onDificultadChange: (value: DificultadFidquest) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   uploading: boolean;
   onReset: () => void;
@@ -28,8 +26,6 @@ export default function FidquestSetupScreen({
   onFileChange,
   titulo,
   onTituloChange,
-  dificultad,
-  onDificultadChange,
   onSubmit,
   uploading,
   onReset,
@@ -104,19 +100,6 @@ export default function FidquestSetupScreen({
             {selectedAsignatura && (
               <p className="mt-2 text-xs text-slate-500">{selectedAsignatura.descripcion || 'Sin descripcion'}</p>
             )}
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-slate-200">Dificultad estimada</label>
-            <select
-              value={dificultad}
-              onChange={(event) => onDificultadChange(event.target.value as DificultadFidquest)}
-              className="w-full rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-3 text-sm text-white outline-none transition focus:border-cyan-400/60"
-            >
-              <option value="FACIL">Facil</option>
-              <option value="MEDIA">Media</option>
-              <option value="DIFICIL">Dificil</option>
-            </select>
           </div>
 
           <div className="md:col-span-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

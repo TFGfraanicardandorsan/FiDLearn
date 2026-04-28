@@ -8,9 +8,8 @@ import FidquestPreparingScreen from '../components/fidquest/FidquestPreparingScr
 import FidquestReadyScreen from '../components/fidquest/FidquestReadyScreen';
 import FidquestGameScreen from '../components/fidquest/FidquestGameScreen';
 import type { FeedbackState, QuizStage, DemoSession } from '../components/fidquest/types';
-import type { Asignatura, CuestionarioFidquestView, FidquestDocumentoIngestaResponse, DificultadFidquest, FidquestDocumentoStatusView, 
+import type { Asignatura, CuestionarioFidquestView, FidquestDocumentoIngestaResponse, FidquestDocumentoStatusView, 
   FidquestQuestionView, PartidaFidquestView } from '../types';
-
 
 const STORAGE_KEY = 'fidquest-demo-session';
 const DEFAULT_TOTAL_QUESTIONS = 12;
@@ -92,7 +91,6 @@ export default function FidquestPage() {
   const [file, setFile] = useState<File | null>(null);
   const [titulo, setTitulo] = useState('');
   const [asignaturaId, setAsignaturaId] = useState('');
-  const [dificultad, setDificultad] = useState<DificultadFidquest>('MEDIA');
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const [timeLeft, setTimeLeft] = useState(QUESTION_TIME_LIMIT);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -118,7 +116,6 @@ export default function FidquestPage() {
     if (!stored) return;
     setSession(stored);
     setTitulo(stored.titulo);
-    setDificultad(stored.dificultad);
     setAsignaturaId(String(stored.asignaturaId));
     setStage(stored.partidaId ? 'playing' : 'preparing');
     setStatusMessage('Sesión recuperada. Revalidando estado del documento...');
@@ -130,7 +127,6 @@ export default function FidquestPage() {
           id: stored.cuestionarioId,
           documentoId: stored.documentoId,
           titulo: response.data.cuestionarioActivoTitulo || stored.titulo,
-          dificultadObjetivo: stored.dificultad,
           totalPreguntasObjetivo: DEFAULT_TOTAL_QUESTIONS,
           totalPreguntasGeneradas: 0,
           activo: true,
@@ -280,7 +276,6 @@ export default function FidquestPage() {
       const uploadResponse = await fidquestApi.uploadPdf({
         file,
         asignaturaId: Number(asignaturaId),
-        dificultadEstimada: dificultad,
         titulo: titulo.trim() || normalizeTitle(file.name),
       });
 
@@ -290,7 +285,6 @@ export default function FidquestPage() {
       const questionnaireResponse = await fidquestApi.createQuestionnaire({
         documentoId: uploadResponse.data.documentoId,
         titulo: titulo.trim() || normalizeTitle(file.name),
-        dificultadObjetivo: dificultad,
         totalPreguntasObjetivo: DEFAULT_TOTAL_QUESTIONS,
       });
 
@@ -300,7 +294,6 @@ export default function FidquestPage() {
         cuestionarioId: questionnaireResponse.data.id,
         titulo: questionnaireResponse.data.titulo,
         asignaturaId: Number(asignaturaId),
-        dificultad,
         fileName: file.name,
       });
 
@@ -450,8 +443,6 @@ export default function FidquestPage() {
             onFileChange={setFile}
             titulo={titulo}
             onTituloChange={setTitulo}
-            dificultad={dificultad}
-            onDificultadChange={setDificultad}
             onSubmit={handleUpload}
             uploading={uploading}
             onReset={resetFlow}

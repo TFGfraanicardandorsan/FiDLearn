@@ -1,4 +1,3 @@
-import type { DificultadFidquest } from '../../types'
 export type QuizStage = 'setup' | 'preparing' | 'ready' | 'playing' | 'finished';
 
 
@@ -15,6 +14,5 @@ export type DemoSession = {
   partidaId?: number;
   titulo: string;
   asignaturaId: number;
-  dificultad: DificultadFidquest;
   fileName: string;
 };

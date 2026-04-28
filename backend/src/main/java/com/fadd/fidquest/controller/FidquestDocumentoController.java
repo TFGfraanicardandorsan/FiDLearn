@@ -5,7 +5,6 @@ import com.fadd.fidquest.ai.service.FidquestDocumentIndexingService;
 import com.fadd.fidquest.ai.service.FidquestDocumentIngestionService;
 import com.fadd.fidquest.dto.FidquestDocumentoStatusView;
 import com.fadd.fidquest.service.FidquestDocumentoQueryService;
-import com.fadd.fidquest.enums.DificultadFidquest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -38,11 +37,10 @@ public class FidquestDocumentoController {
     @PostMapping(value = "/pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<FidquestDocumentoIngestaResponse> subirPdf(@RequestParam("file") MultipartFile file,
                                                                      @RequestParam("asignaturaId") Long asignaturaId,
-                                                                     @RequestParam("dificultadEstimada") DificultadFidquest dificultadEstimada,
                                                                      @RequestParam(value = "titulo", required = false) String titulo,
                                                                      Authentication auth) {
         FidquestDocumentoIngestaResponse response = documentIngestionService.ingestPdf(
-                file, auth.getName(), asignaturaId, titulo, dificultadEstimada);
+            file, auth.getName(), asignaturaId, titulo);
         return ResponseEntity.ok(response);
     }
 

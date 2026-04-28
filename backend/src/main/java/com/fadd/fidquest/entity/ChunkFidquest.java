@@ -1,6 +1,5 @@
 package com.fadd.fidquest.entity;
 
-import com.fadd.fidquest.enums.DificultadFidquest;
 import com.fadd.fidquest.enums.EstadoIndexacionFidquest;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
@@ -54,10 +53,6 @@ public class ChunkFidquest {
 
     @Column(name = "tokens_estimados")
     private Integer tokensEstimados;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "dificultad_estimada", length = 20)
-    private DificultadFidquest dificultadEstimada;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_indexacion", nullable = false, length = 40)

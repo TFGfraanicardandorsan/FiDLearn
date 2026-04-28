@@ -3,7 +3,6 @@ package com.fadd.fidquest.ai.service;
 import com.fadd.fidquest.ai.config.FidquestIngestionProperties;
 import com.fadd.fidquest.ai.dto.FidquestPdfChunkDraft;
 import com.fadd.fidquest.ai.dto.FidquestPdfPageDraft;
-import com.fadd.fidquest.enums.DificultadFidquest;
 import com.knuddels.jtokkit.api.EncodingType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,11 +41,11 @@ public class FidquestPdfChunker {
                 .build();
     }
 
-    public List<FidquestPdfChunkDraft> split(List<FidquestPdfPageDraft> pages, DificultadFidquest difficulty) {
+    public List<FidquestPdfChunkDraft> split(List<FidquestPdfPageDraft> pages) {
         long startedAt = System.nanoTime();
         List<FidquestPdfChunkDraft> chunks = new ArrayList<>();
         if (pages == null || pages.isEmpty()) {
-            log.info("FiDQuest chunking skipped: no pages available, difficulty={}", difficulty);
+            log.info("FiDQuest chunking skipped: no pages available");
             return chunks;
         }
 
@@ -73,7 +72,7 @@ public class FidquestPdfChunker {
                     }
 
                     if (!currentUnits.isEmpty() && currentTokens + unitTokens > maxChunkTokens) {
-                        chunks.add(buildChunk(currentUnits, difficulty));
+                        chunks.add(buildChunk(currentUnits));
                         currentUnits = buildOverlapUnits(currentUnits, overlapTokens);
                         currentTokens = currentUnits.stream().mapToInt(ChunkUnit::tokens).sum();
                     }
@@ -85,15 +84,15 @@ public class FidquestPdfChunker {
         }
 
         if (!currentUnits.isEmpty()) {
-            chunks.add(buildChunk(currentUnits, difficulty));
+            chunks.add(buildChunk(currentUnits));
         }
 
         int totalChunkTokens = chunks.stream().mapToInt(chunk -> chunk.tokensEstimados() != null ? chunk.tokensEstimados() : 0).sum();
         int maxTokensObserved = chunks.stream().mapToInt(chunk -> chunk.tokensEstimados() != null ? chunk.tokensEstimados() : 0).max().orElse(0);
 
-        log.info("FiDQuest chunking completed: pages={}, chunks={}, oversizedSentences={}, totalChunkTokens={}, maxChunkTokens={}, overlapTokens={}, difficulty={}, elapsedMs={}",
+        log.info("FiDQuest chunking completed: pages={}, chunks={}, oversizedSentences={}, totalChunkTokens={}, maxChunkTokens={}, overlapTokens={}, elapsedMs={}",
                 pages.size(), chunks.size(), oversizedSentences, totalChunkTokens, maxTokensObserved,
-                overlapTokens, difficulty, elapsedMillis(startedAt));
+            overlapTokens, elapsedMillis(startedAt));
 
         return chunks;
     }
@@ -116,7 +115,7 @@ public class FidquestPdfChunker {
         return overlap;
     }
 
-    private FidquestPdfChunkDraft buildChunk(List<ChunkUnit> units, DificultadFidquest difficulty) {
+    private FidquestPdfChunkDraft buildChunk(List<ChunkUnit> units) {
         String texto = units.stream()
                 .map(ChunkUnit::text)
                 .filter(StringUtils::hasText)
@@ -127,7 +126,7 @@ public class FidquestPdfChunker {
         int tokensEstimados = units.stream().mapToInt(ChunkUnit::tokens).sum();
         Integer pageStart = units.stream().map(ChunkUnit::pageStart).filter(Objects::nonNull).findFirst().orElse(null);
         Integer pageEnd = units.stream().map(ChunkUnit::pageEnd).filter(Objects::nonNull).reduce((a, b) -> b).orElse(null);
-        return new FidquestPdfChunkDraft(texto, pageStart, pageEnd, tokensEstimados, difficulty);
+        return new FidquestPdfChunkDraft(texto, pageStart, pageEnd, tokensEstimados);
     }
 
     private List<String> splitIntoSentences(String text) {

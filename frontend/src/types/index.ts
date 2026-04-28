@@ -20,7 +20,6 @@ export interface AuthResponse {
 }
 
 // ===== FiDQuest =====
-export type DificultadFidquest = 'FACIL' | 'MEDIA' | 'DIFICIL';
 export type EstadoProcesamientoDocumentoFidquest = 'SUBIDO' | 'PROCESANDO' | 'LISTO' | 'FALLIDO';
 export type EstadoIndexacionFidquest = 'PENDIENTE' | 'INDEXANDO' | 'INDEXADO' | 'INDEXADO_CON_ERRORES' | 'FALLIDO';
 export type EstadoPartidaFidquest = 'CREADA' | 'JUGANDO' | 'COMPLETADA' | 'FALLADA' | 'PLANTADA';
@@ -50,7 +49,6 @@ export interface FidquestDocumentoIngestaResponse {
 export interface CrearCuestionarioFidquestRequest {
   documentoId: number;
   titulo?: string;
-  dificultadObjetivo: DificultadFidquest;
   totalPreguntasObjetivo?: number;
 }
 
@@ -58,7 +56,6 @@ export interface CuestionarioFidquestView {
   id: number;
   documentoId: number;
   titulo: string;
-  dificultadObjetivo: DificultadFidquest;
   totalPreguntasObjetivo: number;
   totalPreguntasGeneradas: number;
   activo: boolean;

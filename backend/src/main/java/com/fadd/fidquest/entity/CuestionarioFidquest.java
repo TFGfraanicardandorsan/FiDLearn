@@ -1,12 +1,9 @@
 package com.fadd.fidquest.entity;
 
-import com.fadd.fidquest.enums.DificultadFidquest;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -42,10 +39,6 @@ public class CuestionarioFidquest {
 
     @Column(name = "titulo", nullable = false)
     private String titulo;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "dificultad_objetivo", nullable = false, length = 20)
-    private DificultadFidquest dificultadObjetivo;
 
     @Column(name = "total_preguntas_objetivo", nullable = false)
     private Integer totalPreguntasObjetivo;

@@ -48,7 +48,6 @@ public class FidquestCuestionarioService {
         CuestionarioFidquest cuestionario = new CuestionarioFidquest();
         cuestionario.setDocumento(documento);
         cuestionario.setTitulo(normalizarTitulo(request.titulo(), documento));
-        cuestionario.setDificultadObjetivo(request.dificultadObjetivo() != null ? request.dificultadObjetivo() : com.fadd.fidquest.enums.DificultadFidquest.MEDIA);
         cuestionario.setTotalPreguntasObjetivo(request.totalPreguntasObjetivo() != null && request.totalPreguntasObjetivo() > 0
                 ? request.totalPreguntasObjetivo()
                 : DEFAULT_TOTAL_PREGUNTAS);
@@ -85,7 +84,6 @@ public class FidquestCuestionarioService {
                 cuestionario.getId(),
                 cuestionario.getDocumento() != null ? cuestionario.getDocumento().getId() : null,
                 cuestionario.getTitulo(),
-                cuestionario.getDificultadObjetivo(),
                 cuestionario.getTotalPreguntasObjetivo(),
                 cuestionario.getTotalPreguntasGeneradas(),
                 cuestionario.getActivo(),

@@ -7,7 +7,6 @@ import com.fadd.fidquest.ai.dto.FidquestPdfChunkDraft;
 import com.fadd.fidquest.ai.dto.FidquestPdfPageDraft;
 import com.fadd.fidquest.entity.ChunkFidquest;
 import com.fadd.fidquest.entity.DocumentoFidquest;
-import com.fadd.fidquest.enums.DificultadFidquest;
 import com.fadd.fidquest.enums.EstadoIndexacionFidquest;
 import com.fadd.fidquest.enums.EstadoProcesamientoDocumentoFidquest;
 import com.fadd.fidquest.repository.ChunkFidquestRepository;
@@ -73,12 +72,12 @@ public class FidquestDocumentIngestionService {
     }
 
     public FidquestDocumentoIngestaResponse ingestPdf(MultipartFile file, String username, Long asignaturaId,
-                                                      String titulo, DificultadFidquest dificultadEstimada) {
+                                                      String titulo) {
         long startedAt = System.nanoTime();
         validateFile(file);
 
-        log.info("FiDQuest ingestion started: fileName={}, sizeBytes={}, username={}, asignaturaId={}, difficulty={}",
-            file.getOriginalFilename(), file.getSize(), username, asignaturaId, dificultadEstimada);
+        log.info("FiDQuest ingestion started: fileName={}, sizeBytes={}, username={}, asignaturaId={}",
+            file.getOriginalFilename(), file.getSize(), username, asignaturaId);
 
         Persona uploader = personaRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
@@ -126,7 +125,7 @@ public class FidquestDocumentIngestionService {
                     pages.stream().filter(page -> StringUtils.hasText(page.texto())).count(),
                     elapsedMillis(startedAt));
 
-            List<FidquestPdfChunkDraft> chunkDrafts = pdfChunker.split(pages, dificultadEstimada);
+            List<FidquestPdfChunkDraft> chunkDrafts = pdfChunker.split(pages);
             if (chunkDrafts.isEmpty()) {
                 throw new IllegalStateException("El PDF no contiene texto indexable");
             }
@@ -172,7 +171,6 @@ public class FidquestDocumentIngestionService {
             chunk.setPaginaFin(chunkDraft.paginaFin());
             chunk.setTexto(chunkDraft.texto());
             chunk.setTokensEstimados(chunkDraft.tokensEstimados());
-            chunk.setDificultadEstimada(chunkDraft.dificultadEstimada());
             chunks.add(chunk);
         }
 

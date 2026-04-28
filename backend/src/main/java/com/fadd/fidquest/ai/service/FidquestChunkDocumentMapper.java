@@ -32,9 +32,6 @@ public class FidquestChunkDocumentMapper {
         if (chunk.getTokensEstimados() != null) {
             metadata.put("tokensEstimados", chunk.getTokensEstimados());
         }
-        if (chunk.getDificultadEstimada() != null) {
-            metadata.put("difficulty", chunk.getDificultadEstimada().name());
-        }
         String text = Objects.requireNonNullElse(chunk.getTexto(), "");
         return chunk.getId() != null
             ? Document.builder()
