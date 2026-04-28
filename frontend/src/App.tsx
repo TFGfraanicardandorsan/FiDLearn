@@ -23,6 +23,7 @@ import { QuestionBanksPage } from './pages/QuestionBanksPage';
 import { QuestionBankDetailPage } from './pages/QuestionBankDetailPage';
 import { SalasPage } from './pages/SalasPage';
 import AnunciosPage from './pages/AnunciosPage';
+import ProfileSettingsPage from './pages/ProfileSettingsPage';
 
 
 export default function App() {
@@ -53,6 +54,7 @@ export default function App() {
             <Route path="chat" element={<ChatPage />} />
             <Route path="calificaciones" element={<CalificacionesGlobalPage />} />
             <Route path="logros" element={<LogrosPage />} />
+            <Route path="perfil" element={<ProfileSettingsPage />} />
             <Route path="usuarios" element={<UsuariosPage />} />
             <Route path="grados" element={<GradosPage />} />
             <Route path="clases" element={<ClasesPage />} />

@@ -32,15 +32,18 @@ public class PersonaService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final GradoRepository gradoRepository;
+    private final AuditService auditService;
 
     public PersonaService(PersonaRepository personaRepository,
                           UsuarioRepository usuarioRepository,
                           PasswordEncoder passwordEncoder,
-                          GradoRepository gradoRepository) {
+                          GradoRepository gradoRepository,
+                          AuditService auditService) {
         this.personaRepository = personaRepository;
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.gradoRepository = gradoRepository;
+        this.auditService = auditService;
     }
 
     public List<UsuarioDTO> findAll() {
@@ -55,6 +58,16 @@ public class PersonaService {
     public UsuarioDTO findByUsername(String username) {
         return personaRepository.findByUsername(username).map(this::toDTO)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + username));
+    }
+
+    @Transactional
+    public UsuarioDTO updateEasyReadingMode(String username, boolean enabled) {
+        Persona persona = personaRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + username));
+        persona.setEasyReadingMode(enabled);
+        Persona saved = personaRepository.save(persona);
+        auditService.logSuccess(username, "UPDATE_PREFERENCE", "Easy Reading Mode=" + enabled, null);
+        return toDTO(saved);
     }
 
     public List<UsuarioDTO> search(String query) {
@@ -215,6 +228,7 @@ public class PersonaService {
         dto.setRole(p.getRole() != null ? p.getRole().name() : null);
         dto.setPuntuacion(p.getPuntuacion());
         dto.setAvatar(p.getAvatar());
+        dto.setEasyReadingMode(p.isEasyReadingMode());
         if (p.getGrado() != null) {
             dto.setGradoId(p.getGrado().getId());
             dto.setGradoNombre(p.getGrado().getNombre());

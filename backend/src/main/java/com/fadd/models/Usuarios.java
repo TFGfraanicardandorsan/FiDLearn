@@ -44,6 +44,9 @@ public class Usuarios {
     @Column(nullable = false)
     private Role role = Role.ROLE_ESTUDIANTE;
 
+    @Column(name = "easy_reading_mode", nullable = false)
+    private boolean easyReadingMode = false;
+
     public enum Role {
         ROLE_ESTUDIANTE,
         ROLE_PROFESOR,

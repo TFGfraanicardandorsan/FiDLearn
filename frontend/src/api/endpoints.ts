@@ -50,6 +50,7 @@ export const usuariosApi = {
   getAll: () => api.get<Usuario[]>('/usuarios'),
   getById: (id: number) => api.get<Usuario>(`/usuarios/${id}`),
   me: () => api.get<Usuario>('/usuarios/me'),
+  updatePreferences: (data: { easyReadingMode: boolean }) => api.patch<Usuario>('/usuarios/me/preferencias', data),
   search: (q: string) => api.get<Usuario[]>(`/usuarios/search?q=${q}`),
   importCsv: (file: File) => {
     const formData = new FormData();

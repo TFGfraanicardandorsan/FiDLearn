@@ -79,12 +79,16 @@ export default function MensajesPage() {
 
     mensajes.forEach(function (m) {
       var contactId = m.remitenteId === me!.id ? m.destinatarioId : m.remitenteId;
-      var contactName = m.remitenteId === me!.id ? m.destinatarioNombre : m.remitenteNombre;
+      var contactName = (m.remitenteId === me!.id ? m.destinatarioNombre : m.remitenteNombre) || '';
+
+      if (contactId === undefined || contactId === null) {
+        return;
+      }
 
       if (!contactMap[contactId]) {
         var usr = usuarios.find(function (u) { return u.id === contactId; });
         contactMap[contactId] = {
-          user: usr || { id: contactId, username: '', nombre: contactName, apellido: '', email: '', telefono: '', role: '', puntuacion: 0, avatar: null },
+          user: usr || { id: contactId, username: '', nombre: contactName, apellido: '', email: '', telefono: '', role: '', puntuacion: 0, avatar: null, easyReadingMode: false },
           lastMessage: m,
           unread: 0,
         };

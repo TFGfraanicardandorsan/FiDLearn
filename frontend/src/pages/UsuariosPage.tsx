@@ -106,6 +106,7 @@ export default function UsuariosPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">Usuario</th>
                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">Email</th>
                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">Grado</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">Lectura</th>
                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">Rol</th>
                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">Puntuacion</th>
               </tr>
@@ -125,6 +126,11 @@ export default function UsuariosPage() {
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-300">{u.username}</td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-300">{u.email}</td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-300">{u.gradoNombre || '-'}</td>
+                    <td className="whitespace-nowrap px-6 py-4 text-sm">
+                      <span className={'rounded-full px-2.5 py-0.5 text-xs font-medium ' + (u.easyReadingMode ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300')}>
+                        {u.easyReadingMode ? 'Easy Reading Mode' : 'Normal'}
+                      </span>
+                    </td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm">
                       <span className={'rounded-full px-2.5 py-0.5 text-xs font-medium ' + roleColor}>
                         {u.role?.replace('ROLE_', '')}

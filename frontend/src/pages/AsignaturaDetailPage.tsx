@@ -22,9 +22,9 @@ import {
   tutoriasApi,
 } from '../api/endpoints';
 import { EvaluationConfigPanel } from '../components/tareas/EvaluationConfigPanel';
-import type { Asignatura, Anuncio, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Valoracion, Grupo, Carpeta, Clase, AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
+import type { Asignatura, Anuncio, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Valoracion, Grupo, Carpeta, Clase, AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria, Usuario } from '../types';
 
-type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias';
+type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias' | 'estudiantes';
 
 var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[] = [
   { key: 'info', label: 'Informacion', icon: 'i', roles: null },
@@ -42,6 +42,7 @@ var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[
   { key: 'rubricas', label: 'Rubricas', icon: 'R', roles: null },
   { key: 'logros', label: 'Logros', icon: '🏆', roles: null },
   { key: 'tutorias', label: 'Tutorías', icon: '📅', roles: null },
+  { key: 'estudiantes', label: 'Estudiantes', icon: 'U', roles: ['ROLE_ADMIN'] },
 ];
 
 export default function AsignaturaDetailPage() {
@@ -647,6 +648,34 @@ export default function AsignaturaDetailPage() {
       .finally(function () { setValSaving(false); });
   }
 
+  function handleAsignarProfesor(p: Usuario) {
+    var currentAsignatura = asignatura;
+    if (!currentAsignatura) return;
+    var asignaturaId: number = currentAsignatura.id;
+    setAsignandoProfesor(true);
+    asignaturasApi.addProfesor(asignaturaId, p.id)
+      .then(function () {
+        setProfesorSearch('');
+        setProfesorResults([]);
+        asignaturasApi.getById(asignaturaId).then(function (r) { setAsignatura(r.data); });
+      })
+      .finally(function () { setAsignandoProfesor(false); });
+  }
+
+  function handleQuitarProfesor(p: Usuario) {
+    var currentAsignatura = asignatura;
+    if (!currentAsignatura) return;
+    var asignaturaId: number = currentAsignatura.id;
+    setAsignandoProfesor(true);
+    asignaturasApi.removeProfesor(asignaturaId, p.id)
+      .then(function () {
+        setProfesorSearch('');
+        setProfesorResults([]);
+        asignaturasApi.getById(asignaturaId).then(function (r) { setAsignatura(r.data); });
+      })
+      .finally(function () { setAsignandoProfesor(false); });
+  }
+
   if (loading) {
     return (
       <div className="flex justify-center py-12">
@@ -758,7 +787,9 @@ export default function AsignaturaDetailPage() {
               {profesorResults.length > 0 && (
                 <div className="absolute mt-8 z-10 w-64 rounded-lg bg-white shadow-lg border border-gray-200">
                   {profesorResults.map(function (p) {
-                    const alreadyAssigned = asignatura.profesorIds.includes(p.id);
+                    const currentAsignatura = asignatura;
+                    if (!currentAsignatura) return null;
+                    const alreadyAssigned = currentAsignatura.profesorIds.includes(p.id);
                     return (
                       <div key={p.id} className="flex items-center justify-between px-3 py-2 border-b last:border-b-0">
                         <span className="text-xs text-gray-700">{p.nombre} {p.apellido}</span>
@@ -766,31 +797,13 @@ export default function AsignaturaDetailPage() {
                           <button
                             disabled={alreadyAssigned || asignandoProfesor}
                             className={`ml-2 rounded bg-indigo-600 px-2 py-1 text-xs text-white hover:bg-indigo-700 disabled:bg-gray-300`}
-                            onClick={function () {
-                              setAsignandoProfesor(true);
-                              asignaturasApi.addProfesor(asignatura.id, p.id)
-                                .then(function () {
-                                  setProfesorSearch('');
-                                  setProfesorResults([]);
-                                  asignaturasApi.getById(asignatura.id).then(function (r) { setAsignatura(r.data); });
-                                })
-                                .finally(function () { setAsignandoProfesor(false); });
-                            }}
+                            onClick={function () { handleAsignarProfesor(p); }}
                           >{alreadyAssigned ? 'Asignado' : 'Asignar'}</button>
                           {alreadyAssigned && (
                             <button
                               disabled={asignandoProfesor}
                               className="ml-2 rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700 disabled:bg-gray-300"
-                              onClick={function () {
-                                setAsignandoProfesor(true);
-                                asignaturasApi.removeProfesor(asignatura.id, p.id)
-                                  .then(function () {
-                                    setProfesorSearch('');
-                                    setProfesorResults([]);
-                                    asignaturasApi.getById(asignatura.id).then(function (r) { setAsignatura(r.data); });
-                                  })
-                                  .finally(function () { setAsignandoProfesor(false); });
-                              }}
+                              onClick={function () { handleQuitarProfesor(p); }}
                             >Quitar</button>
                           )}
                         </div>
