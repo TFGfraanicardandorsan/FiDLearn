@@ -2,33 +2,15 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { fidquestApi } from '../api/fidquest';
 import { asignaturasApi } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
-import type {
-  Asignatura,
-  CuestionarioFidquestView,
-  DificultadFidquest,
-  FidquestDocumentoIngestaResponse,
-  FidquestDocumentoStatusView,
-  FidquestQuestionView,
-  PartidaFidquestView,
-} from '../types';
+import FidquestHeader from '../components/fidquest/FidquestHeader';
+import FidquestSetupScreen from '../components/fidquest/FidquestSetupScreen';
+import FidquestPreparingScreen from '../components/fidquest/FidquestPreparingScreen';
+import FidquestReadyScreen from '../components/fidquest/FidquestReadyScreen';
+import FidquestGameScreen from '../components/fidquest/FidquestGameScreen';
+import type { FeedbackState, QuizStage, DemoSession } from '../components/fidquest/types';
+import type { Asignatura, CuestionarioFidquestView, FidquestDocumentoIngestaResponse, DificultadFidquest, FidquestDocumentoStatusView, 
+  FidquestQuestionView, PartidaFidquestView } from '../types';
 
-type DemoSession = {
-  documentoId: number;
-  cuestionarioId: number;
-  partidaId?: number;
-  titulo: string;
-  asignaturaId: number;
-  dificultad: DificultadFidquest;
-  fileName: string;
-};
-
-type QuizStage = 'setup' | 'preparing' | 'ready' | 'playing' | 'finished';
-
-type FeedbackState = {
-  correcta: boolean;
-  puntos: number;
-  explicacion: string;
-} | null;
 
 const STORAGE_KEY = 'fidquest-demo-session';
 const DEFAULT_TOTAL_QUESTIONS = 12;
@@ -431,6 +413,11 @@ export default function FidquestPage() {
   const total = partida?.totalPreguntas ?? DEFAULT_TOTAL_QUESTIONS;
   const currentNumber = partida?.preguntaActualNumero ?? 0;
   const currentProgress = total > 0 ? Math.round((currentNumber / total) * 100) : 0;
+  const isPreparing = stage === 'preparing';
+  const isReady = stage === 'ready';
+  const isGame = stage === 'playing' || stage === 'finished';
+  const isSetup = stage === 'setup';
+  const canStartGame = isReady && !!session?.cuestionarioId;
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-slate-200/70 bg-slate-950 text-white shadow-2xl shadow-slate-900/40">
@@ -438,37 +425,13 @@ export default function FidquestPage() {
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:72px_72px] opacity-25" />
 
       <div className="relative px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
-        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-cyan-200">
-              <span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_20px_rgba(103,232,249,0.8)]" />
-              FiDQuest demo
-            </div>
-            <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Sube un PDF, prepara el cuestionario y juega en la misma pantalla.
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
-              Esta vista conecta la subida de documentos, el indexado asíncrono, la creación del cuestionario y el arranque de la partida sobre el backend real.
-            </p>
-          </div>
-
-          <div className="grid min-w-[240px] grid-cols-2 gap-3 text-sm">
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur">
-              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Jugador</p>
-              <p className="mt-1 font-semibold text-white">{user?.username || 'Invitado'}</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur">
-              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Narración</p>
-              <button
-                type="button"
-                onClick={() => setNarrationEnabled((current) => !current)}
-                className="mt-1 font-semibold text-cyan-300 transition hover:text-cyan-200"
-              >
-                {narrationEnabled ? 'Activada' : 'Desactivada'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <FidquestHeader
+          userName={user?.username}
+          title="Sube un PDF, prepara el cuestionario y juega en la misma pantalla."
+          description="Esta vista conecta la subida de documentos, el indexado asíncrono, la creación del cuestionario y el arranque de la partida sobre el backend real."
+          narrationEnabled={narrationEnabled}
+          onToggleNarration={() => setNarrationEnabled((current) => !current)}
+        />
 
         {error && (
           <div className="mb-5 rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
@@ -476,358 +439,72 @@ export default function FidquestPage() {
           </div>
         )}
 
-        <div className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr]">
-          <section className="space-y-6">
-            <div className="rounded-[28px] border border-white/10 bg-white/6 p-5 shadow-[0_24px_80px_rgba(2,6,23,0.35)] backdrop-blur-xl sm:p-6">
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-xl font-bold text-white">Preparar partida</h2>
-                  <p className="text-sm text-slate-400">Elige el documento y deja que el backend haga el resto.</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={resetFlow}
-                  className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-200 transition hover:bg-white/10"
-                >
-                  Reiniciar
-                </button>
-              </div>
+        {isSetup && (
+          <FidquestSetupScreen
+            loadingAsignaturas={loadingAsignaturas}
+            asignaturas={asignaturas}
+            selectedAsignatura={selectedAsignatura}
+            asignaturaId={asignaturaId}
+            onAsignaturaChange={setAsignaturaId}
+            file={file}
+            onFileChange={setFile}
+            titulo={titulo}
+            onTituloChange={setTitulo}
+            dificultad={dificultad}
+            onDificultadChange={setDificultad}
+            onSubmit={handleUpload}
+            uploading={uploading}
+            onReset={resetFlow}
+          />
+        )}
 
-              {loadingAsignaturas ? (
-                <div className="rounded-2xl border border-white/10 bg-slate-900/60 px-4 py-8 text-center text-sm text-slate-300">
-                  Cargando asignaturas...
-                </div>
-              ) : (
-                <form onSubmit={handleUpload} className="grid gap-4 md:grid-cols-2">
-                  <div className="md:col-span-2 rounded-3xl border border-dashed border-cyan-400/30 bg-slate-900/70 p-5 transition hover:border-cyan-300/60 hover:bg-slate-900">
-                    <label className="block cursor-pointer">
-                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                          <p className="text-sm font-semibold text-white">Archivo PDF</p>
-                          <p className="text-xs text-slate-400">Elige un archivo para extraer texto, indexarlo y generar el cuestionario.</p>
-                        </div>
-                        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
-                          {file ? file.name : 'Seleccionar archivo'}
-                        </span>
-                      </div>
-                      <input
-                        type="file"
-                        accept="application/pdf"
-                        className="mt-4 block w-full text-sm text-slate-300 file:mr-4 file:rounded-full file:border-0 file:bg-cyan-500 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-cyan-400"
-                        onChange={(event) => setFile(event.target.files?.[0] || null)}
-                      />
-                    </label>
-                  </div>
+        {isPreparing && (
+          <FidquestPreparingScreen
+            statusMessage={statusMessage}
+            documento={documento}
+            documentStatus={documentStatus}
+            questionnaire={questionnaire}
+            polling={polling}
+            onReset={resetFlow}
+          />
+        )}
 
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-200">Título del cuestionario</label>
-                    <input
-                      type="text"
-                      value={titulo}
-                      onChange={(event) => setTitulo(event.target.value)}
-                      placeholder="Tema de examen, resumen o bloque"
-                      className="w-full rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400/60"
-                    />
-                  </div>
+        {isReady && (
+          <FidquestReadyScreen
+            statusMessage={statusMessage}
+            documento={documento}
+            documentStatus={documentStatus}
+            questionnaire={questionnaire}
+            onStartGame={handleStartGame}
+            starting={starting}
+            canStart={canStartGame}
+          />
+        )}
 
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-200">Asignatura</label>
-                    <select
-                      value={asignaturaId}
-                      onChange={(event) => setAsignaturaId(event.target.value)}
-                      className="w-full rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-3 text-sm text-white outline-none transition focus:border-cyan-400/60"
-                    >
-                      <option value="">Selecciona una asignatura</option>
-                      {asignaturas.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.nombre}
-                        </option>
-                      ))}
-                    </select>
-                    {selectedAsignatura && (
-                      <p className="mt-2 text-xs text-slate-500">{selectedAsignatura.descripcion || 'Sin descripción'}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-200">Dificultad estimada</label>
-                    <select
-                      value={dificultad}
-                      onChange={(event) => setDificultad(event.target.value as DificultadFidquest)}
-                      className="w-full rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-3 text-sm text-white outline-none transition focus:border-cyan-400/60"
-                    >
-                      <option value="FACIL">Fácil</option>
-                      <option value="MEDIA">Media</option>
-                      <option value="DIFICIL">Difícil</option>
-                    </select>
-                  </div>
-
-                  <div className="md:col-span-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="text-xs text-slate-400">
-                      El backend generará 12 preguntas y guardará la partida con preguntas persistidas.
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={uploading}
-                      className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {uploading ? 'Preparando...' : 'Subir y preparar'}
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-                <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Documento</p>
-                <p className="mt-2 text-lg font-bold text-white">
-                  {documento?.nombreOriginal || documentStatus?.nombreOriginal || titulo || 'Sin documento todavía'}
-                </p>
-                <p className="mt-2 text-sm text-slate-300">
-                  Estado: <span className="font-semibold text-cyan-300">{documentStatus?.estadoIndexacion || documento?.estadoIndexacion || 'pendiente'}</span>
-                </p>
-                <p className="mt-1 text-sm text-slate-400">
-                  {documentStatus?.chunksGenerados ?? documento?.chunksGenerados ?? 0} chunks · {documentStatus?.cuestionariosActivos ?? 0} cuestionarios activos
-                </p>
-              </div>
-
-              <div className="rounded-[24px] border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-                <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Cuestionario</p>
-                <p className="mt-2 text-lg font-bold text-white">{questionnaire?.titulo || 'Todavía no creado'}</p>
-                <p className="mt-2 text-sm text-slate-300">
-                  ID: <span className="font-semibold text-emerald-300">{questionnaire?.id || documentStatus?.cuestionarioActivoId || '-'}</span>
-                </p>
-                <p className="mt-1 text-sm text-slate-400">
-                  {questionnaire?.dificultadObjetivo || dificultad} · {DEFAULT_TOTAL_QUESTIONS} preguntas
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-[24px] border border-white/10 bg-slate-900/75 p-5 backdrop-blur-xl">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Estado</p>
-                  <h3 className="mt-1 text-xl font-bold text-white">{statusMessage}</h3>
-                </div>
-                <div className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">
-                  {polling ? 'indexando' : stage}
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-300">
-                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">PDF</span>
-                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Indexado</span>
-                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Prewarm</span>
-                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Partida persistida</span>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleStartGame}
-                  disabled={starting || stage !== 'ready' || !session?.cuestionarioId}
-                  className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {starting ? 'Arrancando...' : 'Empezar juego'}
-                </button>
-                <p className="text-xs text-slate-400">
-                  Disponible cuando el documento esté indexado. Si ya existe una partida, se puede reanudar.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section className="rounded-[32px] border border-white/10 bg-white/5 p-4 shadow-[0_24px_80px_rgba(2,6,23,0.42)] backdrop-blur-xl sm:p-6">
-            {stage !== 'playing' || !partida || !currentQuestion ? (
-              <div className="flex min-h-[540px] flex-col justify-between rounded-[26px] border border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(2,6,23,0.98))] p-6">
-                <div>
-                  <div className="mb-6 inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200">
-                    Sala de juego
-                  </div>
-                  <h2 className="text-2xl font-black text-white sm:text-3xl">{stage === 'ready' ? 'Todo listo para empezar' : 'La partida aparecerá aquí'}</h2>
-                  <p className="mt-3 text-sm leading-6 text-slate-300">
-                    {stage === 'ready'
-                      ? 'Pulsa en Empezar juego para cargar la primera pregunta ya persistida en la partida.'
-                      : 'Cuando el backend termine el indexado, podrás abrir la partida y responder las preguntas una a una.'}
-                  </p>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Puntos</p>
-                    <p className="mt-1 text-2xl font-black text-white">{score}</p>
-                  </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Progreso</p>
-                    <p className="mt-1 text-2xl font-black text-white">0/{DEFAULT_TOTAL_QUESTIONS}</p>
-                  </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Tiempo</p>
-                    <p className="mt-1 text-2xl font-black text-white">--</p>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="relative overflow-hidden rounded-[26px] border border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(2,6,23,0.98))] p-5 sm:p-6">
-                <div className="absolute right-[-40px] top-[-50px] h-36 w-36 rounded-full bg-cyan-400/20 blur-3xl" />
-                <div className="absolute bottom-[-40px] left-[-30px] h-40 w-40 rounded-full bg-emerald-400/15 blur-3xl" />
-
-                <div className="relative flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Partida #{partida.partidaId}</p>
-                    <h2 className="mt-1 text-2xl font-black text-white">Pregunta {currentNumber} de {total}</h2>
-                    <p className="mt-1 text-sm text-slate-400">Nivel {partida.nivelActual} · multiplicador x{partida.multiplicadorActual}</p>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-3 text-center">
-                    <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-                      <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Puntos</p>
-                      <p className="mt-1 text-lg font-black text-cyan-300">{score}</p>
-                    </div>
-                    <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-                      <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Restan</p>
-                      <p className="mt-1 text-lg font-black text-white">{partida.preguntasRestantes}</p>
-                    </div>
-                    <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-                      <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Tiempo</p>
-                      <p className={`mt-1 text-lg font-black ${timeLeft <= 5 ? 'text-rose-300' : 'text-emerald-300'}`}>{timeLeft}s</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="relative mt-5">
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-lime-300 transition-all duration-300"
-                      style={{ width: `${currentProgress}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="relative mt-6 rounded-[24px] border border-white/10 bg-white/6 p-5 sm:p-6">
-                  <div className="mb-4 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                    <span className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1 text-cyan-200">{documentStatus?.nombreOriginal || documento?.nombreOriginal || 'Documento'}</span>
-                    <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">{questionnaire?.titulo || 'Cuestionario'}</span>
-                  </div>
-
-                  <h3 className="text-2xl font-bold leading-tight text-white sm:text-[2rem]">
-                    {currentQuestion.pregunta}
-                  </h3>
-
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                    {currentQuestion.opciones.map((option) => {
-                      const isSelected = selectedOption === option.etiqueta;
-                      const isCorrect = feedback?.correcta && isSelected;
-                      const isWrong = feedback && !feedback.correcta && isSelected;
-                      const optionClass = isCorrect
-                        ? 'border-emerald-400/50 bg-emerald-500/20 text-white shadow-[0_0_0_1px_rgba(16,185,129,0.25)]'
-                        : isWrong
-                          ? 'border-rose-400/50 bg-rose-500/20 text-white'
-                          : 'border-white/10 bg-slate-900/60 text-slate-100 hover:border-cyan-400/40 hover:bg-slate-800/80';
-
-                      return (
-                        <button
-                          key={option.etiqueta}
-                          type="button"
-                          disabled={submitting || !!feedback}
-                          onClick={() => handleAnswer(option.etiqueta)}
-                          className={`group flex min-h-[96px] flex-col justify-start rounded-3xl border px-4 py-4 text-left transition-all duration-200 ${optionClass}`}
-                        >
-                          <span className="mb-2 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 text-sm font-black text-cyan-200 transition group-hover:scale-105">
-                            {option.etiqueta}
-                          </span>
-                          <span className="text-sm leading-6 text-inherit">{option.texto}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {feedback && (
-                    <div className={`mt-5 rounded-3xl border px-5 py-4 ${feedback.correcta ? 'border-emerald-400/30 bg-emerald-500/10' : 'border-rose-400/30 bg-rose-500/10'}`}>
-                      <p className={`text-sm font-semibold ${feedback.correcta ? 'text-emerald-200' : 'text-rose-200'}`}>
-                        {feedback.correcta ? `Correcto +${feedback.puntos} puntos` : 'Respuesta incorrecta'}
-                      </p>
-                      <p className="mt-2 text-sm leading-6 text-slate-200">
-                        {feedback.explicacion || 'El backend no devolvió una explicación para esta pregunta.'}
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="mt-5 flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={handleTimeOut}
-                      className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-200 transition hover:bg-white/10"
-                    >
-                      Plantarse
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => currentQuestion && narrateQuestion(currentQuestion, narrationEnabled).catch(() => undefined)}
-                      className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-200 transition hover:bg-white/10"
-                    >
-                      Repetir voz
-                    </button>
-                    <span className="text-xs text-slate-500">
-                      {submitting ? 'Registrando respuesta...' : 'La siguiente pregunta se carga desde la respuesta persistida por backend.'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {stage === 'finished' && partida && (
-              <div className="mt-4 rounded-[26px] border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Resultado</p>
-                    <h3 className="mt-1 text-2xl font-black text-white">Partida finalizada</h3>
-                  </div>
-                  <div className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-sm font-semibold text-emerald-200">
-                    {partida.estado}
-                  </div>
-                </div>
-
-                <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Puntuación final</p>
-                    <p className="mt-1 text-2xl font-black text-white">{partida.puntosFinales}</p>
-                  </div>
-                  <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Aciertos</p>
-                    <p className="mt-1 text-2xl font-black text-white">
-                      {partida.estado === 'COMPLETADA'
-                        ? partida.totalPreguntas
-                        : Math.max(partida.preguntaActualNumero - 1, 0)}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Estado</p>
-                    <p className="mt-1 text-2xl font-black text-white">{partida.estado}</p>
-                  </div>
-                </div>
-
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={handleStartGame}
-                    className="rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:scale-[1.01]"
-                  >
-                    Jugar otra vez
-                  </button>
-                  <button
-                    type="button"
-                    onClick={resetFlow}
-                    className="rounded-full border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
-                  >
-                    Empezar de cero
-                  </button>
-                </div>
-              </div>
-            )}
-          </section>
-        </div>
+        {isGame && (
+          <FidquestGameScreen
+            stage={stage}
+            partida={partida}
+            currentQuestion={currentQuestion}
+            documentStatus={documentStatus}
+            documento={documento}
+            questionnaire={questionnaire}
+            score={score}
+            total={total}
+            currentNumber={currentNumber}
+            currentProgress={currentProgress}
+            timeLeft={timeLeft}
+            feedback={feedback}
+            selectedOption={selectedOption}
+            submitting={submitting}
+            onAnswer={handleAnswer}
+            onTimeOut={handleTimeOut}
+            onRepeatVoice={() => currentQuestion && narrateQuestion(currentQuestion, narrationEnabled).catch(() => undefined)}
+            onStartGame={handleStartGame}
+            onReset={resetFlow}
+            defaultTotalQuestions={DEFAULT_TOTAL_QUESTIONS}
+          />
+        )}
       </div>
     </div>
   );
