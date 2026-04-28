@@ -43,7 +43,10 @@ public class PersonaController {
 
     @PreAuthorize("isAuthenticated()")
     @PatchMapping("/me/preferencias")
-    public ResponseEntity<UsuarioDTO> updatePreferences(Authentication auth, @RequestBody UpdateEasyReadingModeRequest request) {
+    public ResponseEntity<UsuarioDTO> updatePreferences(Authentication auth, @RequestBody(required = false) UpdateEasyReadingModeRequest request) {
+        if (request == null) {
+            return ResponseEntity.badRequest().build();
+        }
         return ResponseEntity.ok(personaService.updateEasyReadingMode(auth.getName(), request.isEasyReadingMode()));
     }
 
