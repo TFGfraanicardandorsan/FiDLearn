@@ -7,7 +7,6 @@ export type FeedbackState = {
   explicacion: string;
 } | null;
 
-// Duda: Por qué carajos se esta poniendo la dificultad cuando el propio prompt de generación la va incrementando según avanza el juego? No debería ser el propio prompt el que controle la dificultad y no una variable externa?
 export type DemoSession = {
   documentoId: number;
   cuestionarioId: number;

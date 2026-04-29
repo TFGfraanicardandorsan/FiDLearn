@@ -92,6 +92,7 @@ export interface PartidaFidquestView {
   fechaInicio: string;
   fechaFin: string | null;
   comodinesUsados: number;
+  comodinesUsadosTipos: TipoComodinFidquest[];
 }
 
 export interface RespuestaPartidaFidquestView {

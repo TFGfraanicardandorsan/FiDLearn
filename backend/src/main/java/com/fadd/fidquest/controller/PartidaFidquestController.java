@@ -54,6 +54,12 @@ public class PartidaFidquestController {
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','PROFESOR','ESTUDIANTE')")
+    @PostMapping("/{partidaId}/fallar")
+    public ResponseEntity<PartidaFidquestView> fallarPorTiempo(@PathVariable Long partidaId) {
+        return ResponseEntity.ok(partidaService.fallarPorTiempo(partidaId));
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','PROFESOR','ESTUDIANTE')")
     @PostMapping("/{partidaId}/cerrar")
     public ResponseEntity<PartidaFidquestView> cerrar(@PathVariable Long partidaId) {
         return ResponseEntity.ok(partidaService.finalizarYCerrar(partidaId));

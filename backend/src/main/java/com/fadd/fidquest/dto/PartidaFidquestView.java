@@ -2,8 +2,10 @@ package com.fadd.fidquest.dto;
 
 import com.fadd.fidquest.ai.dto.FidquestQuestionView;
 import com.fadd.fidquest.enums.EstadoPartidaFidquest;
+import com.fadd.fidquest.enums.TipoComodinFidquest;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record PartidaFidquestView(
         Long partidaId,
@@ -21,6 +23,7 @@ public record PartidaFidquestView(
         FidquestQuestionView preguntaActual,
         LocalDateTime fechaInicio,
         LocalDateTime fechaFin,
-        Integer comodinesUsados
+        Integer comodinesUsados,
+        List<TipoComodinFidquest> comodinesUsadosTipos
 ) {
 }

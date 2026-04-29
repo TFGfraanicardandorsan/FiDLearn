@@ -42,6 +42,7 @@ export const fidquestApi = {
     );
   },
   plantarse: (partidaId: number) => api.post<PartidaFidquestView>(`/fidquest/partidas/${partidaId}/plantarse`),
+  fallar: (partidaId: number) => api.post<PartidaFidquestView>(`/fidquest/partidas/${partidaId}/fallar`),
   cerrar: (partidaId: number) => api.post<PartidaFidquestView>(`/fidquest/partidas/${partidaId}/cerrar`),
   usarComodin: (partidaId: number, tipo: TipoComodinFidquest) =>
     api.post<ComodinPartidaFidquestView>(`/fidquest/partidas/${partidaId}/comodin?tipo=${encodeURIComponent(tipo)}`),

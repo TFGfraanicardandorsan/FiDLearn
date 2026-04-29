@@ -187,6 +187,14 @@ public class PartidaFidquestService {
     }
 
     @Transactional
+    public PartidaFidquestView fallarPorTiempo(Long partidaId) {
+        PartidaFidquest partida = findPartida(partidaId);
+        ensurePlaying(partida);
+        cerrarPartida(partida, EstadoPartidaFidquest.FALLADA);
+        return toView(partidaRepository.save(partida), true);
+    }
+
+    @Transactional
     public PartidaFidquestView finalizarYCerrar(Long partidaId) {
         PartidaFidquest partida = findPartida(partidaId);
         if (partida.getEstado() == EstadoPartidaFidquest.CREADA || partida.getEstado() == EstadoPartidaFidquest.JUGANDO) {
@@ -400,7 +408,9 @@ public class PartidaFidquestService {
         if (partida.getEstado() == EstadoPartidaFidquest.JUGANDO || partida.getEstado() == EstadoPartidaFidquest.CREADA) {
             partida.setEstado(estadoFinal);
         }
-        partida.setPuntosFinales(partida.getPuntosAcumulados());
+        EstadoPartidaFidquest estadoActual = estadoFinal != null ? estadoFinal : partida.getEstado();
+        Integer puntosFinales = estadoActual == EstadoPartidaFidquest.FALLADA ? 0 : partida.getPuntosAcumulados();
+        partida.setPuntosFinales(puntosFinales);
         partida.setFechaFin(LocalDateTime.now());
         partida.setPreguntaActual(null);
         partida.setPreguntaActualNumero(partida.getPreguntaActualNumero() != null ? partida.getPreguntaActualNumero() : 0);
@@ -491,6 +501,13 @@ public class PartidaFidquestService {
         Integer preguntaActualNumero = partida.getPreguntaActualNumero() != null ? partida.getPreguntaActualNumero() : 0;
         Integer preguntasRestantes = Math.max(totalPreguntas - preguntaActualNumero, 0);
 
+        List<TipoComodinFidquest> tiposUsados = partida.getUsosComodin() != null
+            ? partida.getUsosComodin().stream()
+                .map(UsoComodinFidquest::getTipo)
+                .distinct()
+                .toList()
+            : List.of();
+
         return new PartidaFidquestView(
                 partida.getId(),
                 partida.getCuestionario() != null ? partida.getCuestionario().getId() : null,
@@ -507,7 +524,8 @@ public class PartidaFidquestService {
                 incluirPregunta && partida.getPreguntaActual() != null ? toQuestionView(partida.getPreguntaActual(), false) : null,
                 partida.getFechaInicio(),
                 partida.getFechaFin(),
-                partida.getUsosComodin() != null ? partida.getUsosComodin().size() : 0
+                tiposUsados.size(),
+                tiposUsados
         );
     }
 
