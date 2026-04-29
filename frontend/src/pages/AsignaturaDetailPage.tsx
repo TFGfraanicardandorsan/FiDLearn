@@ -873,6 +873,40 @@ export default function AsignaturaDetailPage() {
           <p className="text-sm text-gray-600"><strong>Creador:</strong> {asignatura && asignatura.creadorNombre ? asignatura.creadorNombre : 'N/A'}</p>
           <p className="text-sm text-gray-600"><strong>Profesores:</strong> {asignatura && asignatura.profesorIds ? asignatura.profesorIds.length : 0}</p>
           <p className="text-sm text-gray-600"><strong>Estudiantes:</strong> {asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0}</p>
+          
+          {/* Equipo Docente section */}
+          <div className="mt-8 pt-6 border-t border-gray-100">
+            <h4 className="text-md font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <span className="text-indigo-500">📧</span> Equipo Docente
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {asignatura?.profesoresDetalle && asignatura.profesoresDetalle.length > 0 ? (
+                asignatura.profesoresDetalle.map(function(profesor) {
+                  return (
+                    <div key={profesor.id} className="flex items-center p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-indigo-200 transition-colors group">
+                      <div className="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm">
+                        {profesor.nombre.charAt(0)}{profesor.apellido.charAt(0)}
+                      </div>
+                      <div className="ml-3 overflow-hidden">
+                        <p className="text-sm font-semibold text-gray-900 truncate">
+                          {profesor.nombre} {profesor.apellido}
+                        </p>
+                        <a 
+                          href={'mailto:' + profesor.email} 
+                          className="text-xs text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition-colors"
+                        >
+                          {profesor.email}
+                          <span className="opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <p className="text-sm text-gray-400 italic">No hay profesores asignados</p>
+              )}
+            </div>
+          </div>
         </div>
       )}
 

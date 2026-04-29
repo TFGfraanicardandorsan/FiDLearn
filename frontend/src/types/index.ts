@@ -62,9 +62,17 @@ export interface Asignatura {
   creadorId?: number;
   creadorNombre?: string;
   profesorIds: number[];
+  profesoresDetalle?: ProfesorDetalle[];
   estudianteIds: number[];
   gradoId: number;
   gradoNombre?: string;
+}
+
+export interface ProfesorDetalle {
+  id: number;
+  nombre: string;
+  apellido: string;
+  email: string;
 }
 
 export interface Clase {

@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
 import java.util.Set;
 
 @Data
@@ -24,6 +25,7 @@ public class AsignaturaDTO {
     private Long creadorId;
     private String creadorNombre;
     private Set<Long> profesorIds;
+    private List<ProfesorDTO> profesoresDetalle;
     private Set<Long> estudianteIds;
     @NotBlank
     @Size(max = 20)

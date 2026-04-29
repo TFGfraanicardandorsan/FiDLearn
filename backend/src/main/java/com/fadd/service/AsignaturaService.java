@@ -5,6 +5,7 @@ import com.fadd.models.Grado;
 import com.fadd.models.Persona;
 import com.fadd.models.Usuarios;
 import com.fadd.dto.AsignaturaDTO;
+import com.fadd.dto.ProfesorDTO;
 import com.fadd.repository.AsignaturaRepository;
 import com.fadd.repository.GradoRepository;
 import com.fadd.repository.PersonaRepository;
@@ -266,6 +267,14 @@ public class AsignaturaService {
         dto.setCreadorId(a.getCreador() != null ? a.getCreador().getId() : null);
         dto.setCreadorNombre(a.getCreador() != null ? a.getCreador().getNombreCompleto() : null);
         dto.setProfesorIds(profesorIds);
+        
+        if (a.getProfesores() != null) {
+            List<ProfesorDTO> detalles = a.getProfesores().stream()
+                    .map(p -> new ProfesorDTO(p.getId(), p.getNombre(), p.getApellido(), p.getEmail()))
+                    .collect(Collectors.toList());
+            dto.setProfesoresDetalle(detalles);
+        }
+
         dto.setEstudianteIds(estudianteIds);
         dto.setGradoId(a.getGrado() != null ? a.getGrado().getId() : null);
         dto.setGradoNombre(a.getGrado() != null ? a.getGrado().getNombre() : null);
