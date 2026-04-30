@@ -46,7 +46,7 @@ export default function useQuestionNarration(enabled: boolean) {
         return saved;
       }
     } catch (error) {
-      console.error('Error loading voice preference:', error);
+      console.error('Error al cargar la preferencia de voz', error);
     }
     return 'female'; 
   };
@@ -57,9 +57,9 @@ export default function useQuestionNarration(enabled: boolean) {
   const handleSetVoiceGender = useCallback((gender: VoiceGender) => {
     setVoiceGender(gender);
     try {
-      localStorage.setItem('fidquest-voice-gender', gender);
+      localStorage.setItem('fidquest-voice', gender);
     } catch (error) {
-      console.error('Error saving voice preference:', error);
+      console.error('Error al guardar la preferencia de voz', error);
     }
   }, []);
 
