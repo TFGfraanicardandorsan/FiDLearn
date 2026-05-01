@@ -1,6 +1,7 @@
 import type { CuestionarioFidquestView, FidquestDocumentoIngestaResponse, FidquestDocumentoStatusView } from '../../types';
 import { GAME_TIPS } from './constants/gameTips';
 import { useReadyScreen } from '../../hooks/useReadyScreen';
+import FidquestLoadingTips from './components/FidquestLoadingTips';
 
 interface FidquestReadyScreenProps {
   statusMessage: string;
@@ -17,24 +18,9 @@ export default function FidquestReadyScreen({ statusMessage, documento,
 
   const { gameStarted, visibleTipIndex, startGame} = useReadyScreen(onStartGame);
 
-  // Vista de carga con tips rotando
   if (gameStarted) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[500px] gap-8">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-24 w-24 rounded-full border-4 border-cyan-400/30 bg-cyan-400/10 p-3">
-            <div className="h-full w-full animate-spin rounded-full border-4 border-cyan-400 border-t-transparent" />
-          </div>
-          <p className="text-sm text-slate-300 animate-pulse">{statusMessage || 'Preparando tu partida...'}</p>
-        </div>
-        <div className="w-full max-w-md">
-          <div className="rounded-2xl border border-white/10 bg-slate-900/70 px-6 py-4">
-            <p className="text-sm text-slate-200 text-center">{GAME_TIPS[visibleTipIndex]}</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  return <FidquestLoadingTips statusMessage={statusMessage} tip={GAME_TIPS[visibleTipIndex]}/>;
+}
 
   return (
     <div className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr]">
@@ -44,9 +30,6 @@ export default function FidquestReadyScreen({ statusMessage, documento,
             <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Empezar juego</p>
             <h2 className="mt-2 text-2xl font-black text-white">Preguntas listas para jugar</h2>
             <p className="mt-2 text-sm text-slate-300">{statusMessage}</p>
-          </div>
-          <div className="h-12 w-12 rounded-full border border-cyan-400/30 bg-cyan-400/10 p-2">
-            <div className="h-full w-full animate-spin rounded-full border-4 border-cyan-400 border-t-transparent" />
           </div>
         </div>
 

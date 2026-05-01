@@ -8,15 +8,8 @@ interface FidquestHeaderProps {
   onVoiceGenderChange?: (gender: 'male' | 'female') => void;
 }
 
-export default function FidquestHeader({
-  userName,
-  title,
-  description,
-  narrationEnabled,
-  onToggleNarration,
-  voiceGender = 'female',
-  onVoiceGenderChange,
-}: FidquestHeaderProps) {
+export default function FidquestHeader({ userName, title, description, narrationEnabled,
+  onToggleNarration, voiceGender = 'female', onVoiceGenderChange }: FidquestHeaderProps) {
   return (
     <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-3xl">
