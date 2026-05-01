@@ -1,8 +1,6 @@
-import type {
-  CuestionarioFidquestView,
-  FidquestDocumentoIngestaResponse,
-  FidquestDocumentoStatusView,
-} from '../../types';
+import type { CuestionarioFidquestView, FidquestDocumentoIngestaResponse, FidquestDocumentoStatusView } from '../../types';
+import { GAME_TIPS } from './constants/gameTips';
+import { useReadyScreen } from '../../hooks/useReadyScreen';
 
 interface FidquestReadyScreenProps {
   statusMessage: string;
@@ -14,22 +12,30 @@ interface FidquestReadyScreenProps {
   canStart: boolean;
 }
 
-const tips = [
-  'Responde rapido para mantener el multiplicador de puntos.',
-  'Cada nivel sube la dificultad de las preguntas.',
-  'Si fallas una pregunta, la partida termina.',
-  'Puedes plantarte para asegurar la puntuacion acumulada.',
-];
+export default function FidquestReadyScreen({ statusMessage, documento,
+  documentStatus,questionnaire, onStartGame, starting, canStart }: FidquestReadyScreenProps) {
 
-export default function FidquestReadyScreen({
-  statusMessage,
-  documento,
-  documentStatus,
-  questionnaire,
-  onStartGame,
-  starting,
-  canStart,
-}: FidquestReadyScreenProps) {
+  const { gameStarted, visibleTipIndex, startGame} = useReadyScreen(onStartGame);
+
+  // Vista de carga con tips rotando
+  if (gameStarted) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[500px] gap-8">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-24 w-24 rounded-full border-4 border-cyan-400/30 bg-cyan-400/10 p-3">
+            <div className="h-full w-full animate-spin rounded-full border-4 border-cyan-400 border-t-transparent" />
+          </div>
+          <p className="text-sm text-slate-300 animate-pulse">{statusMessage || 'Preparando tu partida...'}</p>
+        </div>
+        <div className="w-full max-w-md">
+          <div className="rounded-2xl border border-white/10 bg-slate-900/70 px-6 py-4">
+            <p className="text-sm text-slate-200 text-center">{GAME_TIPS[visibleTipIndex]}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr]">
       <section className="rounded-[28px] border border-white/10 bg-white/6 p-5 shadow-[0_24px_80px_rgba(2,6,23,0.35)] backdrop-blur-xl sm:p-6">
@@ -77,29 +83,17 @@ export default function FidquestReadyScreen({
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={onStartGame}
+            onClick={startGame}
             disabled={starting || !canStart}
-            className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+            className={`rounded-full px-6 py-3 text-sm font-semibold transition ${
+              !starting && canStart
+                ? 'bg-white text-slate-950 hover:bg-slate-100 hover:shadow-lg hover:shadow-white/50 cursor-pointer'
+                : 'bg-white text-slate-950 disabled:cursor-not-allowed disabled:opacity-50'
+            }`}
           >
-            {starting ? 'Arrancando...' : 'Empezar juego'}
+            {starting ? 'Cargando' : 'Empezar juego'}
           </button>
           <p className="text-xs text-slate-400">Inicia la partida cuando estes listo.</p>
-        </div>
-      </section>
-
-      <section className="rounded-[28px] border border-white/10 bg-white/5 p-5 backdrop-blur-xl sm:p-6">
-        <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Tips de juego</p>
-        <h3 className="mt-2 text-xl font-bold text-white">Haz que cada ronda cuente</h3>
-        <p className="mt-2 text-sm text-slate-300">
-          Mientras se prepara la partida, recuerda estas claves para subir tu puntuacion.
-        </p>
-        <div className="mt-4 space-y-3">
-          {tips.map((tip) => (
-            <div key={tip} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-slate-900/70 px-4 py-3">
-              <span className="mt-1 inline-flex h-2 w-2 rounded-full bg-cyan-300" />
-              <p className="text-sm text-slate-200">{tip}</p>
-            </div>
-          ))}
         </div>
       </section>
     </div>
