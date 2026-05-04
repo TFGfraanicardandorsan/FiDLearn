@@ -21,6 +21,7 @@ import {
   logrosApi,
   tutoriasApi,
 } from '../api/endpoints';
+import { EvaluationConfigPanel } from '../components/tareas/EvaluationConfigPanel';
 import type { Asignatura, Anuncio, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Valoracion, Grupo, Carpeta, Clase, AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
 import { Usuario } from '../types';
 type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias' | 'estudiantes';
@@ -127,7 +128,19 @@ export default function AsignaturaDetailPage() {
   var showTareaFormState = useState(false);
   var showTareaForm = showTareaFormState[0];
   var setShowTareaForm = showTareaFormState[1];
-  var tareaFormState = useState({ titulo: '', descripcion: '', fechaEntrega: '', puntuacionMaxima: 10, tipoTarea: 'TAREA' });
+  var tareaFormState = useState({ 
+    titulo: '', 
+    descripcion: '', 
+    fechaEntrega: '', 
+    puntuacionMaxima: 10, 
+    tipoTarea: 'TAREA',
+    evaluationConfig: {
+      totalQuestions: 10,
+      useQuestionBank: false,
+      randomMode: false,
+      bankConfigs: []
+    } as import('../types/questions').EvaluationConfig
+  });
   var tareaForm = tareaFormState[0];
   var setTareaForm = tareaFormState[1];
 
@@ -490,7 +503,18 @@ export default function AsignaturaDetailPage() {
   function handleCreateTarea(e: FormEvent) {
     e.preventDefault();
     tareasApi.create(Object.assign({}, tareaForm, { asignaturaId: Number(id) }))
-      .then(function () { setShowTareaForm(false); setTareaForm({ titulo: '', descripcion: '', fechaEntrega: '', puntuacionMaxima: 10, tipoTarea: 'TAREA' }); loadTareas(); });
+      .then(function () { 
+        setShowTareaForm(false); 
+        setTareaForm({ 
+          titulo: '', 
+          descripcion: '', 
+          fechaEntrega: '', 
+          puntuacionMaxima: 10, 
+          tipoTarea: 'TAREA',
+          evaluationConfig: { totalQuestions: 10, useQuestionBank: false, randomMode: false, bankConfigs: [] } as import('../types/questions').EvaluationConfig
+        }); 
+        loadTareas(); 
+      });
   }
 
   function handleSelectTarea(t: Tarea) {
@@ -1088,6 +1112,14 @@ export default function AsignaturaDetailPage() {
                   <input type="number" value={tareaForm.puntuacionMaxima} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { puntuacionMaxima: Number(e.target.value) })); }} min={0} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
                 </div>
               </div>
+
+              {tareaForm.tipoTarea === 'EVALUACION' && (
+                <EvaluationConfigPanel 
+                  config={tareaForm.evaluationConfig}
+                  onChange={(newConfig) => setTareaForm({ ...tareaForm, evaluationConfig: newConfig })}
+                />
+              )}
+
               <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Crear tarea</button>
             </form>
           )}

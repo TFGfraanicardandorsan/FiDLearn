@@ -22,16 +22,19 @@ public class EntregaService {
     private final EntregaRepository entregaRepository;
     private final TareaRepository tareaRepository;
     private final PersonaRepository personaRepository;
+    private final LogroService logroService;
 
     @Autowired
     private NotificationService notificationService;
 
     public EntregaService(EntregaRepository entregaRepository,
                           TareaRepository tareaRepository,
-                          PersonaRepository personaRepository) {
+                          PersonaRepository personaRepository,
+                          LogroService logroService) {
         this.entregaRepository = entregaRepository;
         this.tareaRepository = tareaRepository;
         this.personaRepository = personaRepository;
+        this.logroService = logroService;
     }
 
     public List<EntregaDTO> findByTarea(Long tareaId) {
@@ -62,10 +65,22 @@ public class EntregaService {
         e.setTarea(tarea);
         e.setEstudiante(estudiante);
 
-        EntregaDTO result = toDTO(entregaRepository.save(e));
+        Entrega saved = entregaRepository.save(e);
         // Notificar al estudiante
         notificationService.notifyMaterialUploaded(estudiante.getEmail(), tarea.getAsignatura().getNombre(), tarea.getTitulo());
-        return result;
+
+        // Achievements: first submission and milestones
+        try {
+            logroService.otorgarLogro(estudiante.getId(), "PRIMERA_ENTREGA");
+            long total = entregaRepository.countByEstudianteId(estudiante.getId());
+            if (total >= 5) logroService.otorgarLogro(estudiante.getId(), "CINCO_ENTREGAS");
+            if (total >= 10) logroService.otorgarLogro(estudiante.getId(), "DIEZ_ENTREGAS");
+            if (total >= 20) logroService.otorgarLogro(estudiante.getId(), "VEINTE_ENTREGAS");
+        } catch (Exception ex) {
+            // don't break submission on achievement errors
+        }
+
+        return toDTO(saved);
     }
 
     /** Instructor grades a submission */
@@ -75,10 +90,23 @@ public class EntregaService {
                 .orElseThrow(() -> new RuntimeException("Entrega no encontrada"));
         e.setCalificacion(calificacion);
         e.setComentarioProfesor(InputSanitizer.sanitize(comentario));
-        EntregaDTO result = toDTO(entregaRepository.save(e));
+        Entrega saved = entregaRepository.save(e);
         // Notificar calificación
         notificationService.notifyGrade(e.getEstudiante().getEmail(), e.getTarea().getAsignatura().getNombre(), e.getTarea().getTitulo(), String.valueOf(calificacion));
-        return result;
+
+        // If perfect score, award nota/perfect and check triple perfects
+        try {
+            Double max = e.getTarea().getPuntuacionMaxima();
+            if (calificacion != null && max != null && Double.compare(calificacion, max) == 0) {
+                logroService.otorgarLogro(e.getEstudiante().getId(), "NOTA_PERFECTA");
+                long perfects = entregaRepository.countByEstudianteIdAndCalificacion(e.getEstudiante().getId(), max);
+                if (perfects >= 3) logroService.otorgarLogro(e.getEstudiante().getId(), "TRES_SOBRESALIENTES");
+            }
+        } catch (Exception ex) {
+            // ignore achievement errors
+        }
+
+        return toDTO(saved);
     }
 
     private EntregaDTO toDTO(Entrega e) {

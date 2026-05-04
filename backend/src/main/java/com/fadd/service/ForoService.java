@@ -10,6 +10,7 @@ import com.fadd.repository.AsignaturaRepository;
 import com.fadd.repository.ForoRespuestaRepository;
 import com.fadd.repository.ForoTemaRepository;
 import com.fadd.repository.PersonaRepository;
+import com.fadd.service.LogroService;
 import com.fadd.security.InputSanitizer;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,15 +27,18 @@ public class ForoService {
     private final ForoRespuestaRepository respuestaRepository;
     private final AsignaturaRepository asignaturaRepository;
     private final PersonaRepository personaRepository;
+    private final LogroService logroService;
 
     public ForoService(ForoTemaRepository temaRepository,
                        ForoRespuestaRepository respuestaRepository,
                        AsignaturaRepository asignaturaRepository,
-                       PersonaRepository personaRepository) {
+                       PersonaRepository personaRepository,
+                       LogroService logroService) {
         this.temaRepository = temaRepository;
         this.respuestaRepository = respuestaRepository;
         this.asignaturaRepository = asignaturaRepository;
         this.personaRepository = personaRepository;
+        this.logroService = logroService;
     }
 
     public List<ForoTemaDTO> findTemasByAsignatura(Long asignaturaId) {
@@ -63,7 +67,15 @@ public class ForoService {
         t.setAsignatura(asignatura);
         t.setAutor(autor);
 
-        return toTemaDTO(temaRepository.save(t), false);
+        ForoTema saved = temaRepository.save(t);
+        // achievements: count temas created by user
+        try {
+            long total = temaRepository.countByAutorId(saved.getAutor().getId());
+            if (total >= 5) logroService.otorgarLogro(saved.getAutor().getId(), "CINCO_TEMAS");
+        } catch (Exception ex) {
+            // ignore achievement errors
+        }
+        return toTemaDTO(saved, false);
     }
 
     @Transactional
@@ -79,7 +91,19 @@ public class ForoService {
         r.setTema(tema);
         r.setAutor(autor);
 
-        return toRespuestaDTO(respuestaRepository.save(r));
+        ForoRespuesta saved = respuestaRepository.save(r);
+
+        // Trigger achievements: first forum response and milestones
+        try {
+            logroService.otorgarLogro(autor.getId(), "PRIMER_FORO");
+            long total = respuestaRepository.countByAutorId(autor.getId());
+            if (total >= 5) logroService.otorgarLogro(autor.getId(), "CINCO_FOROS");
+            if (total >= 10) logroService.otorgarLogro(autor.getId(), "DIEZ_FOROS");
+        } catch (Exception ex) {
+            // don't fail the request if achievement logic has an error
+        }
+
+        return toRespuestaDTO(saved);
     }
 
     @Transactional

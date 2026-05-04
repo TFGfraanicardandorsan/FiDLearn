@@ -68,6 +68,32 @@ public class DataSeeder implements CommandLineRunner {
         Persona estudiante = createEstudianteIfNotExists();
         
         seedLogros();
+        // Assign sample achievements with timestamps
+        try {
+            Logro l1 = logroRepository.findByCodigo("PRIMERA_ENTREGA").orElse(null);
+            Logro l2 = logroRepository.findByCodigo("PRIMER_FORO").orElse(null);
+            Logro l3 = logroRepository.findByCodigo("CINCO_ENTREGAS").orElse(null);
+            if (l1 != null) {
+                PersonaLogro pl = new PersonaLogro(estudiante, l1, LocalDateTime.now().minusDays(12));
+                estudiante.getPersonaLogros().add(pl);
+                l1.getPersonaLogros().add(pl);
+            }
+            if (l2 != null) {
+                PersonaLogro pl2 = new PersonaLogro(profesor, l2, LocalDateTime.now().minusDays(5));
+                profesor.getPersonaLogros().add(pl2);
+                l2.getPersonaLogros().add(pl2);
+            }
+            if (l3 != null) {
+                PersonaLogro pl3 = new PersonaLogro(estudiante, l3, LocalDateTime.now().minusDays(2));
+                estudiante.getPersonaLogros().add(pl3);
+                l3.getPersonaLogros().add(pl3);
+            }
+            // persist updates
+            personaRepository.save(estudiante);
+            personaRepository.save(profesor);
+        } catch (Exception ex) {
+            log.warn("No se pudieron asignar logros de ejemplo: {}", ex.getMessage());
+        }
         
         if (gradoRepository.count() == 0) {
             Grado ingenieria = crearGrado("Ingeniería Informática", CursoAcademico._2025_2026, "Escuela Técnica Superior de Ingeniería");

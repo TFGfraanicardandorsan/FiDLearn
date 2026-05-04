@@ -58,6 +58,10 @@ public class Tarea {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "tarea")
     private Set<Entrega> entregas = new HashSet<>();
 
+    @OneToOne(mappedBy = "tarea", cascade = CascadeType.ALL, orphanRemoval = true)
+    private EvaluationConfig evaluationConfig;
+
+
     public enum TipoTarea {
         TAREA,       // regular assignment
         EVALUACION,  // graded evaluation

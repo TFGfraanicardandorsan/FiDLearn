@@ -20,6 +20,7 @@ const allNavItems = [
   { to: '/clases', label: 'Clases', icon: '📅', roles: ['ROLE_ADMIN', 'ROLE_PROFESOR'] },
   { to: '/valoraciones', label: 'Valoraciones', icon: '⭐', roles: ['ROLE_ADMIN', 'ROLE_PROFESOR'] },
   { to: '/materiales', label: 'Materiales', icon: '📂', roles: ['ROLE_ADMIN', 'ROLE_PROFESOR'] },
+  { to: '/banks', label: 'Bancos de Preguntas', icon: '📋', roles: ['ROLE_ADMIN', 'ROLE_PROFESOR'] },
 ];
 
 export default function Layout() {

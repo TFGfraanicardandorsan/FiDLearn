@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
 
 @Data
 @AllArgsConstructor
@@ -24,4 +25,5 @@ public class LogroDTO {
     private Long asignaturaId;
     private String asignaturaNombre;
     private boolean obtenido;
+    private LocalDateTime fechaObtenido;
 }
