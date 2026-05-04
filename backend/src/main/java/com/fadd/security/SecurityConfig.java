@@ -58,6 +58,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/api/auth/**").permitAll()
                             .requestMatchers("/uploads/**").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers("/actuator/info").permitAll()
+                        .requestMatchers("/actuator/metrics", "/actuator/metrics/**").permitAll()
+                        .requestMatchers("/actuator/prometheus").permitAll()
                             .requestMatchers("/error").permitAll();
                     // eliminar permiso a /h2-console/** si ya no se usa
                     auth.requestMatchers("/ws/**").permitAll()

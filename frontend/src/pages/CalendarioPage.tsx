@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { tareasApi, clasesApi, anunciosApi, asignaturasApi } from '../api/endpoints';
+import { tareasApi, clasesApi, anunciosApi, asignaturasApi, tutoriasApi } from '../api/endpoints';
 import type { Tarea, Clase, Anuncio, Asignatura } from '../types';
 import ExportCalendarModal from '../components/ExportCalendarModal';
 

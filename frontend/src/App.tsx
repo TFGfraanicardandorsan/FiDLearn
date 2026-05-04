@@ -23,6 +23,7 @@ import { QuestionBanksPage } from './pages/QuestionBanksPage';
 import { QuestionBankDetailPage } from './pages/QuestionBankDetailPage';
 import { SalasPage } from './pages/SalasPage';
 import AnunciosPage from './pages/AnunciosPage';
+import FidquestPage from './pages/FidquestPage';
 
 
 export default function App() {
@@ -58,6 +59,7 @@ export default function App() {
             <Route path="clases" element={<ClasesPage />} />
             <Route path="valoraciones" element={<ValoracionesPage />} />
             <Route path="materiales" element={<MaterialesPage />} />
+            <Route path="fidquest" element={<FidquestPage />} />
             <Route path="banks" element={<QuestionBanksPage />} />
             <Route path="banks/:id" element={<QuestionBankDetailPage />} />
           </Route>
