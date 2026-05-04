@@ -6,10 +6,8 @@ import com.fadd.models.Question;
 import com.fadd.models.QuestionBank;
 import com.fadd.service.QuestionBankService;
 import com.fadd.service.QuestionService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -21,7 +19,6 @@ public class QuestionBankController {
     private final QuestionService questionService;
     private final QuestionBankService questionBankService;
 
-    @Autowired
     public QuestionBankController(QuestionService questionService, QuestionBankService questionBankService) {
         this.questionService = questionService;
         this.questionBankService = questionBankService;

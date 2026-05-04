@@ -3,10 +3,8 @@ package com.fadd.service;
 import com.fadd.dto.QuestionDTO;
 import com.fadd.models.Question;
 import com.fadd.repository.QuestionRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -21,7 +19,6 @@ public class QuestionService {
 
     private final QuestionRepository questionRepository;
 
-    @Autowired
     public QuestionService(QuestionRepository questionRepository) {
         this.questionRepository = questionRepository;
     }
