@@ -96,16 +96,16 @@ export default function DashboardPage() {
   }, []);
 
   var cards = [
-    { label: 'Cursos', value: stats.asignaturas, to: '/asignaturas', color: 'bg-blue-500' },
-    { label: 'Usuarios', value: stats.usuarios, to: '/usuarios', color: 'bg-green-500' },
-    { label: 'Clases', value: stats.clases, to: '/clases', color: 'bg-purple-500' },
-    { label: 'Materiales', value: stats.materiales, to: '/materiales', color: 'bg-teal-500' },
+    { label: 'Cursos', value: stats.asignaturas, to: '/asignaturas', color: 'bg-sky-500' },
+    { label: 'Usuarios', value: stats.usuarios, to: '/usuarios', color: 'bg-navy-700' },
+    { label: 'Clases', value: stats.clases, to: '/clases', color: 'bg-sky-700' },
+    { label: 'Materiales', value: stats.materiales, to: '/materiales', color: 'bg-navy-600' },
   ];
 
   return (
     <div>
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+        <h2 className="text-2xl font-bold text-navy-900 dark:text-white">
           Hola, {user ? user.username : ''}!
         </h2>
         <p className="text-gray-500 dark:text-gray-400">Bienvenido al Aula Virtual FiDLearn</p>
@@ -113,7 +113,7 @@ export default function DashboardPage() {
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
         </div>
       ) : (
         <div>
@@ -142,10 +142,13 @@ export default function DashboardPage() {
                 <Link
                   key={card.label}
                   to={card.to}
-                  className="rounded-xl bg-white dark:bg-gray-800 p-5 shadow-sm hover:shadow-md transition"
+                  className="rounded-xl bg-white dark:bg-navy-950 p-5 shadow-sm hover:shadow-md transition border border-transparent hover:border-sky-200 dark:hover:border-navy-800"
                 >
+                  <div className={`inline-flex h-10 w-10 items-center justify-center rounded-lg ${card.color} mb-3`}>
+                    <span className="text-white text-lg font-bold">{card.value}</span>
+                  </div>
                   <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{card.label}</p>
-                  <p className="mt-1 text-3xl font-bold text-gray-900 dark:text-white">{card.value}</p>
+                  <p className="mt-1 text-3xl font-bold text-navy-900 dark:text-white">{card.value}</p>
                 </Link>
               );
             })}
@@ -153,27 +156,27 @@ export default function DashboardPage() {
 
           {/* Mis Cursos */}
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Mis Asignaturas</h3>
+            <h3 className="text-lg font-semibold text-navy-900 dark:text-white">Mis Asignaturas</h3>
             {user && user.role === 'ROLE_ADMIN' && (
-              <Link to="/asignaturas/new" className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">+ Nueva asignatura</Link>
+              <Link to="/asignaturas/new" className="rounded-lg bg-sky-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-600 transition">+ Nueva asignatura</Link>
             )}
           </div>
           {cursos.length === 0 ? (
-            <p className="rounded-xl bg-white dark:bg-gray-800 p-8 text-center text-gray-500 dark:text-gray-400 shadow-sm">No hay asignaturas disponibles. Crea tu primera asignatura.</p>
+            <p className="rounded-xl bg-white dark:bg-navy-950 p-8 text-center text-gray-500 dark:text-gray-400 shadow-sm">No hay asignaturas disponibles. Crea tu primera asignatura.</p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {cursos.map(function (c) {
                 return (
-                  <Link key={c.id} to={'/asignaturas/' + c.id} className="rounded-xl bg-white dark:bg-gray-800 shadow-sm hover:shadow-md transition overflow-hidden">
-                    <div className="bg-gradient-to-r from-indigo-500 to-purple-500 p-4">
+                  <Link key={c.id} to={'/asignaturas/' + c.id} className="rounded-xl bg-white dark:bg-navy-950 shadow-sm hover:shadow-md transition overflow-hidden">
+                    <div className="bg-gradient-to-r from-navy-900 to-sky-500 p-4">
                       <h4 className="font-bold text-white text-lg">{c.nombre}</h4>
-                      {c.creadorNombre && <p className="text-indigo-100 text-sm">{c.creadorNombre}</p>}
+                      {c.creadorNombre && <p className="text-sky-200 text-sm">{c.creadorNombre}</p>}
                     </div>
                     <div className="p-4">
                       <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">{c.descripcion || 'Sin descripcion'}</p>
                       <div className="mt-3 flex items-center justify-between text-xs text-gray-400 dark:text-gray-500">
                         <span>{c.estudianteIds ? c.estudianteIds.length : 0} estudiantes</span>
-                        <span className="text-indigo-600 font-medium">Entrar &gt;</span>
+                        <span className="text-sky-600 dark:text-sky-400 font-medium">Entrar &gt;</span>
                       </div>
                     </div>
                   </Link>
@@ -185,10 +188,10 @@ export default function DashboardPage() {
           {/* Enhanced sections row */}
           <div className="grid gap-4 lg:grid-cols-2 mt-8">
             {/* Upcoming deadlines */}
-            <div className="rounded-xl bg-white dark:bg-gray-800 shadow-sm p-5">
+            <div className="rounded-xl bg-white dark:bg-navy-950 shadow-sm p-5">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">📅 Próximos Plazos</h3>
-                <Link to="/calendario" className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline">Ver calendario</Link>
+                <h3 className="text-lg font-semibold text-navy-900 dark:text-white">📅 Próximos Plazos</h3>
+                <Link to="/calendario" className="text-sm text-sky-600 dark:text-sky-400 hover:underline">Ver calendario</Link>
               </div>
               {upcoming.length === 0 ? (
                 <p className="text-sm text-gray-500 dark:text-gray-400">No hay plazos próximos</p>
@@ -197,14 +200,14 @@ export default function DashboardPage() {
                   {upcoming.map(function (item, idx) {
                     var typeColor = item.tipo === 'EVALUACION' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
                       item.tipo === 'SIMULACRO' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                        'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
+                        'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400';
                     return (
                       <div key={idx} className="flex items-center gap-3">
                         <span className={'text-xs px-2 py-0.5 rounded-full font-medium ' + typeColor}>
                           {item.tipo}
                         </span>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{item.titulo}</p>
+                          <p className="text-sm font-medium text-navy-900 dark:text-white truncate">{item.titulo}</p>
                           <p className="text-xs text-gray-500 dark:text-gray-400">{item.asignatura}</p>
                         </div>
                         <span className="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">{item.fecha}</span>
@@ -216,8 +219,8 @@ export default function DashboardPage() {
             </div>
 
             {/* Recent announcements */}
-            <div className="rounded-xl bg-white dark:bg-gray-800 shadow-sm p-5">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">📢 Anuncios Recientes</h3>
+            <div className="rounded-xl bg-white dark:bg-navy-950 shadow-sm p-5">
+              <h3 className="text-lg font-semibold text-navy-900 dark:text-white mb-4">📢 Anuncios Recientes</h3>
               {recentAnuncios.length === 0 ? (
                 <p className="text-sm text-gray-500 dark:text-gray-400">No hay anuncios recientes</p>
               ) : (
@@ -228,7 +231,7 @@ export default function DashboardPage() {
                         <div className="flex items-start gap-2">
                           {a.importante && <span className="text-orange-500 text-xs mt-0.5">⚠️</span>}
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{a.titulo}</p>
+                            <p className="text-sm font-medium text-navy-900 dark:text-white truncate">{a.titulo}</p>
                             <p className="text-xs text-gray-500 dark:text-gray-400">{a.asignaturaNombre} · {a.fechaCreacion ? a.fechaCreacion.substring(0, 10) : ''}</p>
                           </div>
                         </div>
@@ -244,16 +247,16 @@ export default function DashboardPage() {
           {progresoList.length > 0 && (
             <div className="mt-8">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">📊 Mi Progreso</h3>
-                <Link to="/calificaciones" className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline">Ver calificaciones</Link>
+                <h3 className="text-lg font-semibold text-navy-900 dark:text-white">📊 Mi Progreso</h3>
+                <Link to="/calificaciones" className="text-sm text-sky-600 dark:text-sky-400 hover:underline">Ver calificaciones</Link>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {progresoList.map(function (p) {
                   return (
-                    <div key={p.asignaturaId} className="rounded-xl bg-white dark:bg-gray-800 shadow-sm p-4">
-                      <h4 className="font-medium text-gray-900 dark:text-white text-sm mb-2 truncate">{p.asignaturaNombre}</h4>
-                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-2">
-                        <div className="bg-indigo-500 h-2 rounded-full" style={{ width: p.porcentajeProgreso + '%' }}></div>
+                    <div key={p.asignaturaId} className="rounded-xl bg-white dark:bg-navy-950 shadow-sm p-4">
+                      <h4 className="font-medium text-navy-900 dark:text-white text-sm mb-2 truncate">{p.asignaturaNombre}</h4>
+                      <div className="w-full bg-gray-200 dark:bg-navy-900 rounded-full h-2 mb-2">
+                        <div className="bg-sky-500 h-2 rounded-full" style={{ width: p.porcentajeProgreso + '%' }}></div>
                       </div>
                       <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
                         <span>{Math.round(p.porcentajeProgreso)}% completado</span>

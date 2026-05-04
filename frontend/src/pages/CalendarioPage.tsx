@@ -57,7 +57,7 @@ export default function CalendarioPage() {
                 var typeLabel = tarea.tipoTarea === 'EVALUACION' ? 'Evaluación' :
                                 tarea.tipoTarea === 'SIMULACRO' ? 'Simulacro' : 'Tarea';
                 var color = tarea.tipoTarea === 'EVALUACION' ? 'bg-red-500' :
-                            tarea.tipoTarea === 'SIMULACRO' ? 'bg-yellow-500' : 'bg-blue-500';
+                            tarea.tipoTarea === 'SIMULACRO' ? 'bg-yellow-500' : 'bg-sky-500';
                 allEvents.push({
                   id: 'tarea-' + tarea.id,
                   title: typeLabel + ': ' + tarea.titulo,
@@ -100,7 +100,7 @@ export default function CalendarioPage() {
                 title: '📅 Tutoría con ' + s.profesorNombre,
                 date: s.fecha,
                 type: 'TUTORIA',
-                color: 'bg-purple-500',
+                color: 'bg-navy-700',
                 asignatura: s.asignaturaNombre,
               });
             }
@@ -157,11 +157,11 @@ export default function CalendarioPage() {
       <div className="mb-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Calendario</h2>
+            <h2 className="text-2xl font-bold text-navy-900 dark:text-white">Calendario</h2>
             <p className="text-gray-500 dark:text-gray-400">Deadlines de tareas, evaluaciones y anuncios</p>
           </div>
           <div>
-            <button onClick={() => setShowExport(true)} className="inline-flex items-center gap-2 px-3 py-2 rounded bg-indigo-600 text-white hover:bg-indigo-700">
+            <button onClick={() => setShowExport(true)} className="inline-flex items-center gap-2 px-3 py-2 rounded bg-sky-500 text-white hover:bg-sky-600 shadow-sm transition">
               Exportar calendario
             </button>
           </div>
@@ -170,22 +170,22 @@ export default function CalendarioPage() {
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Calendar grid */}
           <div className="lg:col-span-2">
-            <div className="rounded-xl bg-white dark:bg-gray-800 shadow-sm p-4">
+            <div className="rounded-xl bg-white dark:bg-navy-950 shadow-sm p-4">
               {/* Header */}
               <div className="flex items-center justify-between mb-4">
-                <button onClick={prevMonth} className="rounded-lg p-2 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300">
+                <button onClick={prevMonth} className="rounded-lg p-2 hover:bg-gray-100 dark:hover:bg-navy-900 text-gray-600 dark:text-gray-300">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
                 </button>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                <h3 className="text-lg font-semibold text-navy-900 dark:text-white">
                   {monthNames[month]} {year}
                 </h3>
-                <button onClick={nextMonth} className="rounded-lg p-2 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300">
+                <button onClick={nextMonth} className="rounded-lg p-2 hover:bg-gray-100 dark:hover:bg-navy-900 text-gray-600 dark:text-gray-300">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                 </button>
               </div>
@@ -212,11 +212,11 @@ export default function CalendarioPage() {
                     <div
                       key={'day-' + day}
                       onClick={function () { setSelectedDate(dateStr); }}
-                      className={'p-1 min-h-[80px] border border-gray-100 dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 transition ' +
-                        (isSelected ? 'bg-indigo-50 dark:bg-indigo-900/20 ring-2 ring-indigo-500' : '') +
-                        (isToday ? ' ring-1 ring-indigo-400' : '')}
+                      className={'p-1 min-h-[80px] border border-gray-100 dark:border-navy-900 cursor-pointer hover:bg-gray-50 dark:hover:bg-navy-900/50 transition ' +
+                        (isSelected ? 'bg-sky-50 dark:bg-sky-900/20 ring-2 ring-sky-500' : '') +
+                        (isToday ? ' ring-1 ring-sky-400 shadow-inner' : '')}
                     >
-                      <div className={'text-sm font-medium mb-1 ' + (isToday ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-gray-700 dark:text-gray-300')}>
+                      <div className={'text-sm font-medium mb-1 ' + (isToday ? 'text-sky-600 dark:text-sky-400 font-bold' : 'text-navy-700 dark:text-gray-300')}>
                         {day}
                       </div>
                       {dayEvents.slice(0, 3).map(function (ev) {
@@ -239,21 +239,21 @@ export default function CalendarioPage() {
           {/* Sidebar - selected day details + legend */}
           <div className="space-y-4">
             {/* Legend */}
-            <div className="rounded-xl bg-white dark:bg-gray-800 shadow-sm p-4">
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Leyenda</h4>
+            <div className="rounded-xl bg-white dark:bg-navy-950 shadow-sm p-4">
+              <h4 className="font-semibold text-navy-900 dark:text-white mb-3">Leyenda</h4>
               <div className="space-y-2 text-sm">
-                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-blue-500"></span><span className="text-gray-600 dark:text-gray-400">Tarea</span></div>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-sky-500"></span><span className="text-gray-600 dark:text-gray-400">Tarea</span></div>
                 <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-red-500"></span><span className="text-gray-600 dark:text-gray-400">Evaluación</span></div>
                 <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-yellow-500"></span><span className="text-gray-600 dark:text-gray-400">Simulacro</span></div>
                 <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-green-500"></span><span className="text-gray-600 dark:text-gray-400">Anuncio</span></div>
                 <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-orange-500"></span><span className="text-gray-600 dark:text-gray-400">Anuncio importante</span></div>
-                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-purple-500"></span><span className="text-gray-600 dark:text-gray-400">Tutoría confirmada</span></div>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-navy-700"></span><span className="text-gray-600 dark:text-gray-400">Tutoría confirmada</span></div>
               </div>
             </div>
 
             {/* Selected day events */}
-            <div className="rounded-xl bg-white dark:bg-gray-800 shadow-sm p-4">
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-3">
+            <div className="rounded-xl bg-white dark:bg-navy-950 shadow-sm p-4">
+              <h4 className="font-semibold text-navy-900 dark:text-white mb-3">
                 {selectedDate ? 'Eventos del ' + selectedDate : 'Selecciona un día'}
               </h4>
               {selectedDate && selectedEvents.length === 0 && (
@@ -262,11 +262,11 @@ export default function CalendarioPage() {
               <div className="space-y-2">
                 {selectedEvents.map(function (ev) {
                   return (
-                    <div key={ev.id} className="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+                    <div key={ev.id} className="rounded-lg border border-gray-200 dark:border-navy-900 p-3">
                       <div className={'inline-block text-xs px-2 py-0.5 rounded text-white mb-1 ' + ev.color}>
                         {ev.type}
                       </div>
-                      <p className="text-sm font-medium text-gray-900 dark:text-white">{ev.title}</p>
+                      <p className="text-sm font-medium text-navy-900 dark:text-white">{ev.title}</p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">{ev.asignatura}</p>
                     </div>
                   );
@@ -275,8 +275,8 @@ export default function CalendarioPage() {
             </div>
 
             {/* Upcoming events */}
-            <div className="rounded-xl bg-white dark:bg-gray-800 shadow-sm p-4">
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Próximos eventos</h4>
+            <div className="rounded-xl bg-white dark:bg-navy-950 shadow-sm p-4">
+              <h4 className="font-semibold text-navy-900 dark:text-white mb-3">Próximos eventos</h4>
               <div className="space-y-2">
                 {events
                   .filter(function (e) { return e.date >= todayStr; })
@@ -287,7 +287,7 @@ export default function CalendarioPage() {
                       <div key={ev.id} className="flex items-start gap-2">
                         <span className={'w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ' + ev.color}></span>
                         <div>
-                          <p className="text-sm font-medium text-gray-900 dark:text-white">{ev.title}</p>
+                          <p className="text-sm font-medium text-navy-900 dark:text-white">{ev.title}</p>
                           <p className="text-xs text-gray-500 dark:text-gray-400">{ev.date} · {ev.asignatura}</p>
                         </div>
                       </div>
