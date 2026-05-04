@@ -1,6 +1,7 @@
 package com.fadd.controller;
 
 import com.fadd.dto.CsvImportResult;
+import com.fadd.dto.UpdateEasyReadingModeRequest;
 import com.fadd.dto.UsuarioDTO;
 import com.fadd.service.PersonaService;
 import org.springframework.http.ResponseEntity;
@@ -38,6 +39,15 @@ public class PersonaController {
     @GetMapping("/me")
     public ResponseEntity<UsuarioDTO> me(Authentication auth) {
         return ResponseEntity.ok(personaService.findByUsername(auth.getName()));
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @PatchMapping("/me/preferencias")
+    public ResponseEntity<UsuarioDTO> updatePreferences(Authentication auth, @RequestBody(required = false) UpdateEasyReadingModeRequest request) {
+        if (request == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.ok(personaService.updateEasyReadingMode(auth.getName(), request.isEasyReadingMode()));
     }
 
     // Más seguro para el chat: cualquier usuario autenticado puede buscar
