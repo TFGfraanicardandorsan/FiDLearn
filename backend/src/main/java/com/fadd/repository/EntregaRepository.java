@@ -12,4 +12,6 @@ public interface EntregaRepository extends JpaRepository<Entrega, Long> {
     List<Entrega> findByTareaId(Long tareaId);
     List<Entrega> findByEstudianteUsername(String username);
     Optional<Entrega> findByTareaIdAndEstudianteId(Long tareaId, Long estudianteId);
+    long countByEstudianteId(Long estudianteId);
+    long countByEstudianteIdAndCalificacion(Long estudianteId, Double calificacion);
 }

@@ -16,6 +16,15 @@ html {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+html.easy-reading-mode,
+html.easy-reading-mode body,
+html.easy-reading-mode button,
+html.easy-reading-mode input,
+html.easy-reading-mode textarea,
+html.easy-reading-mode select {
+  font-family: 'OpenDyslexicRegular', 'OpenDyslexic', 'Trebuchet MS', sans-serif;
+}
+
 /* Scrollbar styling for dark mode */
 .dark ::-webkit-scrollbar {
   width: 8px;

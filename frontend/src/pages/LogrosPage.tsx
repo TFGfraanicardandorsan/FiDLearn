@@ -112,9 +112,12 @@ export default function LogrosPage() {
                   </div>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{logro.descripcion}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className={'text-xs px-2.5 py-0.5 rounded-full font-medium ' +
-                      (logro.categoria === 'ACADEMICO' ? 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400' :
-                       logro.categoria === 'SOCIAL' ? 'bg-navy-100 dark:bg-navy-900/30 text-navy-700 dark:text-navy-400' :
+                    {logro.obtenido && logro.fechaObtenido && (
+                      <div className="w-full text-xs text-gray-400 dark:text-gray-500">Obtenido: {new Date(logro.fechaObtenido).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}</div>
+                    )}
+                    <span className={'text-xs px-2 py-0.5 rounded-full ' +
+                      (logro.categoria === 'ACADEMICO' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400' :
+                       logro.categoria === 'SOCIAL' ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400' :
                        logro.categoria === 'ASISTENCIA' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' :
                        'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400')}>
                       {categoriaNombres[logro.categoria] || logro.categoria}

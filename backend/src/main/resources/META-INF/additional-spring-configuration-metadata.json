@@ -33,5 +33,80 @@
     "name": "jwt.expiration",
     "type": "java.lang.String",
     "description": "A description for 'jwt.expiration'"
+  },
+  {
+    "name": "fidquest.ai.enabled",
+    "type": "java.lang.Boolean",
+    "description": "Enable or disable the FiDQuest AI layer"
+  },
+  {
+    "name": "fidquest.ai.prompt-version",
+    "type": "java.lang.String",
+    "description": "Version identifier for the FiDQuest generation prompt"
+  },
+  {
+    "name": "fidquest.ai.top-k",
+    "type": "java.lang.Integer",
+    "description": "Maximum number of chunks to retrieve for context"
+  },
+  {
+    "name": "fidquest.ai.similarity-threshold",
+    "type": "java.lang.Double",
+    "description": "Minimum similarity score accepted by vector search"
+  },
+  {
+    "name": "fidquest.ai.context-chunk-limit",
+    "type": "java.lang.Integer",
+    "description": "Maximum number of retrieved chunks used in a generation prompt"
+  },
+  {
+    "name": "fidquest.ai.ollama-read-timeout",
+    "type": "java.time.Duration",
+    "description": "Read timeout applied to Ollama chat requests"
+  },
+  {
+    "name": "fidquest.ingestion.storage-directory",
+    "type": "java.lang.String",
+    "description": "Directory where uploaded FiDQuest PDF documents are stored"
+  },
+  {
+    "name": "fidquest.ingestion.max-chunk-tokens",
+    "type": "java.lang.Integer",
+    "description": "Approximate maximum number of tokens per FiDQuest chunk"
+  },
+  {
+    "name": "fidquest.ingestion.chunk-overlap-tokens",
+    "type": "java.lang.Integer",
+    "description": "Approximate token overlap between adjacent FiDQuest chunks"
+  },
+  {
+    "name": "fidquest.ingestion.indexing-max-attempts",
+    "type": "java.lang.Integer",
+    "description": "Maximum retry attempts for chunk indexing"
+  },
+  {
+    "name": "fidquest.ingestion.indexing-backoff-ms",
+    "type": "java.lang.Long",
+    "description": "Initial backoff delay in milliseconds between indexing retries"
+  },
+  {
+    "name": "fidquest.ingestion.indexing-backoff-multiplier",
+    "type": "java.lang.Double",
+    "description": "Multiplier applied to retry backoff after each indexing failure"
+  },
+  {
+    "name": "fidquest.prewarm.enabled",
+    "type": "java.lang.Boolean",
+    "description": "Enable or disable asynchronous FiDQuest prewarm after document indexing"
+  },
+  {
+    "name": "fidquest.prewarm.max-questionnaires-per-document",
+    "type": "java.lang.Integer",
+    "description": "Maximum active questionnaires to prewarm per indexed document"
+  },
+  {
+    "name": "spring.profiles.active",
+    "type": "java.lang.String",
+    "description": "Active Spring profile. Use openai or ollama to switch the FiDQuest AI provider"
   }
 ]}

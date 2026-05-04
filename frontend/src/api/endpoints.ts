@@ -34,6 +34,8 @@ import type {
   CreateHorarioTutoria,
   SolicitudTutoria,
   CreateSolicitudTutoria,
+  ChatGrupo,
+  CreateChatGrupo,
 } from '../types';
 
 
@@ -48,6 +50,7 @@ export const usuariosApi = {
   getAll: () => api.get<Usuario[]>('/usuarios'),
   getById: (id: number) => api.get<Usuario>(`/usuarios/${id}`),
   me: () => api.get<Usuario>('/usuarios/me'),
+  updatePreferences: (data: { easyReadingMode: boolean }) => api.patch<Usuario>('/usuarios/me/preferencias', data),
   search: (q: string) => api.get<Usuario[]>(`/usuarios/search?q=${q}`),
   importCsv: (file: File) => {
     const formData = new FormData();
@@ -272,10 +275,16 @@ export const carpetasApi = {
 export const mensajesApi = {
   getAll: function () { return api.get<Mensaje[]>('/mensajes'); },
   getConversacion: function (userId: number) { return api.get<Mensaje[]>('/mensajes/conversacion/' + userId); },
+  getMensajesGrupo: function (grupoId: number) { return api.get<Mensaje[]>('/mensajes/grupo/' + grupoId); },
   countNoLeidos: function () { return api.get<{ count: number }>('/mensajes/no-leidos/count'); },
   enviar: function (data: Partial<Mensaje>) { return api.post<Mensaje>('/mensajes', data); },
   marcarLeidos: function (userId: number) { return api.patch('/mensajes/conversacion/' + userId + '/leer'); },
   getOnlineUsers: function () { return api.get<number[]>('/mensajes/online'); },
+};
+
+export const chatGruposApi = {
+  getMisGrupos: function () { return api.get<ChatGrupo[]>('/chat-grupos'); },
+  crearGrupo: function (data: CreateChatGrupo) { return api.post<ChatGrupo>('/chat-grupos', data); },
 };
 
 // ===== Notificaciones =====

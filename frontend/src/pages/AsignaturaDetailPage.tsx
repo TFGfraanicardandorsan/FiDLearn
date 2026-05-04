@@ -21,6 +21,7 @@ import {
   logrosApi,
   tutoriasApi,
 } from '../api/endpoints';
+import { EvaluationConfigPanel } from '../components/tareas/EvaluationConfigPanel';
 import type { Asignatura, Anuncio, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Valoracion, Grupo, Carpeta, Clase, AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria, Usuario } from '../types';
 
 type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias' | 'estudiantes';
@@ -41,6 +42,7 @@ var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[
   { key: 'rubricas', label: 'Rubricas', icon: 'R', roles: null },
   { key: 'logros', label: 'Logros', icon: '🏆', roles: null },
   { key: 'tutorias', label: 'Tutorías', icon: '📅', roles: null },
+  { key: 'estudiantes', label: 'Estudiantes', icon: 'U', roles: ['ROLE_ADMIN'] },
 ];
 
 export default function AsignaturaDetailPage() {
@@ -126,7 +128,19 @@ export default function AsignaturaDetailPage() {
   var showTareaFormState = useState(false);
   var showTareaForm = showTareaFormState[0];
   var setShowTareaForm = showTareaFormState[1];
-  var tareaFormState = useState({ titulo: '', descripcion: '', fechaEntrega: '', puntuacionMaxima: 10, tipoTarea: 'TAREA' });
+  var tareaFormState = useState({ 
+    titulo: '', 
+    descripcion: '', 
+    fechaEntrega: '', 
+    puntuacionMaxima: 10, 
+    tipoTarea: 'TAREA',
+    evaluationConfig: {
+      totalQuestions: 10,
+      useQuestionBank: false,
+      randomMode: false,
+      bankConfigs: []
+    } as import('../types/questions').EvaluationConfig
+  });
   var tareaForm = tareaFormState[0];
   var setTareaForm = tareaFormState[1];
 
@@ -487,7 +501,18 @@ export default function AsignaturaDetailPage() {
   function handleCreateTarea(e: FormEvent) {
     e.preventDefault();
     tareasApi.create(Object.assign({}, tareaForm, { asignaturaId: Number(id) }))
-      .then(function () { setShowTareaForm(false); setTareaForm({ titulo: '', descripcion: '', fechaEntrega: '', puntuacionMaxima: 10, tipoTarea: 'TAREA' }); loadTareas(); });
+      .then(function () { 
+        setShowTareaForm(false); 
+        setTareaForm({ 
+          titulo: '', 
+          descripcion: '', 
+          fechaEntrega: '', 
+          puntuacionMaxima: 10, 
+          tipoTarea: 'TAREA',
+          evaluationConfig: { totalQuestions: 10, useQuestionBank: false, randomMode: false, bankConfigs: [] } as import('../types/questions').EvaluationConfig
+        }); 
+        loadTareas(); 
+      });
   }
 
   function handleSelectTarea(t: Tarea) {
@@ -621,6 +646,34 @@ export default function AsignaturaDetailPage() {
       .finally(function () { setValSaving(false); });
   }
 
+  function handleAsignarProfesor(p: Usuario) {
+    var currentAsignatura = asignatura;
+    if (!currentAsignatura) return;
+    var asignaturaId: number = currentAsignatura.id;
+    setAsignandoProfesor(true);
+    asignaturasApi.addProfesor(asignaturaId, p.id)
+      .then(function () {
+        setProfesorSearch('');
+        setProfesorResults([]);
+        asignaturasApi.getById(asignaturaId).then(function (r) { setAsignatura(r.data); });
+      })
+      .finally(function () { setAsignandoProfesor(false); });
+  }
+
+  function handleQuitarProfesor(p: Usuario) {
+    var currentAsignatura = asignatura;
+    if (!currentAsignatura) return;
+    var asignaturaId: number = currentAsignatura.id;
+    setAsignandoProfesor(true);
+    asignaturasApi.removeProfesor(asignaturaId, p.id)
+      .then(function () {
+        setProfesorSearch('');
+        setProfesorResults([]);
+        asignaturasApi.getById(asignaturaId).then(function (r) { setAsignatura(r.data); });
+      })
+      .finally(function () { setAsignandoProfesor(false); });
+  }
+
   if (loading) {
     return (
       <div className="flex justify-center py-12">
@@ -739,43 +792,23 @@ export default function AsignaturaDetailPage() {
               {profesorResults.length > 0 && (
                 <div className="absolute mt-8 z-10 w-64 rounded-lg bg-white shadow-lg border border-gray-200">
                   {profesorResults.map(function (p) {
-                    const alreadyAssigned = asignatura?.profesorIds.includes(p.id);
+                    const currentAsignatura = asignatura;
+                    if (!currentAsignatura) return null;
+                    const alreadyAssigned = currentAsignatura.profesorIds.includes(p.id);
                     return (
                       <div key={p.id} className="flex items-center justify-between px-3 py-2 border-b last:border-b-0">
                         <span className="text-xs text-navy-900">{p.nombre} {p.apellido}</span>
                         <div className="flex gap-1">
                           <button
                             disabled={alreadyAssigned || asignandoProfesor}
-                            className={`ml-2 rounded px-2 py-1 text-xs font-bold text-white transition-all ${alreadyAssigned ? 'bg-gray-100 dark:bg-navy-800 text-gray-400' : 'bg-sky-500 hover:bg-sky-600 shadow-sm shadow-sky-500/20'}`}
-                            onClick={function () {
-                              if (!asignatura) return;
-                              var asigId = asignatura.id;
-                              setAsignandoProfesor(true);
-                              asignaturasApi.addProfesor(asigId, p.id)
-                                .then(function () {
-                                  setProfesorSearch('');
-                                  setProfesorResults([]);
-                                  asignaturasApi.getById(asigId).then(function (r) { setAsignatura(r.data); });
-                                })
-                                .finally(function () { setAsignandoProfesor(false); });
-                            }}
+                            className={`ml-2 rounded bg-indigo-600 px-2 py-1 text-xs text-white hover:bg-indigo-700 disabled:bg-gray-300`}
+                            onClick={function () { handleAsignarProfesor(p); }}
                           >{alreadyAssigned ? 'Asignado' : 'Asignar'}</button>
                           {alreadyAssigned && (
                             <button
                               disabled={asignandoProfesor}
-                              className="ml-2 rounded px-2 py-1 text-xs font-bold text-white bg-red-500 hover:bg-red-600 shadow-sm shadow-red-500/20 transition-all"
-                              onClick={function () {
-                                if (!asignatura) return;
-                                var asigId = asignatura.id;
-                                setAsignandoProfesor(true);
-                                asignaturasApi.removeProfesor(asigId, p.id)
-                                  .then(function () {
-                                    setProfesorSearch('');
-                                    setProfesorResults([]);
-                                    asignaturasApi.getById(asigId).then(function (r) { setAsignatura(r.data); });
-                                  })
-                                  .finally(function () { setAsignandoProfesor(false); });
-                              }}
+                              className="ml-2 rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700 disabled:bg-gray-300"
+                              onClick={function () { handleQuitarProfesor(p); }}
                             >Quitar</button>
                           )}
                         </div>
@@ -1231,7 +1264,15 @@ export default function AsignaturaDetailPage() {
                   <input type="number" value={tareaForm.puntuacionMaxima} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { puntuacionMaxima: Number(e.target.value) })); }} min={0} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
                 </div>
               </div>
-              <button type="submit" className="w-full md:w-auto rounded-xl bg-sky-500 px-8 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Crear tarea</button>
+
+              {tareaForm.tipoTarea === 'EVALUACION' && (
+                <EvaluationConfigPanel 
+                  config={tareaForm.evaluationConfig}
+                  onChange={(newConfig) => setTareaForm({ ...tareaForm, evaluationConfig: newConfig })}
+                />
+              )}
+
+              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Crear tarea</button>
             </form>
           )}
           {tareas.length === 0 ? (

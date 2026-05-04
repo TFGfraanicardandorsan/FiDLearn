@@ -19,8 +19,13 @@ import MensajesPage from './pages/MensajesPage';
 import CalificacionesGlobalPage from './pages/CalificacionesGlobalPage';
 import LogrosPage from './pages/LogrosPage';
 import ChatPage from './pages/ChatPage';
+import { QuestionBanksPage } from './pages/QuestionBanksPage';
+import { QuestionBankDetailPage } from './pages/QuestionBankDetailPage';
 import { SalasPage } from './pages/SalasPage';
 import AnunciosPage from './pages/AnunciosPage';
+import ProfileSettingsPage from './pages/ProfileSettingsPage';
+import FidquestPage from './pages/FidquestPage';
+
 
 export default function App() {
   return (
@@ -50,11 +55,15 @@ export default function App() {
             <Route path="chat" element={<ChatPage />} />
             <Route path="calificaciones" element={<CalificacionesGlobalPage />} />
             <Route path="logros" element={<LogrosPage />} />
+            <Route path="perfil" element={<ProfileSettingsPage />} />
             <Route path="usuarios" element={<UsuariosPage />} />
             <Route path="grados" element={<GradosPage />} />
             <Route path="clases" element={<ClasesPage />} />
             <Route path="valoraciones" element={<ValoracionesPage />} />
             <Route path="materiales" element={<MaterialesPage />} />
+            <Route path="fidquest" element={<FidquestPage />} />
+            <Route path="banks" element={<QuestionBanksPage />} />
+            <Route path="banks/:id" element={<QuestionBankDetailPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -28,4 +28,5 @@ public class TareaDTO {
     private Long creadorId;
     private String creadorNombre;
     private int totalEntregas;
+    private EvaluationConfigDTO evaluationConfig;
 }

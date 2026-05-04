@@ -34,8 +34,12 @@ public class Mensaje {
     private Persona remitente;
 
     @ManyToOne
-    @JoinColumn(name = "destinatario_id", nullable = false)
+    @JoinColumn(name = "destinatario_id", nullable = true)
     private Persona destinatario;
+
+    @ManyToOne
+    @JoinColumn(name = "chat_grupo_id", nullable = true)
+    private ChatGrupo chatGrupo;
 
     @ManyToOne
     @JoinColumn(name = "asignatura_id")

@@ -178,10 +178,12 @@ export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
     setScriptState('loading');
 
     return () => {
-      script.removeEventListener('load', handleLoad);
-      script.removeEventListener('error', handleError);
-      if (script.parentElement) {
-        document.body.removeChild(script);
+      if (script) {
+        script.removeEventListener('load', handleLoad);
+        script.removeEventListener('error', handleError);
+        if (script.parentElement) {
+          document.body.removeChild(script);
+        }
       }
     };
   }, []);

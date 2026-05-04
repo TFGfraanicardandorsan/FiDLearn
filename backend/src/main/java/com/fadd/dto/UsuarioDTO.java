@@ -17,6 +17,7 @@ public class UsuarioDTO {
     private String role;
     private Double puntuacion;
     private String avatar;
+    private boolean easyReadingMode;
 
     // grado universitario (si aplica)
     private Long gradoId;

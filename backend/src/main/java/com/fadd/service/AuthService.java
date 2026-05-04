@@ -5,6 +5,7 @@ import com.fadd.models.Usuarios;
 import com.fadd.dto.AuthResponse;
 import com.fadd.dto.LoginRequest;
 import com.fadd.dto.RegisterRequest;
+import com.fadd.repository.PersonaRepository;
 import com.fadd.repository.UsuarioRepository;
 import com.fadd.security.JwtUtil;
 import com.fadd.security.InputSanitizer;
@@ -27,16 +28,18 @@ public class AuthService {
     private static final int LOCKOUT_WINDOW_MINUTES = 15;
 
     private final UsuarioRepository usuarioRepository;
+        private final PersonaRepository personaRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
     private final PasswordPolicyValidator passwordPolicyValidator;
     private final AuditService auditService;
 
-    public AuthService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
+        public AuthService(UsuarioRepository usuarioRepository, PersonaRepository personaRepository, PasswordEncoder passwordEncoder,
                        JwtUtil jwtUtil, AuthenticationManager authenticationManager,
                        PasswordPolicyValidator passwordPolicyValidator, AuditService auditService) {
         this.usuarioRepository = usuarioRepository;
+                this.personaRepository = personaRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
         this.authenticationManager = authenticationManager;
@@ -67,7 +70,7 @@ public class AuthService {
         persona.setEnabled(true);
         persona.setRole(Usuarios.Role.ROLE_ESTUDIANTE);
 
-        usuarioRepository.save(persona);
+        Persona saved = personaRepository.save(persona);
 
         auditService.logSuccess(request.getUsername(), "REGISTER",
                 "Nuevo usuario registrado", null);
@@ -76,7 +79,7 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
 
         String token = jwtUtil.generateToken((UserDetails) auth.getPrincipal());
-        return new AuthResponse(token, request.getUsername(), Usuarios.Role.ROLE_ESTUDIANTE.name());
+                return new AuthResponse(token, request.getUsername(), Usuarios.Role.ROLE_ESTUDIANTE.name(), saved.isEasyReadingMode());
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -103,9 +106,12 @@ public class AuthService {
                     .map(Object::toString)
                     .orElse("ROLE_ESTUDIANTE");
 
+            Persona persona = personaRepository.findByUsername(userDetails.getUsername())
+                    .orElseThrow(() -> new IllegalStateException("Usuario autenticado no encontrado"));
+
             auditService.logSuccess(request.getUsername(), "LOGIN", "Login exitoso", null);
 
-            return new AuthResponse(token, userDetails.getUsername(), role);
+            return new AuthResponse(token, userDetails.getUsername(), role, persona.isEasyReadingMode());
         } catch (BadCredentialsException ex) {
             auditService.logFailure(request.getUsername(), "LOGIN",
                     "Credenciales incorrectas (intento " + (recentFailures + 1) + "/" + MAX_FAILED_ATTEMPTS + ")", null);

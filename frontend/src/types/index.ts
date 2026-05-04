@@ -17,6 +17,98 @@ export interface AuthResponse {
   token: string;
   username: string;
   role: string;
+  easyReadingMode: boolean;
+}
+
+// ===== FiDQuest =====
+export type EstadoProcesamientoDocumentoFidquest = 'SUBIDO' | 'PROCESANDO' | 'LISTO' | 'FALLIDO';
+export type EstadoIndexacionFidquest = 'PENDIENTE' | 'INDEXANDO' | 'INDEXADO' | 'INDEXADO_CON_ERRORES' | 'FALLIDO';
+export type EstadoPartidaFidquest = 'CREADA' | 'JUGANDO' | 'COMPLETADA' | 'FALLADA' | 'PLANTADA';
+export type TipoComodinFidquest = 'CINCUENTA_POR_CIENTO' | 'REVELAR_CORRECTA' | 'PORCENTAJES';
+
+export interface FidquestQuestionOptionView {
+  etiqueta: string;
+  texto: string;
+}
+
+export interface FidquestQuestionView {
+  pregunta: string;
+  opciones: FidquestQuestionOptionView[];
+  explicacion?: string | null;
+}
+
+export interface FidquestDocumentoIngestaResponse {
+  documentoId: number;
+  nombreOriginal: string;
+  numeroPaginas: number;
+  chunksGenerados: number;
+  estadoProcesamiento: EstadoProcesamientoDocumentoFidquest;
+  estadoIndexacion: EstadoIndexacionFidquest;
+  duplicado: boolean;
+}
+
+export interface CrearCuestionarioFidquestRequest {
+  documentoId: number;
+  titulo?: string;
+  totalPreguntasObjetivo?: number;
+}
+
+export interface CuestionarioFidquestView {
+  id: number;
+  documentoId: number;
+  titulo: string;
+  totalPreguntasObjetivo: number;
+  totalPreguntasGeneradas: number;
+  activo: boolean;
+  fechaGeneracion: string;
+}
+
+export interface FidquestDocumentoStatusView {
+  documentoId: number;
+  nombreOriginal: string;
+  estadoProcesamiento: EstadoProcesamientoDocumentoFidquest;
+  estadoIndexacion: EstadoIndexacionFidquest;
+  chunksGenerados: number;
+  cuestionariosActivos: number;
+  cuestionarioActivoId: number | null;
+  cuestionarioActivoTitulo: string | null;
+  fechaSubida: string;
+  fechaProcesado: string | null;
+}
+
+export interface PartidaFidquestView {
+  partidaId: number;
+  cuestionarioId: number;
+  documentoId: number;
+  asignaturaId: number | null;
+  estado: EstadoPartidaFidquest;
+  nivelActual: number;
+  preguntaActualNumero: number;
+  puntosAcumulados: number;
+  puntosFinales: number;
+  multiplicadorActual: number;
+  totalPreguntas: number;
+  preguntasRestantes: number;
+  preguntaActual: FidquestQuestionView | null;
+  fechaInicio: string;
+  fechaFin: string | null;
+  comodinesUsados: number;
+  comodinesUsadosTipos: TipoComodinFidquest[];
+}
+
+export interface RespuestaPartidaFidquestView {
+  partida: PartidaFidquestView;
+  correcta: boolean;
+  puntosOtorgados: number | null;
+  tiempoRespuestaMs: number | null;
+  explicacion: string | null;
+  siguientePregunta: FidquestQuestionView | null;
+}
+
+export interface ComodinPartidaFidquestView {
+  partida: PartidaFidquestView;
+  tipo: TipoComodinFidquest;
+  efecto: Record<string, unknown>;
 }
 
 // ===== Entities =====
@@ -30,6 +122,7 @@ export interface Usuario {
   role: string;
   puntuacion: number;
   avatar: string | null;
+  easyReadingMode: boolean;
   gradoId?: number;
   gradoNombre?: string;
 }
@@ -319,10 +412,35 @@ export interface Mensaje {
   leido: boolean;
   remitenteId: number;
   remitenteNombre: string;
-  destinatarioId: number;
-  destinatarioNombre: string;
+  destinatarioId?: number;
+  destinatarioNombre?: string;
   asignaturaId: number | null;
   asignaturaNombre: string | null;
+  chatGrupoId?: number;
+  chatGrupoNombre?: string;
+}
+
+export interface UsuarioGrupoDTO {
+  id: number;
+  nombreCompleto: string;
+  avatar: string | null;
+}
+
+export interface ChatGrupo {
+  id: number;
+  nombre: string;
+  asignaturaId: number;
+  asignaturaNombre: string;
+  creadorId: number;
+  creadorNombre: string;
+  fechaCreacion: string;
+  miembros: UsuarioGrupoDTO[];
+}
+
+export interface CreateChatGrupo {
+  nombre: string;
+  asignaturaId: number;
+  miembroIds: number[];
 }
 
 // ===== Notificacion =====
@@ -399,6 +517,7 @@ export interface Logro {
   asignaturaId?: number;
   asignaturaNombre?: string;
   obtenido: boolean;
+  fechaObtenido?: string | null;
 }
 // ======== Salas =======
 
