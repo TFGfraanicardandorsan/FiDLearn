@@ -24,7 +24,7 @@ export default function RegisterPage() {
   const update = (field: string, value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
-  const inputClass = "w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors";
+  const inputClass = "w-full rounded-lg border border-gray-300 dark:border-navy-700 bg-white dark:bg-navy-900 px-3 py-2 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors";
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -48,11 +48,11 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-500 to-purple-600 dark:from-gray-900 dark:to-gray-800 px-4 py-8 transition-colors">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-navy-900 to-sky-600 dark:from-black dark:to-navy-950 px-4 py-8 transition-colors">
       {/* Dark mode toggle */}
       <button
         onClick={toggle}
-        className="fixed top-4 right-4 rounded-full bg-white/20 dark:bg-gray-700/50 p-2.5 text-white backdrop-blur-sm hover:bg-white/30 dark:hover:bg-gray-600/50 transition"
+        className="fixed top-4 right-4 rounded-full bg-white/20 dark:bg-navy-900/50 p-2.5 text-white backdrop-blur-sm hover:bg-white/30 dark:hover:bg-navy-800/50 transition"
         title={dark ? 'Modo claro' : 'Modo oscuro'}
       >
         {dark ? (
@@ -66,9 +66,11 @@ export default function RegisterPage() {
         )}
       </button>
 
-      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-gray-800 p-8 shadow-xl transition-colors">
+      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-xl transition-colors">
         <div className="mb-6 text-center">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">🎓 FiDLearn</h1>
+          <div className="flex justify-center mb-6">
+            <img src="/logo.png" alt="FiDLearn" className="h-24 w-auto object-contain" />
+          </div>
           <p className="mt-2 text-gray-500 dark:text-gray-400">Aula Virtual — Crea tu cuenta</p>
         </div>
 
@@ -81,7 +83,7 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre</label>
+              <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Nombre</label>
               <input
                 type="text"
                 value={form.nombre}
@@ -91,7 +93,7 @@ export default function RegisterPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Apellido</label>
+              <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Apellido</label>
               <input
                 type="text"
                 value={form.apellido}
@@ -103,7 +105,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
+            <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Email</label>
             <input
               type="email"
               value={form.email}
@@ -114,7 +116,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Teléfono</label>
+            <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Teléfono</label>
             <input
               type="tel"
               value={form.telefono}
@@ -124,7 +126,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Usuario</label>
+            <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Usuario</label>
             <input
               type="text"
               value={form.username}
@@ -135,7 +137,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Contraseña</label>
+            <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Contraseña</label>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -148,7 +150,7 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-navy-700 dark:hover:text-gray-300"
                 tabIndex={-1}
               >
                 {showPassword ? (
@@ -167,7 +169,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Confirmar contraseña</label>
+            <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Confirmar contraseña</label>
             <div className="relative">
               <input
                 type={showConfirmPassword ? 'text' : 'password'}
@@ -179,7 +181,7 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-navy-700 dark:hover:text-gray-300"
                 tabIndex={-1}
               >
                 {showConfirmPassword ? (
@@ -199,7 +201,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-indigo-600 py-2.5 font-medium text-white hover:bg-indigo-700 disabled:opacity-50 transition"
+            className="w-full rounded-lg bg-sky-500 py-2.5 font-medium text-white hover:bg-sky-600 disabled:opacity-50 transition shadow-sm"
           >
             {loading ? 'Registrando...' : 'Registrarse'}
           </button>
@@ -207,7 +209,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
           ¿Ya tienes cuenta?{' '}
-          <Link to="/login" className="font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500">
+          <Link to="/login" className="font-medium text-sky-600 dark:text-sky-400 hover:text-sky-500">
             Inicia sesión
           </Link>
         </p>

@@ -5,9 +5,7 @@ import com.fadd.models.EvaluationConfig;
 import com.fadd.models.Question;
 import com.fadd.models.Tarea;
 import com.fadd.repository.TareaRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.util.*;
 
 @Service
@@ -15,7 +13,6 @@ public class TareaEvaluationService {
 
     private final TareaRepository tareaRepository;
 
-    @Autowired
     public TareaEvaluationService(TareaRepository tareaRepository) {
         this.tareaRepository = tareaRepository;
     }

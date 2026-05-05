@@ -14,9 +14,6 @@ import com.fadd.repository.SalasRepository;
 import com.fadd.repository.SalasTokenRepository;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,7 +28,6 @@ import java.util.UUID;
 @Service
 public class SalasTokenService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(SalasTokenService.class);
 
     private final SalasRepository salasRepository;
     private final PersonaRepository personaRepository;

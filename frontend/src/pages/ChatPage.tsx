@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import EmojiPicker from 'emoji-picker-react';
+import EmojiPicker, { Theme } from 'emoji-picker-react';
 // import { useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { mensajesApi, usuariosApi, chatGruposApi } from '../api/endpoints';
@@ -13,9 +13,6 @@ import Stomp from 'stompjs';
  * Usa WebSocket (STOMP sobre SockJS) para mensajería instantánea
  */
 export default function ChatPage() {
-  // Insertar emoji en la posición del cursor
-  var auth = useAuth();
-  var user = auth.user;
 
   // --- State ---
   var meState = useState(null as Usuario | null);
@@ -25,8 +22,7 @@ export default function ChatPage() {
 
   // Emoji picker state
   var [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  var [emojiPickerPosition, setEmojiPickerPosition] = useState({ x: 0, y: 0 });
-  var [emojiFavorites, setEmojiFavorites] = useState([] as string[]);
+  var [emojiFavorites] = useState([] as string[]);
   var [emojiRecents, setEmojiRecents] = useState([] as string[]);
   var textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -253,7 +249,7 @@ export default function ChatPage() {
     }, function (err: any) {
       console.error('WebSocket connection error:', err);
       // Fallback: use polling
-      startPolling(meData);
+      startPolling();
     });
   }
 
@@ -535,7 +531,7 @@ export default function ChatPage() {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-center">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent mx-auto mb-4" />
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-sky-500 border-t-transparent mx-auto mb-4" />
           <p className="text-gray-500 dark:text-gray-400">Conectando al chat...</p>
         </div>
       </div>
@@ -550,22 +546,22 @@ export default function ChatPage() {
   );
 
   return (
-    <div className="flex h-[calc(100vh-7rem)] rounded-2xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700">
+    <div className="flex h-[calc(100vh-7rem)] rounded-2xl overflow-hidden shadow-lg border border-gray-200 dark:border-navy-900 transition-colors">
 
       {/* ========== LEFT PANEL: Contacts ========== */}
-      <div className={'flex flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 ' +
+      <div className={'flex flex-col bg-white dark:bg-navy-950 border-r border-gray-200 dark:border-navy-900 ' +
         (showMobileContacts ? 'w-full lg:w-96' : 'hidden lg:flex lg:w-96')}>
 
         {/* Header */}
-        <div className="px-4 py-3 bg-gray-50 dark:bg-gray-900 flex items-center gap-3">
-          <div className={'w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm ' + (me ? getAvatarColor(me.role) : 'bg-gray-500')}>
+        <div className="px-4 py-3 bg-gray-50 dark:bg-navy-900/50 flex items-center gap-3">
+          <div className={'w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-inner ' + (me ? getAvatarColor(me.role) : 'bg-gray-500')}>
             {me ? getInitials(me.nombre, me.apellido) : '?'}
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-gray-900 dark:text-white text-sm truncate">
+            <h3 className="font-bold text-navy-900 dark:text-white text-sm truncate">
               {me ? me.nombre + ' ' + me.apellido : 'Chat'}
             </h3>
-            <p className="text-xs text-green-500">En línea</p>
+            <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">En línea</p>
           </div>
           <button
             onClick={function () { setShowCreateGroup(true); }}
@@ -580,8 +576,8 @@ export default function ChatPage() {
         </div>
 
         {/* Search box */}
-        <div className="px-3 py-2 bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
-          <div className="flex items-center bg-gray-100 dark:bg-gray-700 rounded-lg px-3 py-2">
+        <div className="px-3 py-2 bg-white dark:bg-navy-950 border-b border-gray-100 dark:border-navy-900">
+          <div className="flex items-center bg-gray-100 dark:bg-navy-900 rounded-lg px-3 py-2 border border-transparent focus-within:border-sky-500 transition-all">
             <svg className="w-4 h-4 text-gray-400 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
@@ -590,38 +586,38 @@ export default function ChatPage() {
               placeholder="Buscar o iniciar un nuevo chat"
               value={searchText}
               onChange={function (e) { handleSearch(e.target.value); }}
-              className="bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 outline-none w-full"
+              className="bg-transparent text-sm text-navy-900 dark:text-white placeholder-gray-400 outline-none w-full"
             />
             {searchText && (
               <button
                 onClick={function () { setSearchText(''); setSearchResults([]); }}
-                className="text-gray-400 hover:text-gray-600 ml-1"
+                className="text-gray-400 hover:text-navy-900 dark:hover:text-white ml-1"
               >✕</button>
             )}
           </div>
         </div>
 
         {searchResults.length > 0 && (
-          <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 max-h-64 overflow-y-auto">
-            <p className="px-4 py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide bg-gray-50 dark:bg-gray-900">Nuevo chat</p>
+          <div className="border-b border-gray-200 dark:border-navy-900 bg-white dark:bg-navy-950 max-h-64 overflow-y-auto">
+            <p className="px-4 py-1.5 text-[10px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-widest bg-gray-50 dark:bg-navy-900/50">Nuevo chat</p>
             {searchResults.map(function (u) {
               return (
                 <div
                   key={'s-' + u.id}
                   onClick={function () { startNewChat(u); }}
-                  className="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+                  className="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-navy-900 transition"
                 >
                   <div className="relative">
-                    <div className={'w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm ' + getAvatarColor(u.role)}>
+                    <div className={'w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-sm ' + getAvatarColor(u.role)}>
                       {getInitials(u.nombre, u.apellido)}
                     </div>
                     {isOnline(u.id) && (
-                      <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full" />
+                      <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white dark:border-navy-950 rounded-full" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{u.nombre} {u.apellido}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">@{u.username} · {u.role.replace('ROLE_', '')}</p>
+                    <p className="text-sm font-semibold text-navy-900 dark:text-white truncate">{u.nombre} {u.apellido}</p>
+                    <p className="text-[10px] uppercase font-bold text-gray-500 dark:text-gray-400">@{u.username} · {u.role.replace('ROLE_', '')}</p>
                   </div>
                 </div>
               );
@@ -630,11 +626,11 @@ export default function ChatPage() {
         )}
 
         {/* Contact list */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto bg-white dark:bg-navy-950">
           {contacts.length === 0 && !searchText && (
             <div className="flex flex-col items-center justify-center h-full px-6 text-center">
-              <div className="text-5xl mb-3">💬</div>
-              <h4 className="text-gray-900 dark:text-white font-medium mb-1">Inicia una conversación</h4>
+              <div className="text-5xl mb-4 opacity-50">💬</div>
+              <h4 className="text-navy-900 dark:text-white font-bold mb-1">Inicia una conversación</h4>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Busca un usuario arriba para comenzar a chatear
               </p>
@@ -646,10 +642,10 @@ export default function ChatPage() {
               <div
                 key={c.id}
                 onClick={function () { selectContact(c); }}
-                className={'flex items-center gap-3 px-4 py-3 cursor-pointer transition border-b border-gray-50 dark:border-gray-700/50 ' +
+                className={'flex items-center gap-3 px-4 py-3 cursor-pointer transition border-b border-gray-50 dark:border-navy-900/50 ' +
                   (active
-                    ? 'bg-indigo-50 dark:bg-indigo-900/20 border-l-4 border-l-indigo-500'
-                    : 'hover:bg-gray-50 dark:hover:bg-gray-700/30 border-l-4 border-l-transparent')}
+                    ? 'bg-sky-50 dark:bg-sky-900/10 border-l-4 border-l-sky-500'
+                    : 'hover:bg-gray-50 dark:hover:bg-navy-900/30 border-l-4 border-l-transparent')}
               >
                 {/* Avatar with online dot */}
                 <div className="relative flex-shrink-0">
@@ -668,8 +664,8 @@ export default function ChatPage() {
                       {c.name}
                     </h4>
                     {c.lastMessage && (
-                      <span className={'text-xs flex-shrink-0 ml-2 ' +
-                        (c.unread > 0 ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-gray-400 dark:text-gray-500')}>
+                      <span className={'text-[10px] uppercase font-bold flex-shrink-0 ml-2 ' +
+                        (c.unread > 0 ? 'text-sky-600 dark:text-sky-400' : 'text-gray-400 dark:text-gray-500')}>
                         {formatDate(c.lastMessage.fechaEnvio)}
                       </span>
                     )}
@@ -677,14 +673,14 @@ export default function ChatPage() {
                   <div className="flex items-center justify-between mt-0.5">
                     <p className="text-xs text-gray-500 dark:text-gray-400 truncate flex items-center gap-1">
                       {c.lastMessage && me && c.lastMessage.remitenteId === me.id && (
-                        <span className={'flex-shrink-0 ' + (c.lastMessage.leido ? 'text-blue-500' : 'text-gray-400')}>
+                        <span className={'flex-shrink-0 ' + (c.lastMessage.leido ? 'text-sky-500' : 'text-gray-400')}>
                           {c.lastMessage.leido ? '✓✓' : '✓'}
                         </span>
                       )}
                       {c.lastMessage ? c.lastMessage.contenido : 'Sin mensajes aún'}
                     </p>
                     {c.unread > 0 && (
-                      <span className="ml-2 flex-shrink-0 bg-emerald-500 text-white text-xs rounded-full h-5 min-w-[20px] flex items-center justify-center px-1.5 font-bold">
+                      <span className="ml-2 flex-shrink-0 bg-sky-500 text-white text-[10px] rounded-full h-5 min-w-[20px] flex items-center justify-center px-1.5 font-bold shadow-sm">
                         {c.unread}
                       </span>
                     )}
@@ -720,35 +716,37 @@ export default function ChatPage() {
         />
       )}
       {/* ========== RIGHT PANEL: Chat ========== */}
-      <div className={'flex-1 flex flex-col bg-gray-100 dark:bg-gray-900 ' +
+      <div className={'flex-1 flex flex-col bg-gray-100 dark:bg-navy-900/20 ' +
         (showMobileContacts ? 'hidden lg:flex' : 'flex')}>
 
         {!selected ? (
           /* Empty state */
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center px-6">
-              <div className="w-24 h-24 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-12 h-12 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div className="w-24 h-24 rounded-full bg-sky-100 dark:bg-sky-900/10 flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <svg className="w-12 h-12 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">FiDLearn Chat</h3>
-              <p className="text-gray-500 dark:text-gray-400 max-w-sm">
+              <h3 className="text-2xl font-bold text-navy-900 dark:text-white mb-2 font-heading">Chat FiDLearn</h3>
+              <p className="text-gray-500 dark:text-gray-400 max-w-sm font-medium">
                 Envía y recibe mensajes en tiempo real. Selecciona un contacto o busca un usuario para empezar.
               </p>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-4">
-                🔒 Los mensajes están cifrados extremo a extremo
-              </p>
+              <div className="mt-8 flex justify-center gap-4">
+                <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest bg-white dark:bg-navy-900 border border-gray-100 dark:border-navy-800 px-3 py-1.5 rounded-full shadow-sm">
+                  🔒 Cifrado extremo a extremo
+                </span>
+              </div>
             </div>
           </div>
         ) : (
           <>
-            <div className="px-4 py-2.5 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center gap-3 shadow-sm">
+            <div className="px-4 py-3 bg-white dark:bg-navy-950 border-b border-gray-200 dark:border-navy-900 flex items-center gap-3 shadow-sm transition-colors">
               <button
                 onClick={function () { setShowMobileContacts(true); setSelected(null); }}
-                className="lg:hidden p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+                className="lg:hidden p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-navy-900 transition"
               >
-                <svg className="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-5 h-5 text-navy-900 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                 </svg>
               </button>
@@ -765,13 +763,13 @@ export default function ChatPage() {
                 <h4 className="font-semibold text-gray-900 dark:text-white text-sm truncate">
                   {selected.name} {''}
                 </h4>
-                <p className="text-xs">
+                <p className="text-[10px] leading-none mt-1">
                   {showTyping ? (
                     <span className="text-emerald-500 font-medium">escribiendo...</span>
                   ) : (!selected.isGroup && selected.user ? isOnline(selected.user.id) : false) ? (
                     <span className="text-emerald-500">en línea</span>
                   ) : (
-                    <span className="text-gray-400 dark:text-gray-500">desconectado</span>
+                    <span className="text-gray-400 dark:text-gray-500 font-bold uppercase tracking-tighter">desconectado</span>
                   )}
                 </p>
               </div>
@@ -781,10 +779,10 @@ export default function ChatPage() {
               </div>
             </div>
 
-            {/* Messages area - WhatsApp style wallpaper */}
-            <div className="flex-1 overflow-y-auto px-4 py-2"
+            {/* Messages area - Professional pattern */}
+            <div className="flex-1 overflow-y-auto px-4 py-4 bg-gray-50/50 dark:bg-navy-900/10"
               style={{
-                backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%239C92AC\' fill-opacity=\'0.05\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
+                backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%230EA5E9\' fill-opacity=\'0.03\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1\'/%3E%3C/g%3E%3C/svg%3E")',
               }}
             >
               {messages.length === 0 && (
@@ -812,11 +810,11 @@ export default function ChatPage() {
                     {group.messages.map(function (m) {
                       var isMine = me && m.remitenteId === me.id;
                       return (
-                        <div key={m.id} className={'flex mb-1 ' + (isMine ? 'justify-end' : 'justify-start')}>
-                          <div className={'relative max-w-[75%] lg:max-w-[60%] px-3 py-1.5 rounded-lg text-sm shadow-sm ' +
+                        <div key={m.id} className={'flex mb-2 ' + (isMine ? 'justify-end' : 'justify-start')}>
+                          <div className={'relative max-w-[85%] lg:max-w-[70%] px-4 py-2 rounded-2xl text-sm shadow-sm ' +
                             (isMine
-                              ? 'bg-emerald-100 dark:bg-emerald-900/40 text-gray-900 dark:text-white rounded-tr-none'
-                              : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-tl-none')
+                              ? 'bg-sky-500 text-white rounded-br-sm'
+                              : 'bg-white dark:bg-navy-950 text-navy-900 dark:text-white rounded-bl-sm border border-gray-100 dark:border-navy-900')
                           }>
                             {/* Show sender name in group chats */}
                             {selected && selected.isGroup && !isMine && (
@@ -863,19 +861,16 @@ export default function ChatPage() {
             </div>
 
             {/* Input area */}
-            <div className="px-3 py-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-              <div className="flex items-end gap-2">
+            <div className="px-4 py-3 bg-white dark:bg-navy-950 border-t border-gray-200 dark:border-navy-900 transition-colors">
+              <div className="flex items-end gap-3">
                 {/* Emoji button */}
-                <div className="relative">
+                <div className="relative mb-0.5">
                   <button
-                    className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition flex-shrink-0"
+                    className="p-2.5 rounded-full hover:bg-gray-100 dark:hover:bg-navy-900 transition flex-shrink-0 text-gray-500 dark:text-sky-400"
                     title="Emojis"
                     type="button"
-                    onClick={e => {
+                    onClick={() => {
                       setShowEmojiPicker((v) => !v);
-                      // Ubicación ajustable (arriba del input)
-                      const rect = (e.target as HTMLElement).getBoundingClientRect();
-                      setEmojiPickerPosition({ x: rect.left, y: rect.top - 350 });
                     }}
                   >
                     <svg className="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -885,28 +880,28 @@ export default function ChatPage() {
                   {showEmojiPicker && (
                     <div
                       id="emoji-picker-popup"
-                      className="animate-fade-in absolute z-50 shadow-lg rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800"
-                      style={{ left: 0, bottom: '60px', width: 320, maxHeight: 350, overflow: 'auto' }}
+                      className="animate-fade-in absolute z-50 shadow-2xl rounded-2xl border border-gray-200 dark:border-navy-800 bg-white dark:bg-navy-950 overflow-hidden"
+                      style={{ left: 0, bottom: '70px', width: 320, maxHeight: 400 }}
                     >
                       {/* Favoritos y recientes */}
                       {(emojiFavorites.length > 0 || emojiRecents.length > 0) && (
-                        <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700 flex gap-2">
+                        <div className="px-4 py-3 border-b border-gray-100 dark:border-navy-900 flex gap-3 bg-gray-50/50 dark:bg-navy-900/30">
                           {emojiFavorites.length > 0 && (
                             <div>
-                              <div className="text-xs text-gray-500 mb-1">Favoritos</div>
-                              <div className="flex gap-1 flex-wrap">
+                              <div className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-tighter mb-1">Favoritos</div>
+                              <div className="flex gap-2 flex-wrap">
                                 {emojiFavorites.map(e => (
-                                  <button key={e} className="text-lg" onClick={() => handleEmojiInsert(e)}>{e}</button>
+                                  <button key={e} className="text-xl hover:scale-125 transition-transform" onClick={() => handleEmojiInsert(e)}>{e}</button>
                                 ))}
                               </div>
                             </div>
                           )}
                           {emojiRecents.length > 0 && (
                             <div>
-                              <div className="text-xs text-gray-500 mb-1">Recientes</div>
-                              <div className="flex gap-1 flex-wrap">
+                              <div className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-tighter mb-1">Recientes</div>
+                              <div className="flex gap-2 flex-wrap">
                                 {emojiRecents.map(e => (
-                                  <button key={e} className="text-lg" onClick={() => handleEmojiInsert(e)}>{e}</button>
+                                  <button key={e} className="text-xl hover:scale-125 transition-transform" onClick={() => handleEmojiInsert(e)}>{e}</button>
                                 ))}
                               </div>
                             </div>
@@ -914,11 +909,11 @@ export default function ChatPage() {
                         </div>
                       )}
                       <EmojiPicker
-                        theme={(document.body.classList.contains('dark') ? 'dark' : 'light') as any}
+                        theme={document.body.classList.contains('dark') ? Theme.DARK : Theme.LIGHT}
                         onEmojiClick={(emoji: any) => handleEmojiInsert(emoji.emoji)}
                         autoFocusSearch={true}
                         width={320}
-                        height={300}
+                        height={350}
                         lazyLoadEmojis={true}
                         skinTonesDisabled={false}
                         searchDisabled={false}
@@ -929,10 +924,10 @@ export default function ChatPage() {
                 </div>
 
                 {/* Text input */}
-                <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-2xl px-4 py-2 flex items-end">
+                <div className="flex-1 bg-gray-100 dark:bg-navy-900 rounded-2xl px-4 py-2 flex items-end border border-transparent focus-within:border-sky-500 transition-all">
                   <textarea
                     ref={textareaRef}
-                    placeholder="Escribe un mensaje"
+                    placeholder="Escribe un mensaje..."
                     value={inputText}
                     onChange={function (e) {
                       setInputText(e.target.value);
@@ -945,7 +940,7 @@ export default function ChatPage() {
                       }
                     }}
                     rows={1}
-                    className="bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 outline-none w-full resize-none max-h-32"
+                    className="bg-transparent text-sm text-navy-900 dark:text-white placeholder-gray-400 outline-none w-full resize-none max-h-32 mb-1"
                     style={{ minHeight: '20px' }}
                   />
                 </div>
@@ -954,13 +949,13 @@ export default function ChatPage() {
                 <button
                   onClick={sendMessage}
                   disabled={!inputText.trim()}
-                  className={'p-2.5 rounded-full transition flex-shrink-0 ' +
+                  className={'p-2.5 rounded-full transition flex-shrink-0 shadow-sm ' +
                     (inputText.trim()
-                      ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-md'
-                      : 'bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed')}
+                      ? 'bg-sky-500 hover:bg-sky-600 text-white shadow-md'
+                      : 'bg-gray-200 dark:bg-navy-900 text-gray-400 cursor-not-allowed')}
                 >
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                   </svg>
                 </button>
               </div>

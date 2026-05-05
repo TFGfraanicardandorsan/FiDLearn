@@ -1,17 +1,15 @@
 package com.fadd.controller;
 
+import com.fadd.dto.AggregateBanksRequest;
 import com.fadd.dto.QuestionBankDTO;
 import com.fadd.dto.QuestionDTO;
 import com.fadd.models.Question;
 import com.fadd.models.QuestionBank;
 import com.fadd.service.QuestionBankService;
 import com.fadd.service.QuestionService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -21,7 +19,6 @@ public class QuestionBankController {
     private final QuestionService questionService;
     private final QuestionBankService questionBankService;
 
-    @Autowired
     public QuestionBankController(QuestionService questionService, QuestionBankService questionBankService) {
         this.questionService = questionService;
         this.questionBankService = questionBankService;
@@ -40,15 +37,12 @@ public class QuestionBankController {
     }
 
     @PostMapping("/banks/aggregate")
-    public ResponseEntity<QuestionBank> aggregateBanks(@RequestBody Map<String, Object> payload) {
-        String name = (String) payload.get("name");
-        String description = (String) payload.get("description");
-        String topic = (String) payload.get("topic");
-        List<String> bankIdsStr = (List<String>) payload.get("bankIds");
-        
-        List<UUID> bankIds = bankIdsStr.stream().map(UUID::fromString).toList();
-        
-        QuestionBank bank = questionBankService.aggregateBanks(name, description, topic, bankIds);
+    public ResponseEntity<QuestionBank> aggregateBanks(@RequestBody AggregateBanksRequest request) {
+        List<UUID> bankIds = request.getBankIds().stream()
+                .map(UUID::fromString)
+                .toList();
+        QuestionBank bank = questionBankService.aggregateBanks(request.getName(),request.getDescription(),
+                request.getTopic(),bankIds);
         return ResponseEntity.ok(bank);
     }
 

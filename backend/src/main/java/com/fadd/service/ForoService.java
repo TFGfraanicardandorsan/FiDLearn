@@ -10,11 +10,9 @@ import com.fadd.repository.AsignaturaRepository;
 import com.fadd.repository.ForoRespuestaRepository;
 import com.fadd.repository.ForoTemaRepository;
 import com.fadd.repository.PersonaRepository;
-import com.fadd.service.LogroService;
 import com.fadd.security.InputSanitizer;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;

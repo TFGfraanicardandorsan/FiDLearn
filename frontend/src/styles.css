@@ -16,19 +16,28 @@ html {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+html.easy-reading-mode,
+html.easy-reading-mode body,
+html.easy-reading-mode button,
+html.easy-reading-mode input,
+html.easy-reading-mode textarea,
+html.easy-reading-mode select {
+  font-family: 'OpenDyslexicRegular', 'OpenDyslexic', 'Trebuchet MS', sans-serif;
+}
+
 /* Scrollbar styling for dark mode */
 .dark ::-webkit-scrollbar {
   width: 8px;
 }
 .dark ::-webkit-scrollbar-track {
-  background: #1f2937;
+  background: #040d1a; /* navy-950 */
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: #4b5563;
+  background: #0B2545; /* navy-800 */
   border-radius: 4px;
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
+  background: #14365d; /* navy-700 */
 }
 
 /* Grados table styles */
