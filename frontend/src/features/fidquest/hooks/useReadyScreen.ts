@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { GAME_TIPS } from '../components/fidquest/constants/gameTips';
+import { GAME_TIPS } from '../constants/gameTips';
 
 export function useReadyScreen(onStartGame: () => void) {
   const [gameStarted, setGameStarted] = useState(false);

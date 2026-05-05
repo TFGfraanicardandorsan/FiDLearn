@@ -1,13 +1,6 @@
-import type {
-  ComodinPartidaFidquestView,
-  CuestionarioFidquestView,
-  FidquestDocumentoIngestaResponse,
-  FidquestDocumentoStatusView,
-  FidquestQuestionView,
-  PartidaFidquestView,
-  TipoComodinFidquest,
-} from '../../types';
-import type { FeedbackState, QuizStage } from './types';
+import type { ComodinPartidaFidquestView, CuestionarioFidquestView, FidquestDocumentoIngestaResponse,
+  FidquestDocumentoStatusView, FidquestQuestionView, PartidaFidquestView, TipoComodinFidquest } from '../types';
+import type { FeedbackState, QuizStage } from '../types';
 
 interface FidquestGameScreenProps {
   stage: QuizStage;

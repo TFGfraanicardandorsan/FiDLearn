@@ -1,7 +1,7 @@
-import type { CuestionarioFidquestView, FidquestDocumentoIngestaResponse, FidquestDocumentoStatusView } from '../../types';
-import { GAME_TIPS } from './constants/gameTips';
-import { useReadyScreen } from '../../hooks/useReadyScreen';
-import FidquestLoadingTips from './components/FidquestLoadingTips';
+import type { CuestionarioFidquestView, FidquestDocumentoIngestaResponse, FidquestDocumentoStatusView } from '../types';
+import { GAME_TIPS } from '../constants/gameTips';
+import { useReadyScreen } from '../hooks/useReadyScreen';
+import FidquestLoadingTips from '../components/FidquestLoadingTips';
 
 interface FidquestReadyScreenProps {
   statusMessage: string;
@@ -17,7 +17,7 @@ export default function FidquestReadyScreen({ statusMessage, documento,
   documentStatus,questionnaire, onStartGame, starting, canStart }: FidquestReadyScreenProps) {
 
   const { gameStarted, visibleTipIndex, startGame} = useReadyScreen(onStartGame);
-
+  
   if (gameStarted) {
   return <FidquestLoadingTips statusMessage={statusMessage} tip={GAME_TIPS[visibleTipIndex]}/>;
 }

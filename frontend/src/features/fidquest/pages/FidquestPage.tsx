@@ -1,9 +1,9 @@
-import { useAuth } from '../context/AuthContext';
-import FidquestHeader from '../components/fidquest/FidquestHeader';
-import FidquestSetupScreen from '../components/fidquest/FidquestSetupScreen';
-import FidquestPreparingScreen from '../components/fidquest/FidquestPreparingScreen';
-import FidquestReadyScreen from '../components/fidquest/FidquestReadyScreen';
-import FidquestGameScreen from '../components/fidquest/FidquestGameScreen';
+import { useAuth } from '../../auth/context/AuthContext';
+import FidquestHeader from '../components/FidquestHeader';
+import FidquestSetupScreen from '../components/FidquestSetupScreen';
+import FidquestPreparingScreen from '../components/FidquestPreparingScreen';
+import FidquestReadyScreen from '../components/FidquestReadyScreen';
+import FidquestGameScreen from '../components/FidquestGameScreen';
 import useFidquestGame from '../hooks/useFidquestGame';
 
 export default function FidquestPage() {

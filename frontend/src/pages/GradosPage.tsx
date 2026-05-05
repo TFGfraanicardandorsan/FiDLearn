@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { gradosApi, asignaturasApi } from '../api/endpoints';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../features/auth/context/AuthContext';
 import type { Grado, Asignatura } from '../types';
 import GradoModal from '../components/GradoModal';
 import AsignaturaModal from '../components/AsignaturaModal';

@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import EmojiPicker, { Theme } from 'emoji-picker-react';
 // import { useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../features/auth/context/AuthContext';
 import { mensajesApi, usuariosApi, chatGruposApi } from '../api/endpoints';
 import type { Mensaje, Usuario, ChatGrupo } from '../types';
 import CreateChatGrupoModal from '../components/CreateChatGrupoModal';
@@ -254,7 +254,7 @@ export default function ChatPage() {
   }
 
   // --- Fallback polling if WS fails ---
-  function startPolling(_meData: Usuario) {
+  function startPolling(_meData?: Usuario) {
     var interval = setInterval(function () {
       var sel = selectedRef.current;
       if (sel) {

@@ -1,18 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { asignaturasApi } from '../../../api/endpoints';
+import type { Asignatura } from '../../../types';
 import { fidquestApi } from '../api/fidquest';
-import { asignaturasApi } from '../api/endpoints';
 import useQuestionNarration from './useQuestionNarration';
-import type { FeedbackState, QuizStage, DemoSession } from '../components/fidquest/types';
-import type {
-  Asignatura,
-  ComodinPartidaFidquestView,
-  CuestionarioFidquestView,
-  FidquestDocumentoIngestaResponse,
-  FidquestDocumentoStatusView,
-  FidquestQuestionView,
-  PartidaFidquestView,
-  TipoComodinFidquest,
-} from '../types';
+import type { FeedbackState, QuizStage, DemoSession, ComodinPartidaFidquestView, CuestionarioFidquestView, FidquestDocumentoIngestaResponse,
+  FidquestDocumentoStatusView, FidquestQuestionView, PartidaFidquestView, TipoComodinFidquest } from '../types';
 
 const STORAGE_KEY = 'fidquest';
 const DEFAULT_TOTAL_QUESTIONS = 12;

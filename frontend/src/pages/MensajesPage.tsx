@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../features/auth/context/AuthContext';
 import { mensajesApi, usuariosApi } from '../api/endpoints';
 import type { Mensaje, Usuario } from '../types';
 

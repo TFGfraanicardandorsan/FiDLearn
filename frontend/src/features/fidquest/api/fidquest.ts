@@ -1,14 +1,7 @@
-import api from './client';
-import type {
-  CrearCuestionarioFidquestRequest,
-  CuestionarioFidquestView,
-  FidquestDocumentoIngestaResponse,
-  FidquestDocumentoStatusView,
-  PartidaFidquestView,
-  RespuestaPartidaFidquestView,
-  ComodinPartidaFidquestView,
-  TipoComodinFidquest,
-} from '../types';
+import api from '../../../api/client';
+import type { CrearCuestionarioFidquestRequest, CuestionarioFidquestView, FidquestDocumentoIngestaResponse,
+  FidquestDocumentoStatusView, PartidaFidquestView, RespuestaPartidaFidquestView,
+  ComodinPartidaFidquestView, TipoComodinFidquest } from '../types';
 
 export interface UploadFidquestPdfRequest {
   file: File;

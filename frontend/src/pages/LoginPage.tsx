@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../features/auth/context/AuthContext';
+import { useTheme } from '../shared/context/ThemeContext';
 
 export default function LoginPage() {
   const { login } = useAuth();

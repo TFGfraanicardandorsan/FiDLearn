@@ -1,8 +1,4 @@
-import type {
-  CuestionarioFidquestView,
-  FidquestDocumentoIngestaResponse,
-  FidquestDocumentoStatusView,
-} from '../../types';
+import type { CuestionarioFidquestView, FidquestDocumentoIngestaResponse, FidquestDocumentoStatusView } from '../types';
 
 interface FidquestPreparingScreenProps {
   statusMessage: string;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../features/auth/context/AuthContext';
 import { progresoApi, entregasApi, asignaturasApi } from '../api/endpoints';
 import type { Progreso, Entrega, Asignatura } from '../types';
 
