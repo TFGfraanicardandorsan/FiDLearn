@@ -3,7 +3,6 @@ import { asignaturasApi } from '../../../api/endpoints';
 import { valoracionesApi } from '../api/valoraciones';
 import type { Asignatura } from '../../../types';
 import type { Valoracion } from '../types';
-import type { AxiosResponse } from 'axios';
 
 export type ValoracionFormState = {
   puntuacion: number;
@@ -85,19 +84,6 @@ export default function useValoraciones() {
       .catch(() => alert('Error al eliminar'));
   }
 
-  return {
-    items,
-    loading,
-    showForm,
-    setShowForm,
-    asignaturas,
-    form,
-    setForm,
-    saving,
-    formError,
-    profesores,
-    loadValoraciones,
-    handleCreate,
-    handleDelete,
-  } as const;
+  return { items, loading, showForm, setShowForm,asignaturas,
+    form,setForm,saving,formError,profesores,loadValoraciones,handleCreate,handleDelete } as const;
 }

@@ -1,6 +1,6 @@
 import api from './client';
 import type { LoginRequest, RegisterRequest, AuthResponse, Usuario, Asignatura,Clase,
-  ClaseCreateRequest,Material, Anuncio,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,
+  ClaseCreateRequest,Material,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,
   Carpeta,Mensaje,Notificacion,AsistenciaRecord,Progreso,Rubrica,Logro,Grado,Sala,
   SalaCreateRequest,SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,
   CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,
@@ -164,14 +164,6 @@ export const adminApi = {
   cancelarClase: (id: number) => api.patch<Clase>(`/admin/clases/${id}/cancelar`),
 };
 
-// ===== Anuncios =====
-export const anunciosApi = {
-  getByAsignatura: (asignaturaId: number) => api.get<Anuncio[]>(`/anuncios/asignatura/${asignaturaId}`),
-  getById: (id: number) => api.get<Anuncio>(`/anuncios/${id}`),
-  create: (data: Partial<Anuncio>) => api.post<Anuncio>('/anuncios', data),
-  delete: (id: number) => api.delete(`/anuncios/${id}`),
-  getAllForUser: () => api.get<Anuncio[]>(`/anuncios/mis-anuncios`),
-};
 
 // ===== Tareas =====
 export const tareasApi = {

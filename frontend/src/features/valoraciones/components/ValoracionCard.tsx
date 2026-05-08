@@ -1,5 +1,6 @@
 import type { Valoracion } from '../types';
-import { renderStars, formatDate } from '../utils/utils';
+import { renderStars } from '../utils/utils';
+import { formatDate } from '../../../shared/utils/formatters';
 
 type Props = {
   valoracion: Valoracion;
