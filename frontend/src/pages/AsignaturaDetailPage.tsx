@@ -1,29 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../features/auth/context/AuthContext';
-import {
-  asignaturasApi,
-  anunciosApi,
-  materialesApi,
-  tareasApi,
-  entregasApi,
-  foroApi,
-  valoracionesApi,
-  gruposApi,
-  carpetasApi,
-  clasesApi,
-  usuariosApi,
-  asistenciaApi,
-  progresoApi,
-  rubricasApi,
-  gradosApi,
-  archivosApi,
-  logrosApi,
-  tutoriasApi,
-} from '../api/endpoints';
+import { asignaturasApi, anunciosApi, materialesApi,tareasApi,
+  entregasApi,foroApi,gruposApi,carpetasApi,clasesApi,
+  usuariosApi,asistenciaApi,progresoApi,rubricasApi,gradosApi,archivosApi,
+  logrosApi,tutoriasApi } from '../api/endpoints';
+import { valoracionesApi } from '../features/valoraciones/api/valoraciones';
 import { EvaluationConfigPanel } from '../components/tareas/EvaluationConfigPanel';
-import type { Asignatura, Anuncio, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Valoracion, Grupo, Carpeta, Clase, AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria, Usuario } from '../types';
-
+import type { Asignatura, Anuncio, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, Clase, AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria, Usuario } from '../types';
+import type { Valoracion } from '../features/valoraciones/types';
 type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias' | 'estudiantes';
 
 var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[] = [
@@ -732,7 +717,7 @@ export default function AsignaturaDetailPage() {
     );
   }
 
-  // Helper to render stars
+  // Helper to render stars REVISAR 
   function renderStars(n: number) {
     var stars = [];
     for (var i = 0; i < 5; i++) {

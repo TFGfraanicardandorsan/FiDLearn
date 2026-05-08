@@ -1,42 +1,10 @@
 import api from './client';
-import type {
-  LoginRequest,
-  RegisterRequest,
-  AuthResponse,
-  Usuario,
-  Asignatura,
-  Clase,
-  ClaseCreateRequest,
-  Valoracion,
-  Material,
-  Anuncio,
-  Tarea,
-  Entrega,
-  ForoTema,
-  ForoRespuesta,
-  Grupo,
-  Carpeta,
-  Mensaje,
-  Notificacion,
-  AsistenciaRecord,
-  Progreso,
-  Rubrica,
-  Logro,
-  Grado,
-  Sala,
-  SalaCreateRequest,
-  SalaTokenRequest,
-  SalaTokenResponse,
-  SalaSesionRequest,
-  Incidencia,
-  CreateIncidencia,
-  HorarioTutoria,
-  CreateHorarioTutoria,
-  SolicitudTutoria,
-  CreateSolicitudTutoria,
-  ChatGrupo,
-  CreateChatGrupo,
-} from '../types';
+import type { LoginRequest, RegisterRequest, AuthResponse, Usuario, Asignatura,Clase,
+  ClaseCreateRequest,Material, Anuncio,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,
+  Carpeta,Mensaje,Notificacion,AsistenciaRecord,Progreso,Rubrica,Logro,Grado,Sala,
+  SalaCreateRequest,SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,
+  CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,
+  CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo} from '../types';
 
 
 // ===== Auth =====
@@ -135,16 +103,7 @@ export const clasesApi = {
     api.get(`/clases/pdf/asignatura/${asignaturaId}/completo`, { responseType: 'blob' }),
 };
 
-// ===== Valoraciones (anónimas) =====
-export const valoracionesApi = {
-  getAll: () => api.get<Valoracion[]>('/valoraciones'),
-  getByProfesor: (profesorId: number) => api.get<Valoracion[]>(`/valoraciones/profesor/${profesorId}`),
-  getByAsignatura: (asignaturaId: number) => api.get<Valoracion[]>(`/valoraciones/asignatura/${asignaturaId}`),
-  getByProfesorAndAsignatura: (profesorId: number, asignaturaId: number) => api.get<Valoracion[]>(`/valoraciones/profesor/${profesorId}/asignatura/${asignaturaId}`),
-  getPromedio: (profesorId: number) => api.get<{ promedio: number }>(`/valoraciones/profesor/${profesorId}/promedio`),
-  create: (data: Partial<Valoracion>) => api.post<Valoracion>('/valoraciones', data),
-  delete: (id: number) => api.delete(`/valoraciones/${id}`),
-};
+
 
 // ===== Incidencias =====
 export const incidenciasApi = {
