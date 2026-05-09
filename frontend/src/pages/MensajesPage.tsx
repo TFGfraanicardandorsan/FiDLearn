@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../features/auth/context/AuthContext';
-import { mensajesApi, usuariosApi } from '../api/endpoints';
-import type { Mensaje, Usuario } from '../types';
+import { mensajesApi } from '../api/endpoints';
+import type { Mensaje } from '../types';
+import { usuariosApi } from '../features/auth/api/endpointsApi';
+import type {Usuario} from '../features/auth/types';
 
 export default function MensajesPage() {
   var auth = useAuth();

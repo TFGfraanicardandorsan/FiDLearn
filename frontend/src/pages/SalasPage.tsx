@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { asignaturasApi, salasApi, usuariosApi } from '@/api/endpoints';
-import { Asignatura, Sala, SalaCreateRequest, SalaTokenRequest,SalaTokenResponse,Usuario} from '../types';
+import { asignaturasApi, salasApi } from '@/api/endpoints';
+import { Asignatura, Sala, SalaCreateRequest, SalaTokenRequest,SalaTokenResponse} from '../types';
+import { usuariosApi } from '../features/auth/api/endpointsApi';
+import type {Usuario} from '../features/auth/types';
 
 const JITSI_SCRIPT_URL = 'https://localhost:8443/external_api.js';
 const JITSI_DOMAIN = 'localhost:8443';

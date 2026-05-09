@@ -1,13 +1,13 @@
 import { useEffect, useState, useRef } from 'react';
 import EmojiPicker, { Theme } from 'emoji-picker-react';
-// import { useCallback } from 'react';
 import { useAuth } from '../features/auth/context/AuthContext';
-import { mensajesApi, usuariosApi, chatGruposApi } from '../api/endpoints';
-import type { Mensaje, Usuario, ChatGrupo } from '../types';
+import { mensajesApi, chatGruposApi } from '../api/endpoints';
+import type { Mensaje, ChatGrupo } from '../types';
 import CreateChatGrupoModal from '../components/CreateChatGrupoModal';
 import SockJS from 'sockjs-client';
 import Stomp from 'stompjs';
-
+import { usuariosApi } from '../features/auth/api/endpointsApi';
+import type {Usuario} from '../features/auth/types';
 /**
  * ChatPage — Chat en tiempo real estilo WhatsApp/Telegram
  * Usa WebSocket (STOMP sobre SockJS) para mensajería instantánea

@@ -1,15 +1,18 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../features/auth/context/AuthContext';
-import { asignaturasApi, materialesApi,tareasApi,entregasApi,foroApi,gruposApi,carpetasApi,clasesApi,
-  usuariosApi,asistenciaApi,progresoApi,rubricasApi,gradosApi,archivosApi,logrosApi,tutoriasApi } from '../api/endpoints';
+import { asignaturasApi, materialesApi,tareasApi,entregasApi,foroApi,gruposApi,carpetasApi,clasesApi,asistenciaApi,progresoApi,rubricasApi,
+  gradosApi,archivosApi,logrosApi,tutoriasApi } from '../api/endpoints';
 import { anunciosApi } from '../features/anuncios/api/anuncios';
 import { valoracionesApi } from '../features/valoraciones/api/valoraciones';
 import { EvaluationConfigPanel } from '../components/tareas/EvaluationConfigPanel';
 import type { Asignatura, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, Clase, 
-  AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria, Usuario } from '../types';
+  AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
 import type { Valoracion } from '../features/valoraciones/types';
 import type { Anuncio } from '../features/anuncios/types';
+import { usuariosApi } from '../features/auth/api/endpointsApi';
+import type { Usuario } from '../features/auth/types';
+
 type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias' | 'estudiantes';
 
 var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[] = [

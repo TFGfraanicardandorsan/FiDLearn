@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
-import { asignaturasApi, chatGruposApi, usuariosApi } from '../api/endpoints';
-import type { Asignatura, ChatGrupo, CreateChatGrupo, Usuario } from '../types';
+import { asignaturasApi, chatGruposApi } from '../api/endpoints';
+import type { Asignatura, ChatGrupo, CreateChatGrupo } from '../types';
+import { usuariosApi } from '../features/auth/api/endpointsApi';
+import type {Usuario} from '../features/auth/types';
 
 interface UserInfo {
   id: number;

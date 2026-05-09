@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../features/auth/context/AuthContext';
-import { tareasApi, clasesApi, anunciosApi, asignaturasApi, tutoriasApi } from '../api/endpoints';
-import type { Tarea, Clase, Anuncio, Asignatura } from '../types';
+import { tareasApi, clasesApi, asignaturasApi, tutoriasApi } from '../api/endpoints';
+import type { Tarea, Clase, Asignatura } from '../types';
 import ExportCalendarModal from '../components/ExportCalendarModal';
+import { anunciosApi} from '../features/anuncios/api/anuncios';
+import type { Anuncio } from '../features/anuncios/types';
 
 interface CalendarEvent {
   id: string;

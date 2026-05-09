@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { clasesApi, usuariosApi, asignaturasApi } from '../api/endpoints';
-import type { Clase, Usuario, Asignatura } from '../types';
+import { clasesApi, asignaturasApi } from '../api/endpoints';
+import type { Clase, Asignatura } from '../types';
+import { usuariosApi } from '../features/auth/api/endpointsApi';
+import type {Usuario} from '../features/auth/types';
 
 export default function ClasesPage() {
   const [items, setItems] = useState<Clase[]>([]);

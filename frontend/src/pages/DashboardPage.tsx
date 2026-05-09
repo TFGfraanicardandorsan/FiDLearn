@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../features/auth/context/AuthContext';
-import { asignaturasApi, clasesApi, usuariosApi, materialesApi, tareasApi, anunciosApi, progresoApi } from '../api/endpoints';
-import type { Asignatura, Tarea, Anuncio, Progreso } from '../types';
-
+import { asignaturasApi, clasesApi, materialesApi, tareasApi, progresoApi } from '../api/endpoints';
+import { usuariosApi } from '../features/auth/api/endpointsApi';
+import { anunciosApi} from '../features/anuncios/api/anuncios';
+import type { Asignatura, Tarea, Progreso } from '../types';
+import type { Anuncio } from '../features/anuncios/types';
 interface Stats {
   asignaturas: number;
   usuarios: number;
