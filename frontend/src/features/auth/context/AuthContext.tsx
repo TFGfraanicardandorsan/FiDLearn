@@ -1,12 +1,6 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  type ReactNode,
-} from 'react';
-import { authApi, usuariosApi } from '../../../api/endpoints';
-import type { AuthResponse, LoginRequest, RegisterRequest } from '../../../types';
+import { createContext, useContext, useState, useEffect,type ReactNode } from 'react';
+import { authApi, usuariosApi } from '../api/endpointsApi';
+import type { AuthResponse, LoginRequest, RegisterRequest } from '../types';
 import openDyslexicRegularWoffUrl from 'open-dyslexic/woff/OpenDyslexic-Regular.woff?url';
 
 interface AuthUser {

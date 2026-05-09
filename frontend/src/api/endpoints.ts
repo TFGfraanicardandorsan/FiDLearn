@@ -1,33 +1,9 @@
 import api from './client';
-import type { LoginRequest, RegisterRequest, AuthResponse, Usuario, Asignatura,Clase,
-  ClaseCreateRequest,Material,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,
+import type {Asignatura,Clase,ClaseCreateRequest,Material,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,
   Carpeta,Mensaje,Notificacion,AsistenciaRecord,Progreso,Rubrica,Logro,Grado,Sala,
   SalaCreateRequest,SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,
   CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,
   CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo} from '../types';
-
-
-// ===== Auth =====
-export const authApi = {
-  login: (data: LoginRequest) => api.post<AuthResponse>('/auth/login', data),
-  register: (data: RegisterRequest) => api.post<AuthResponse>('/auth/register', data),
-};
-
-// ===== Usuarios =====
-export const usuariosApi = {
-  getAll: () => api.get<Usuario[]>('/usuarios'),
-  getById: (id: number) => api.get<Usuario>(`/usuarios/${id}`),
-  me: () => api.get<Usuario>('/usuarios/me'),
-  updatePreferences: (data: { easyReadingMode: boolean }) => api.patch<Usuario>('/usuarios/me/preferencias', data),
-  search: (q: string) => api.get<Usuario[]>(`/usuarios/search?q=${q}`),
-  importCsv: (file: File) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    return api.post('/usuarios/import-csv', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-  },
-};
 
 // ===== Grados =====
 export const gradosApi = {
