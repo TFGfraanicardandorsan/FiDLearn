@@ -12,7 +12,7 @@ import FidquestPage from '../features/fidquest/pages/FidquestPage';
 import CalendarioPage from '../features/calendario/pages/CalendarioPage';
 import CalificacionesGlobalPage from '../features/calificaciones/pages/CalificacionesGlobalPage';
 import ProfileSettingsPage from '../features/perfil/pages/ProfileSettingsPage';
-import DashboardPage from '../pages/DashboardPage';
+import DashboardPage from '../features/dashboard/pages/DashboardPage';
 import AsignaturasPage from '../pages/AsignaturasPage';
 import AsignaturaDetailPage from '../pages/AsignaturaDetailPage';
 import GradosPage from '../pages/GradosPage';
