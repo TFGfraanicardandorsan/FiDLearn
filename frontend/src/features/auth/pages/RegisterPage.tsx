@@ -5,17 +5,8 @@ import RegisterForm from '../components/RegisterForm';
 
 export default function RegisterPage() {
   const { dark, toggle } = useTheme();
-  const {
-    form,
-    updateField,
-    showPassword,
-    toggleShowPassword,
-    showConfirmPassword,
-    toggleShowConfirmPassword,
-    error,
-    loading,
-    handleSubmit,
-  } = useRegister();
+  const { form, updateField, showPassword,toggleShowPassword,showConfirmPassword,
+    toggleShowConfirmPassword,error,loading,handleSubmit } = useRegister();
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-navy-900 to-sky-600 dark:from-black dark:to-navy-950 px-4 py-8 transition-colors">

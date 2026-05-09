@@ -1,17 +1,19 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '../features/auth/context/AuthContext';
 import { ThemeProvider } from '../shared/context/ThemeContext';
-import PrivateRoute from '../components/PrivateRoute';
+import PrivateRoute from '../shared/components/PrivateRoute';
 import Layout from '../components/Layout';
-import LoginPage from '../pages/LoginPage';
-import RegisterPage from '../pages/RegisterPage';
+import LoginPage from '../features/auth/pages/LoginPage';
+import RegisterPage from '../features/auth/pages/RegisterPage';
+import UsuariosPage from '../features/auth/pages/UsuariosPage';
+import AnunciosPage from '../features/anuncios/pages/AnunciosPage';
+import ValoracionesPage from '../features/valoraciones/pages/ValoracionesPage';
+import FidquestPage from '../features/fidquest/pages/FidquestPage';
 import DashboardPage from '../pages/DashboardPage';
 import AsignaturasPage from '../pages/AsignaturasPage';
 import AsignaturaDetailPage from '../pages/AsignaturaDetailPage';
-import UsuariosPage from '../pages/UsuariosPage';
 import GradosPage from '../pages/GradosPage';
 import ClasesPage from '../pages/ClasesPage';
-import ValoracionesPage from '../pages/ValoracionesPage';
 import MaterialesPage from '../pages/MaterialesPage';
 import CalendarioPage from '../pages/CalendarioPage';
 import MensajesPage from '../pages/MensajesPage';
@@ -21,9 +23,7 @@ import ChatPage from '../pages/ChatPage';
 import { QuestionBanksPage } from '../pages/QuestionBanksPage';
 import { QuestionBankDetailPage } from '../pages/QuestionBankDetailPage';
 import { SalasPage } from '../pages/SalasPage';
-import AnunciosPage from '../pages/AnunciosPage';
 import ProfileSettingsPage from '../pages/ProfileSettingsPage';
-import FidquestPage from '../features/fidquest/pages/FidquestPage';
 
 
 export default function App() {
