@@ -1,6 +1,6 @@
 import api from './client';
 import type {Asignatura,Clase,ClaseCreateRequest,Material,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,
-  Carpeta,Mensaje,Notificacion,AsistenciaRecord,Progreso,Rubrica,Logro,Grado,Sala,
+  Carpeta,Mensaje,AsistenciaRecord,Progreso,Rubrica,Logro,Grado,Sala,
   SalaCreateRequest,SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,
   CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,
   CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo} from '../types';
@@ -212,15 +212,6 @@ export const mensajesApi = {
 export const chatGruposApi = {
   getMisGrupos: function () { return api.get<ChatGrupo[]>('/chat-grupos'); },
   crearGrupo: function (data: CreateChatGrupo) { return api.post<ChatGrupo>('/chat-grupos', data); },
-};
-
-// ===== Notificaciones =====
-export const notificacionesApi = {
-  getAll: function () { return api.get<Notificacion[]>('/notificaciones'); },
-  getNoLeidas: function () { return api.get<Notificacion[]>('/notificaciones/no-leidas'); },
-  countNoLeidas: function () { return api.get<{ count: number }>('/notificaciones/no-leidas/count'); },
-  marcarLeida: function (id: number) { return api.patch('/notificaciones/' + id + '/leer'); },
-  marcarTodasLeidas: function () { return api.patch('/notificaciones/leer-todas'); },
 };
 
 // ===== Asistencia =====

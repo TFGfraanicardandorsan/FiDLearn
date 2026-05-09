@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '../features/auth/context/AuthContext';
 import { ThemeProvider } from '../shared/context/ThemeContext';
 import PrivateRoute from '../shared/components/PrivateRoute';
-import Layout from '../components/Layout';
+import Layout from '../shared/layouts/Layout';
 import LoginPage from '../features/auth/pages/LoginPage';
 import RegisterPage from '../features/auth/pages/RegisterPage';
 import UsuariosPage from '../features/auth/pages/UsuariosPage';
