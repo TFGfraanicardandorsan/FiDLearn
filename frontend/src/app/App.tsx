@@ -11,6 +11,7 @@ import ValoracionesPage from '../features/valoraciones/pages/ValoracionesPage';
 import FidquestPage from '../features/fidquest/pages/FidquestPage';
 import CalendarioPage from '../features/calendario/pages/CalendarioPage';
 import CalificacionesGlobalPage from '../features/calificaciones/pages/CalificacionesGlobalPage';
+import ProfileSettingsPage from '../features/perfil/pages/ProfileSettingsPage';
 import DashboardPage from '../pages/DashboardPage';
 import AsignaturasPage from '../pages/AsignaturasPage';
 import AsignaturaDetailPage from '../pages/AsignaturaDetailPage';
@@ -23,7 +24,6 @@ import ChatPage from '../pages/ChatPage';
 import { QuestionBanksPage } from '../pages/QuestionBanksPage';
 import { QuestionBankDetailPage } from '../pages/QuestionBankDetailPage';
 import { SalasPage } from '../pages/SalasPage';
-import ProfileSettingsPage from '../pages/ProfileSettingsPage';
 
 
 export default function App() {

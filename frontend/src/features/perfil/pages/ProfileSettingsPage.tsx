@@ -1,37 +1,15 @@
-import { useEffect, useState } from 'react';
-import { useAuth } from '../features/auth/context/AuthContext';
+import { useProfileSettings } from '../hooks/useProfileSettings';
 
 export default function ProfileSettingsPage() {
-  const { user, updateEasyReadingMode } = useAuth();
-  const [enabled, setEnabled] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    setEnabled(user?.easyReadingMode ?? false);
-  }, [user?.easyReadingMode]);
-
-  const handleToggle = async (nextValue: boolean) => {
-    setEnabled(nextValue);
-    setSaving(true);
-    setError('');
-
-    try {
-      await updateEasyReadingMode(nextValue);
-    } catch (err) {
-      setEnabled(user?.easyReadingMode ?? false);
-      setError('No se pudo guardar la preferencia. Inténtalo de nuevo.');
-    } finally {
-      setSaving(false);
-    }
-  };
+  const { user, enabled, saving, error, handleToggle } = useProfileSettings();
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Perfil y accesibilidad</h2>
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-          Ajusta tus preferencias de lectura. Los cambios se guardan en tu cuenta y se aplican en toda la aplicación sin recargar la página.
+          Ajusta tus preferencias de lectura. Los cambios se guardan en tu cuenta y se aplican en toda la aplicación sin
+          recargar la página.
         </p>
       </div>
 
@@ -40,18 +18,21 @@ export default function ProfileSettingsPage() {
           <div>
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Easy Reading Mode</h3>
             <p className="mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-300">
-              Cambia la tipografía global a OpenDyslexic para mejorar la legibilidad. La preferencia se sincroniza con tu perfil para que esté disponible en otros dispositivos.
+              Cambia la tipografía global a OpenDyslexic para mejorar la legibilidad. La preferencia se sincroniza con tu
+              perfil para que esté disponible en otros dispositivos.
             </p>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-3 select-none">
+          <label className="inline-flex cursor-pointer select-none items-center gap-3">
             <span className="text-sm font-medium text-gray-700 dark:text-gray-200">Desactivado</span>
             <span className="relative inline-flex items-center">
               <input
                 type="checkbox"
                 className="peer sr-only"
                 checked={enabled}
-                onChange={(e) => { void handleToggle(e.target.checked); }}
+                onChange={(e) => {
+                  void handleToggle(e.target.checked);
+                }}
                 disabled={saving}
                 aria-describedby="easy-reading-help"
               />
@@ -73,8 +54,12 @@ export default function ProfileSettingsPage() {
         )}
 
         <div className="mt-5 rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600 dark:bg-gray-900/40 dark:text-gray-300">
-          <p><span className="font-medium">Usuario:</span> {user?.username}</p>
-          <p><span className="font-medium">Rol:</span> {user?.role?.replace('ROLE_', '')}</p>
+          <p>
+            <span className="font-medium">Usuario:</span> {user?.username}
+          </p>
+          <p>
+            <span className="font-medium">Rol:</span> {user?.role?.replace('ROLE_', '')}
+          </p>
         </div>
       </section>
     </div>
