@@ -33,7 +33,7 @@ type TareaForm = {
   evaluationConfig: EvaluationConfig;
 };
 
-var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[] = [
+const ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[] = [
   { key: 'info', label: 'Informacion', icon: 'i', roles: null },
   { key: 'anuncios', label: 'Anuncios', icon: '!', roles: null },
   { key: 'materiales', label: 'Materiales', icon: '#', roles: null },
@@ -54,58 +54,34 @@ var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[
 
 export default function AsignaturaDetailPage() {
     // Estado para asignar profesor
-    var profesorSearchState = useState('');
-    var profesorSearch = profesorSearchState[0];
-    var setProfesorSearch = profesorSearchState[1];
-    var profesorResultsState = useState([] as Usuario[]);
-    var profesorResults = profesorResultsState[0];
-    var setProfesorResults = profesorResultsState[1];
-    var asignandoProfesorState = useState(false);
-    var asignandoProfesor = asignandoProfesorState[0];
-    var setAsignandoProfesor = asignandoProfesorState[1];
-  var params = useParams<{ id: string }>();
-  var id = params.id;
-  var navigate = useNavigate();
-  var auth = useAuth();
-  var user = auth.user;
-  var isNew = id === 'new';
+    const [profesorSearch, setProfesorSearch] = useState('');
+    const [profesorResults, setProfesorResults] = useState([] as Usuario[]);
+    const [asignandoProfesor, setAsignandoProfesor] = useState(false);
+  const params = useParams<{ id: string }>();
+  const id = params.id;
+  const navigate = useNavigate();
+  const auth = useAuth();
+  const user = auth.user;
+  const isNew = id === 'new';
 
-  var asignaturaState = useState<Asignatura | null>(null);
-  var asignatura = asignaturaState[0];
-  var setAsignatura = asignaturaState[1];
+  const [asignatura, setAsignatura] = useState<Asignatura | null>(null);
 
-  var tabState = useState<Tab>(isNew ? 'info' : 'anuncios');
-  var tab = tabState[0];
-  var setTab = tabState[1];
+  const [tab, setTab] = useState<Tab>(isNew ? 'info' : 'anuncios');
 
-  var loadingState = useState(!isNew);
-  var loading = loadingState[0];
-  var setLoading = loadingState[1];
+  const [loading, setLoading] = useState(!isNew);
 
-  var errorState = useState('');
-  var error = errorState[0];
-  var setError = errorState[1];
+  const [error, setError] = useState('');
 
-  var formState = useState<Partial<Asignatura>>({ nombre: '', descripcion: '', url: '', aula: '', siglas: '', gradoId: 0 });
-  var form = formState[0];
-  var setForm = formState[1];
+  const [form, setForm] = useState<Partial<Asignatura>>({ nombre: '', descripcion: '', url: '', aula: '', siglas: '', gradoId: 0 });
 
-  var gradosListState = useState<Grado[]>([]);
-  var gradosList = gradosListState[0];
-  var setGradosList = gradosListState[1];
+  const [gradosList, setGradosList] = useState<Grado[]>([]);
 
-  var savingState = useState(false);
-  var saving = savingState[0];
-  var setSaving = savingState[1];
+  const [saving, setSaving] = useState(false);
 
   // Anuncios
-  var anunciosState = useState<Anuncio[]>([]);
-  var anuncios = anunciosState[0];
-  var setAnuncios = anunciosState[1];
-  var showAnuncioFormState = useState(false);
-  var showAnuncioForm = showAnuncioFormState[0];
-  var setShowAnuncioForm = showAnuncioFormState[1];
-  var anuncioFormState = useState({
+  const [anuncios, setAnuncios] = useState<Anuncio[]>([]);
+  const [showAnuncioForm, setShowAnuncioForm] = useState(false);
+  const [anuncioForm, setAnuncioForm] = useState({
     titulo: '',
     contenido: '',
     importante: false,
@@ -114,28 +90,16 @@ export default function AsignaturaDetailPage() {
     grupoId: '',
     esGeneral: false
   });
-  var anuncioForm = anuncioFormState[0];
-  var setAnuncioForm = anuncioFormState[1];
 
   // Materiales
-  var materialesState = useState<Material[]>([]);
-  var materiales = materialesState[0];
-  var setMateriales = materialesState[1];
-  var showMaterialFormState = useState(false);
-  var showMaterialForm = showMaterialFormState[0];
-  var setShowMaterialForm = showMaterialFormState[1];
-  var materialFormState = useState({ titulo: '', descripcion: '', urlRecurso: '', tipo: 'DOCUMENTO' });
-  var materialForm = materialFormState[0];
-  var setMaterialForm = materialFormState[1];
+  const [materiales, setMateriales] = useState<Material[]>([]);
+  const [showMaterialForm, setShowMaterialForm] = useState(false);
+  const [materialForm, setMaterialForm] = useState({ titulo: '', descripcion: '', urlRecurso: '', tipo: 'DOCUMENTO' });
 
   // Tareas
-  var tareasState = useState<Tarea[]>([]);
-  var tareas = tareasState[0];
-  var setTareas = tareasState[1];
-  var showTareaFormState = useState(false);
-  var showTareaForm = showTareaFormState[0];
-  var setShowTareaForm = showTareaFormState[1];
-  var tareaFormState = useState<TareaForm>({ 
+  const [tareas, setTareas] = useState<Tarea[]>([]);
+  const [showTareaForm, setShowTareaForm] = useState(false);
+  const [tareaForm, setTareaForm] = useState<TareaForm>({ 
     titulo: '', 
     descripcion: '', 
     fechaEntrega: '', 
@@ -148,76 +112,36 @@ export default function AsignaturaDetailPage() {
       bankConfigs: []
     }
   });
-  var tareaForm = tareaFormState[0];
-  var setTareaForm = tareaFormState[1];
 
   // Entregas for selected tarea
-  var selectedTareaState = useState<Tarea | null>(null);
-  var selectedTarea = selectedTareaState[0];
-  var setSelectedTarea = selectedTareaState[1];
-  var entregasState = useState<Entrega[]>([]);
-  var entregas = entregasState[0];
-  var setEntregas = entregasState[1];
-  var entregaFormState = useState({ contenido: '', urlAdjunto: '' });
-  var entregaForm = entregaFormState[0];
-  var setEntregaForm = entregaFormState[1];
-  var showEntregaFormState = useState(false);
-  var showEntregaForm = showEntregaFormState[0];
-  var setShowEntregaForm = showEntregaFormState[1];
-  var selectedFileState = useState<File | null>(null);
-  var selectedFile = selectedFileState[0];
-  var setSelectedFile = selectedFileState[1];
+  const [selectedTarea, setSelectedTarea] = useState<Tarea | null>(null);
+  const [entregas, setEntregas] = useState<Entrega[]>([]);
+  const [entregaForm, setEntregaForm] = useState({ contenido: '', urlAdjunto: '' });
+  const [showEntregaForm, setShowEntregaForm] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   // Foro
-  var temasState = useState<ForoTema[]>([]);
-  var temas = temasState[0];
-  var setTemas = temasState[1];
-  var showTemaFormState = useState(false);
-  var showTemaForm = showTemaFormState[0];
-  var setShowTemaForm = showTemaFormState[1];
-  var temaFormState = useState({ titulo: '', contenido: '' });
-  var temaForm = temaFormState[0];
-  var setTemaForm = temaFormState[1];
-  var selectedTemaState = useState<ForoTema | null>(null);
-  var selectedTema = selectedTemaState[0];
-  var setSelectedTema = selectedTemaState[1];
-  var respuestaFormState = useState('');
-  var respuestaForm = respuestaFormState[0];
-  var setRespuestaForm = respuestaFormState[1];
+  const [temas, setTemas] = useState<ForoTema[]>([]);
+  const [showTemaForm, setShowTemaForm] = useState(false);
+  const [temaForm, setTemaForm] = useState({ titulo: '', contenido: '' });
+  const [selectedTema, setSelectedTema] = useState<ForoTema | null>(null);
+  const [respuestaForm, setRespuestaForm] = useState('');
 
   // Calificaciones
-  var misEntregasState = useState<Entrega[]>([]);
-  var misEntregas = misEntregasState[0];
-  var setMisEntregas = misEntregasState[1];
-  var valoracionesState = useState<Valoracion[]>([]);
-  var valoraciones = valoracionesState[0];
-  var setValoraciones = valoracionesState[1];
+  const [misEntregas, setMisEntregas] = useState<Entrega[]>([]);
+  const [valoraciones, setValoraciones] = useState<Valoracion[]>([]);
 
   // Valoracion form (for students)
-  var showValFormState = useState(false);
-  var showValForm = showValFormState[0];
-  var setShowValForm = showValFormState[1];
-  var valFormState = useState({ puntuacion: 5, comentario: '', puntosMejora: '', profesorId: 0 });
-  var valForm = valFormState[0];
-  var setValForm = valFormState[1];
-  var valErrorState = useState('');
-  var valError = valErrorState[0];
-  var setValError = valErrorState[1];
-  var valSavingState = useState(false);
-  var valSaving = valSavingState[0];
-  var setValSaving = valSavingState[1];
-  var isEstudiante = user && user.role === 'ROLE_ESTUDIANTE';
+  const [showValForm, setShowValForm] = useState(false);
+  const [valForm, setValForm] = useState({ puntuacion: 5, comentario: '', puntosMejora: '', profesorId: 0 });
+  const [valError, setValError] = useState('');
+  const [valSaving, setValSaving] = useState(false);
+  const isEstudiante = user && user.role === 'ROLE_ESTUDIANTE';
 
   // Grupos
-  var gruposState = useState<Grupo[]>([]);
-  var grupos = gruposState[0];
-  var setGrupos = gruposState[1];
-  var showGrupoFormState = useState(false);
-  var showGrupoForm = showGrupoFormState[0];
-  var setShowGrupoForm = showGrupoFormState[1];
-  var grupoFormState = useState({ nombre: '', tipo: 'TEORIA', inscribible: true });
-  var grupoForm = grupoFormState[0];
-  var setGrupoForm = grupoFormState[1];
+  const [grupos, setGrupos] = useState<Grupo[]>([]);
+  const [showGrupoForm, setShowGrupoForm] = useState(false);
+  const [grupoForm, setGrupoForm] = useState({ nombre: '', tipo: 'TEORIA', inscribible: true });
 
   // Horarios (clases de esta asignatura)
   var clasesState = useState<Clase[]>([]);

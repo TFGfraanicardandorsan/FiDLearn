@@ -1,6 +1,6 @@
 import api from './client';
-import type { Asignatura,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,AsistenciaRecord,Progreso,Rubrica,Incidencia,
-  CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo } from '../types';
+import type { Asignatura,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,AsistenciaRecord,Progreso,Rubrica,
+  Incidencia,CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,CreateSolicitudTutoria } from '../types';
 
 // ===== Asignaturas =====
 export const asignaturasApi = {
@@ -134,11 +134,6 @@ export const carpetasApi = {
   create: (data: Partial<Carpeta>) => api.post<Carpeta>('/carpetas', data),
   update: (id: number, data: Partial<Carpeta>) => api.put<Carpeta>(`/carpetas/${id}`, data),
   delete: (id: number) => api.delete(`/carpetas/${id}`),
-};
-
-export const chatGruposApi = {
-  getMisGrupos: function () { return api.get<ChatGrupo[]>('/chat-grupos'); },
-  crearGrupo: function (data: CreateChatGrupo) { return api.post<ChatGrupo>('/chat-grupos', data); },
 };
 
 // ===== Asistencia =====

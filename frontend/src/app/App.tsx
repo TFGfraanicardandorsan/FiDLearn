@@ -21,7 +21,7 @@ import MensajesPage from '../features/mensajes/pages/MensajesPage';
 import QuestionBanksPage from '../features/cuestionarios/pages/QuestionBanksPage';
 import QuestionBankDetailPage from '../features/cuestionarios/pages/QuestionBankDetailPage';
 import SalasPage from '../features/salas/pages/SalasPage';
-import ChatPage from '../pages/ChatPage';
+import ChatPage from '../features/chat/pages/ChatPage';
 import AsignaturasPage from '../pages/AsignaturasPage';
 import AsignaturaDetailPage from '../pages/AsignaturaDetailPage';
 

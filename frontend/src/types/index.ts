@@ -179,37 +179,6 @@ export interface ForoRespuesta {
   autorNombre: string;
 }
 
-// ===== API Error =====
-export interface ApiError {
-  timestamp: string;
-  message: string;
-  status: number;
-  errors?: Record<string, string>;
-}
-
-export interface UsuarioGrupoDTO {
-  id: number;
-  nombreCompleto: string;
-  avatar: string | null;
-}
-
-export interface ChatGrupo {
-  id: number;
-  nombre: string;
-  asignaturaId: number;
-  asignaturaNombre: string;
-  creadorId: number;
-  creadorNombre: string;
-  fechaCreacion: string;
-  miembros: UsuarioGrupoDTO[];
-}
-
-export interface CreateChatGrupo {
-  nombre: string;
-  asignaturaId: number;
-  miembroIds: number[];
-}
-
 // ===== Asistencia (Attendance) =====
 export interface AsistenciaRecord {
   id: number;

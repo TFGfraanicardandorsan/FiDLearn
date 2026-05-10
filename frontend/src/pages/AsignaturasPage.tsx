@@ -5,9 +5,9 @@ import { asignaturasApi } from '../api/endpoints';
 import type { Asignatura } from '../types';
 
 export default function AsignaturasPage() {
-  var authCtx = useAuth();
-  var user = authCtx.user;
-  var isAdmin = user && user.role === 'ROLE_ADMIN';
+  const authCtx = useAuth();
+  const user = authCtx.user;
+  const isAdmin = user && user.role === 'ROLE_ADMIN';
   const [items, setItems] = useState<Asignatura[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
