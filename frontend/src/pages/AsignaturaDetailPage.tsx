@@ -1,15 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../features/auth/context/AuthContext';
-import { asignaturasApi, materialesApi,tareasApi,entregasApi,foroApi,gruposApi,carpetasApi,
-  asistenciaApi,progresoApi,rubricasApi,archivosApi,tutoriasApi } from '../api/endpoints';
+import { asignaturasApi,tareasApi,entregasApi,foroApi,gruposApi,carpetasApi,asistenciaApi,progresoApi,
+  rubricasApi,archivosApi,tutoriasApi } from '../api/endpoints';
 import { gradosApi } from '../features/grados/api/grados';
 import { anunciosApi } from '../features/anuncios/api/anuncios';
 import { valoracionesApi } from '../features/valoraciones/api/valoraciones';
 import { EvaluationConfigPanel } from '../components/tareas/EvaluationConfigPanel';
-import type { Asignatura, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, AsistenciaRecord, 
-  Progreso, Rubrica, CriterioRubrica, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
+import type { Asignatura, Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, AsistenciaRecord, Progreso, Rubrica, 
+  CriterioRubrica, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
 import type { Clase } from '../features/clases/types';
+import type { Material } from '../features/materiales/types';
+import { materialesApi } from '../features/materiales/api/materiales';
 import type { Grado } from '../features/grados/types';
 import type { Logro } from '../features/logros/types';
 import { logrosApi } from '../features/logros/api/logros';

@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
-import { asignaturasApi, materialesApi, tareasApi, progresoApi } from '../../../api/endpoints';
+import { asignaturasApi, tareasApi, progresoApi } from '../../../api/endpoints';
+import { materialesApi } from '../../materiales/api/materiales';
 import { clasesApi } from '../../clases/api/clases';
 import { usuariosApi } from '../../auth/api/endpointsApi';
 import { anunciosApi } from '../../anuncios/api/anuncios';
