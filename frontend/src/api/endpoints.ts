@@ -1,7 +1,7 @@
 import api from './client';
-import type { Asignatura,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,Mensaje,AsistenciaRecord,Progreso,Rubrica,Sala,
-  SalaCreateRequest,SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,
-  SolicitudTutoria,CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo } from '../types';
+import type { Asignatura,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,AsistenciaRecord,Progreso,Rubrica,Sala,SalaCreateRequest,
+  SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,
+  CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo } from '../types';
 
 // ===== Asignaturas =====
 export const asignaturasApi = {
@@ -136,17 +136,6 @@ export const carpetasApi = {
   create: (data: Partial<Carpeta>) => api.post<Carpeta>('/carpetas', data),
   update: (id: number, data: Partial<Carpeta>) => api.put<Carpeta>(`/carpetas/${id}`, data),
   delete: (id: number) => api.delete(`/carpetas/${id}`),
-};
-
-// ===== Mensajes =====
-export const mensajesApi = {
-  getAll: function () { return api.get<Mensaje[]>('/mensajes'); },
-  getConversacion: function (userId: number) { return api.get<Mensaje[]>('/mensajes/conversacion/' + userId); },
-  getMensajesGrupo: function (grupoId: number) { return api.get<Mensaje[]>('/mensajes/grupo/' + grupoId); },
-  countNoLeidos: function () { return api.get<{ count: number }>('/mensajes/no-leidos/count'); },
-  enviar: function (data: Partial<Mensaje>) { return api.post<Mensaje>('/mensajes', data); },
-  marcarLeidos: function (userId: number) { return api.patch('/mensajes/conversacion/' + userId + '/leer'); },
-  getOnlineUsers: function () { return api.get<number[]>('/mensajes/online'); },
 };
 
 export const chatGruposApi = {

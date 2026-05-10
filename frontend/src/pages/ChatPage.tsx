@@ -1,7 +1,9 @@
 import { useEffect, useState, useRef } from 'react';
 import EmojiPicker, { Theme } from 'emoji-picker-react';
-import { mensajesApi, chatGruposApi } from '../api/endpoints';
-import type { Mensaje, ChatGrupo } from '../types';
+import { chatGruposApi } from '../api/endpoints';
+import type { ChatGrupo } from '../types';
+import { mensajesApi } from '../features/mensajes/api/mensajes';
+import type { Mensaje } from '../features/mensajes/types';
 import CreateChatGrupoModal from '../components/CreateChatGrupoModal';
 import SockJS from 'sockjs-client';
 import Stomp from 'stompjs';

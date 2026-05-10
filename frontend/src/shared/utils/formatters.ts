@@ -48,3 +48,18 @@ export function formatFullDateTime(dateStr: string): string {
     return dateStr;
   }
 }
+
+/**
+ * Formatea solo la hora: HH:mm (ej: 14:30)
+ */
+export function formatTime(dateStr: string): string {
+  if (!dateStr) return '';
+  try {
+    const d = new Date(dateStr);
+    const hours = String(d.getHours()).padStart(2, '0');
+    const mins = String(d.getMinutes()).padStart(2, '0');
+    return `${hours}:${mins}`;
+  } catch {
+    return dateStr;
+  }
+}
