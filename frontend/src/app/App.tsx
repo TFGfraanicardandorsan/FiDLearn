@@ -18,12 +18,12 @@ import ClasesPage from '../features/clases/pages/ClasesPage';
 import GradosPage from '../features/grados/pages/GradosPage';
 import MaterialesPage from '../features/materiales/pages/MaterialesPage';
 import MensajesPage from '../features/mensajes/pages/MensajesPage';
+import QuestionBanksPage from '../features/cuestionarios/pages/QuestionBanksPage';
+import QuestionBankDetailPage from '../features/cuestionarios/pages/QuestionBankDetailPage';
 import AsignaturasPage from '../pages/AsignaturasPage';
 import AsignaturaDetailPage from '../pages/AsignaturaDetailPage';
 import ChatPage from '../pages/ChatPage';
-import { QuestionBanksPage } from '../pages/QuestionBanksPage';
-import { QuestionBankDetailPage } from '../pages/QuestionBankDetailPage';
-import { SalasPage } from '../pages/SalasPage';
+import SalasPage from '../pages/SalasPage';
 
 
 export default function App() {

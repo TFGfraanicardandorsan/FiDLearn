@@ -21,7 +21,7 @@ declare global {
   }
 }
 
-export function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
+export default function SalasPage({ asignaturaId }: { asignaturaId?: number }) {
   const params = useParams<{ id?: string }>();
   const resolvedParamId = params.id ? Number(params.id) : null;
   const initialAsignaturaId = asignaturaId ?? (Number.isNaN(resolvedParamId ?? NaN) ? null : resolvedParamId);

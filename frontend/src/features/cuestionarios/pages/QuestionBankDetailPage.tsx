@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { fetchBank } from '../api/questionsApi';
-import { QuestionBank, Question } from '../types/questions';
-import { ImportQuestionsModal } from '../components/questions/ImportQuestionsModal';
+import { cuestionariosApi } from '../api/cuestionario';
+import { QuestionBank, Question } from '../types';
+import { ImportQuestionsModal } from '../components/ImportQuestionsModal';
 
-export const QuestionBankDetailPage: React.FC = () => {
+export default function QuestionBankDetailPage() {
     const { id } = useParams<{ id: string }>();
     const [bank, setBank] = useState<QuestionBank | null>(null);
     const [loading, setLoading] = useState(true);
@@ -15,8 +15,8 @@ export const QuestionBankDetailPage: React.FC = () => {
         if (!id) return;
         try {
             setLoading(true);
-            const data = await fetchBank(id);
-            setBank(data);
+            const response = await cuestionariosApi.fetchBank(id);
+            setBank(response.data);
         } catch (error) {
             console.error("Error fetching bank details:", error);
         } finally {

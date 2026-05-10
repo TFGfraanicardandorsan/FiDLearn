@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { fetchBanks, createBank } from '../api/questionsApi';
-import { QuestionBank } from '../types/questions';
+import { useEffect, useState } from 'react';
+import { cuestionariosApi } from '../api/cuestionario';
+import { QuestionBank } from '../types';
 import { Link } from 'react-router-dom';
 
-export const QuestionBanksPage: React.FC = () => {
+export default function QuestionBanksPage() {
     const [banks, setBanks] = useState<QuestionBank[]>([]);
     const [loading, setLoading] = useState(true);
     const [isCreating, setIsCreating] = useState(false);
@@ -12,8 +12,8 @@ export const QuestionBanksPage: React.FC = () => {
     const loadBanks = async () => {
         try {
             setLoading(true);
-            const data = await fetchBanks();
-            setBanks(data || []);
+            const response = await cuestionariosApi.fetchBanks();
+            setBanks(response.data || []);
         } catch (error) {
             console.error("Error fetching banks:", error);
         } finally {
@@ -28,7 +28,7 @@ export const QuestionBanksPage: React.FC = () => {
     const handleCreate = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            await createBank(newBank);
+            await cuestionariosApi.createBank(newBank);
             setIsCreating(false);
             setNewBank({ name: '', description: '', topic: '' });
             loadBanks();
@@ -104,4 +104,4 @@ export const QuestionBanksPage: React.FC = () => {
             )}
         </div>
     );
-};
+}

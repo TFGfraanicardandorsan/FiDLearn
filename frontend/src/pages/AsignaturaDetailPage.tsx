@@ -6,7 +6,7 @@ import { asignaturasApi,tareasApi,entregasApi,foroApi,gruposApi,carpetasApi,asis
 import { gradosApi } from '../features/grados/api/grados';
 import { anunciosApi } from '../features/anuncios/api/anuncios';
 import { valoracionesApi } from '../features/valoraciones/api/valoraciones';
-import { EvaluationConfigPanel } from '../components/tareas/EvaluationConfigPanel';
+import { EvaluationConfigPanel } from '../components/EvaluationConfigPanel';
 import type { Asignatura, Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, AsistenciaRecord, Progreso, Rubrica, 
   CriterioRubrica, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
 import type { Clase } from '../features/clases/types';
@@ -20,8 +20,18 @@ import type { Valoracion } from '../features/valoraciones/types';
 import type { Anuncio } from '../features/anuncios/types';
 import { usuariosApi } from '../features/auth/api/endpointsApi';
 import type { Usuario } from '../features/auth/types';
+import type { EvaluationConfig } from '../features/cuestionarios/types';
 
 type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias' | 'estudiantes';
+
+type TareaForm = {
+  titulo: string;
+  descripcion: string;
+  fechaEntrega: string;
+  puntuacionMaxima: number;
+  tipoTarea: string;
+  evaluationConfig: EvaluationConfig;
+};
 
 var ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[] = [
   { key: 'info', label: 'Informacion', icon: 'i', roles: null },
@@ -125,7 +135,7 @@ export default function AsignaturaDetailPage() {
   var showTareaFormState = useState(false);
   var showTareaForm = showTareaFormState[0];
   var setShowTareaForm = showTareaFormState[1];
-  var tareaFormState = useState({ 
+  var tareaFormState = useState<TareaForm>({ 
     titulo: '', 
     descripcion: '', 
     fechaEntrega: '', 
@@ -136,7 +146,7 @@ export default function AsignaturaDetailPage() {
       useQuestionBank: false,
       randomMode: false,
       bankConfigs: []
-    } as import('../types/questions').EvaluationConfig
+    }
   });
   var tareaForm = tareaFormState[0];
   var setTareaForm = tareaFormState[1];
@@ -506,7 +516,7 @@ export default function AsignaturaDetailPage() {
           fechaEntrega: '', 
           puntuacionMaxima: 10, 
           tipoTarea: 'TAREA',
-          evaluationConfig: { totalQuestions: 10, useQuestionBank: false, randomMode: false, bankConfigs: [] } as import('../types/questions').EvaluationConfig
+          evaluationConfig: { totalQuestions: 10, useQuestionBank: false, randomMode: false, bankConfigs: [] }
         }); 
         loadTareas(); 
       });
@@ -2584,7 +2594,7 @@ export default function AsignaturaDetailPage() {
                 <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Límite de Tiempo por Estudiante (Minutos)</label>
                 <div className="flex items-center gap-4">
                   <input type="number" min="5" max="480" value={horarioForm.duracionMaximaMinutos || ''} onChange={function (e) { setHorarioForm(Object.assign({}, horarioForm, { duracionMaximaMinutos: e.target.value ? Number(e.target.value) : undefined })); }} placeholder="Sin límite temporal" className="flex-1 rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500" />
-                  <p className="text-[10px] text-gray-400 font-medium italic italic">Recomendado: 15-30 min para una atención eficiente</p>
+                  <p className="text-[10px] text-gray-400 font-medium italic">Recomendado: 15-30 min para una atención eficiente</p>
                 </div>
               </div>
 

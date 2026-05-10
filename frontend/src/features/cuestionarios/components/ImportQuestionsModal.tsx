@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { importQuestions } from '../../api/questionsApi';
-import { Question } from '../../types/questions';
+import { cuestionariosApi } from '../api/cuestionario';
+import { Question } from '../types';
 
 interface Props {
     onClose: () => void;
@@ -32,7 +32,7 @@ export const ImportQuestionsModal: React.FC<Props> = ({ onClose, onImportSuccess
         if (!preview) return;
         setIsSubmitting(true);
         try {
-            await importQuestions(preview);
+            await cuestionariosApi.importQuestions(preview);
             onImportSuccess();
         } catch (error) {
             console.error("Error importando:", error);

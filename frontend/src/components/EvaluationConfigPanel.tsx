@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { fetchBanks } from '../../api/questionsApi';
-import { QuestionBank, EvaluationConfig } from '../../types/questions';
+import { cuestionariosApi } from '../features/cuestionarios/api/cuestionario';
+import { QuestionBank, EvaluationConfig } from '../features/cuestionarios/types';
 
+// ESTO VA PARA COMPONENTES SE USA DENTRO DE TAREAS EN ASIGNATURA DETAILS, POR LO TANTO IRA EN TAREAS
 interface Props {
     config: EvaluationConfig;
     onChange: (config: EvaluationConfig) => void;
@@ -11,7 +12,7 @@ export const EvaluationConfigPanel: React.FC<Props> = ({ config, onChange }) => 
     const [availableBanks, setAvailableBanks] = useState<QuestionBank[]>([]);
 
     useEffect(() => {
-        fetchBanks().then(data => setAvailableBanks(data || []));
+        cuestionariosApi.fetchBanks().then(response => setAvailableBanks(response.data || []));
     }, []);
 
     const handleBankSelection = (bankId: string, isSelected: boolean) => {

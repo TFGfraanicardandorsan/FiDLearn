@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Question, QuestionType } from '../../types/questions';
+import { Question, QuestionType } from '../types';
 
 interface Props {
     initialData?: Question;
