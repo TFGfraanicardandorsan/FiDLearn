@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { gradosApi } from '../api/endpoints';
+import { gradosApi } from '../api/grados';
 import type { Grado } from '../types';
 
 export default function GradosPage(): JSX.Element {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { Asignatura, Grado } from '../types';
+import type { Asignatura } from '../types';
+import type { Grado } from '../features/grados/types';
 
 export interface AsignaturaModalProps {
   open: boolean;

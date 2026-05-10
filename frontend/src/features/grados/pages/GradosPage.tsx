@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useAuth } from '../../auth/context/AuthContext';
 import { useGrados } from '../hooks/useGrados';
-import GradoModal from '../../../components/GradoModal';
+import GradoModal from '../components/GradoModal';
 import AsignaturaModal from '../../../components/AsignaturaModal';
-import ImportarCSV from '../../../components/ImportarCSV';
+import ImportarCSV from '../components/ImportarCSV';
 import type { Grado } from '../types';
 import { asignaturasApi } from '../../../api/endpoints';
 

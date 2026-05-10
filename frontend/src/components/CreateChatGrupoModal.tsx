@@ -33,9 +33,6 @@ export default function CreateChatGrupoModal({
     asignaturasApi.getAll().then(res => setAsignaturas(res.data)).catch(() => {});
   }, []);
 
-
-
-
   // Alternative approach: load ALL users and let frontend filter if we have all data.
   const [allUsers, setAllUsers] = useState<Usuario[]>([]);
   useEffect(() => {
