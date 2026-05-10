@@ -16,22 +16,6 @@ export interface Asignatura {
   gradoNombre?: string;
 }
 
-// ===== Material =====
-export interface Material {
-  id: number;
-  titulo: string;
-  descripcion: string;
-  urlRecurso: string;
-  tipo: string;
-  fechaCreacion: string;
-  autorId: number;
-  autorNombre: string;
-  asignaturaId: number | null;
-  asignaturaNombre: string | null;
-  carpetaId: number | null;
-  carpetaNombre: string | null;
-}
-
 // ===== Grupo (Group) =====
 export interface Grupo {
   id: number;

@@ -1,7 +1,7 @@
 import api from './client';
-import type { Asignatura,Material,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,Mensaje,AsistenciaRecord,Progreso,
-  Rubrica,Sala,SalaCreateRequest,SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,CreateIncidencia,
-  HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo } from '../types';
+import type { Asignatura,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,Mensaje,AsistenciaRecord,Progreso,Rubrica,Sala,
+  SalaCreateRequest,SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,
+  SolicitudTutoria,CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo } from '../types';
 
 // ===== Asignaturas =====
 export const asignaturasApi = {
@@ -79,19 +79,6 @@ export const tutoriasApi = {
     api.patch<SolicitudTutoria>(`/tutorias/solicitudes/${id}/confirmar`),
   cancelarSolicitud: (id: number) =>
     api.patch<SolicitudTutoria>(`/tutorias/solicitudes/${id}/cancelar`),
-};
-
-// ===== Materiales =====
-export const materialesApi = {
-  getAll: () => api.get<Material[]>('/materiales'),
-  getById: (id: number) => api.get<Material>(`/materiales/${id}`),
-  getByAutor: (autorId: number) => api.get<Material[]>(`/materiales/autor/${autorId}`),
-  getMisMateriales: () => api.get<Material[]>('/materiales/mis-materiales'),
-  getByAsignatura: (asignaturaId: number) => api.get<Material[]>(`/materiales/asignatura/${asignaturaId}`),
-  search: (q: string) => api.get<Material[]>(`/materiales/search?q=${q}`),
-  create: (data: Partial<Material>) => api.post<Material>('/materiales', data),
-  update: (id: number, data: Partial<Material>) => api.put<Material>(`/materiales/${id}`, data),
-  delete: (id: number) => api.delete(`/materiales/${id}`),
 };
 
 // ===== Tareas =====
