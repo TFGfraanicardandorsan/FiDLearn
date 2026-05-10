@@ -1,8 +1,7 @@
 import api from './client';
 import type {Asignatura,Clase,ClaseCreateRequest,Material,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,
-  Carpeta,Mensaje,AsistenciaRecord,Progreso,Rubrica,Logro,Grado,Sala,
-  SalaCreateRequest,SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,
-  CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,
+  Carpeta,Mensaje,AsistenciaRecord,Progreso,Rubrica,Grado,Sala,SalaCreateRequest,SalaTokenRequest,
+  SalaTokenResponse,SalaSesionRequest,Incidencia,CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,
   CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo} from '../types';
 
 // ===== Grados =====
@@ -235,15 +234,6 @@ export const rubricasApi = {
   getById: function (id: number) { return api.get<Rubrica>('/rubricas/' + id); },
   crear: function (data: Partial<Rubrica>) { return api.post<Rubrica>('/rubricas', data); },
   eliminar: function (id: number) { return api.delete('/rubricas/' + id); },
-};
-
-// ===== Logros =====
-export const logrosApi = {
-  getAll: function () { return api.get<Logro[]>('/logros'); },
-  getMisLogros: function () { return api.get<Logro[]>('/logros/mis-logros'); },
-  getByAsignatura: function (asignaturaId: number) { return api.get<Logro[]>('/logros/asignatura/' + asignaturaId); },
-  getGenerales: function () { return api.get<Logro[]>('/logros/generales'); },
-  crear: function (data: Partial<Logro>) { return api.post<Logro>('/logros', data); },
 };
 
 // ===== Archivos =====

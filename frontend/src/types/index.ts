@@ -333,20 +333,6 @@ export interface CriterioRubrica {
   nivelInsuficiente: string;
 }
 
-// ===== Logro (Achievement) =====
-export interface Logro {
-  id: number;
-  codigo: string;
-  nombre: string;
-  descripcion: string;
-  icono: string;
-  categoria: string;
-  valorObjetivo: number;
-  asignaturaId?: number;
-  asignaturaNombre?: string;
-  obtenido: boolean;
-  fechaObtenido?: string | null;
-}
 // ======== Salas =======
 
 export interface SalaAsignacion {
