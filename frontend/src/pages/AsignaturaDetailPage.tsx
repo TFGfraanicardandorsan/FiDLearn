@@ -6,7 +6,7 @@ import { asignaturasApi,tareasApi,entregasApi,foroApi,gruposApi,carpetasApi,asis
 import { gradosApi } from '../features/grados/api/grados';
 import { anunciosApi } from '../features/anuncios/api/anuncios';
 import { valoracionesApi } from '../features/valoraciones/api/valoraciones';
-import { EvaluationConfigPanel } from '../components/EvaluationConfigPanel';
+import { EvaluationConfigPanel } from '../features/cuestionarios/components/EvaluationConfigPanel';
 import type { Asignatura, Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, AsistenciaRecord, Progreso, Rubrica, 
   CriterioRubrica, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
 import type { Clase } from '../features/clases/types';

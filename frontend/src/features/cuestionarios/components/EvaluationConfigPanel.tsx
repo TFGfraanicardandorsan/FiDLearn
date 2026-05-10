@@ -1,14 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { cuestionariosApi } from '../features/cuestionarios/api/cuestionario';
-import { QuestionBank, EvaluationConfig } from '../features/cuestionarios/types';
+import { useEffect, useState } from 'react';
+import { cuestionariosApi } from '../api/cuestionario';
+import { QuestionBank, EvaluationConfig } from '../types';
 
-// ESTO VA PARA COMPONENTES SE USA DENTRO DE TAREAS EN ASIGNATURA DETAILS, POR LO TANTO IRA EN TAREAS
-interface Props {
+type Props = {
     config: EvaluationConfig;
     onChange: (config: EvaluationConfig) => void;
 }
 
-export const EvaluationConfigPanel: React.FC<Props> = ({ config, onChange }) => {
+export function EvaluationConfigPanel ({ config, onChange } : Props) {
     const [availableBanks, setAvailableBanks] = useState<QuestionBank[]>([]);
 
     useEffect(() => {
