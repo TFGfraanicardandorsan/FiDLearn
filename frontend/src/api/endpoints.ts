@@ -1,8 +1,7 @@
 import api from './client';
-import type {Asignatura,Clase,ClaseCreateRequest,Material,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,
-  Carpeta,Mensaje,AsistenciaRecord,Progreso,Rubrica,Grado,Sala,SalaCreateRequest,SalaTokenRequest,
-  SalaTokenResponse,SalaSesionRequest,Incidencia,CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,
-  CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo} from '../types';
+import type {Asignatura,Material,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,Mensaje,AsistenciaRecord,
+  Progreso,Rubrica,Grado,Sala,SalaCreateRequest,SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,
+  CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo} from '../types';
 
 // ===== Grados =====
 export const gradosApi = {
@@ -64,21 +63,6 @@ export const asignaturasApi = {
     api.delete<Asignatura>(`/asignaturas/${asignaturaId}/desinscribirse`),
 };
 
-// ===== Clases =====
-export const clasesApi = {
-  getAll: () => api.get<Clase[]>('/clases'),
-  getById: (id: number) => api.get<Clase>(`/clases/${id}`),
-  getByAlumno: (username: string) => api.get<Clase[]>(`/clases/alumno/${username}`),
-  getByProfesor: (username: string) => api.get<Clase[]>(`/clases/profesor/${username}`),
-  getByEstado: (estado: string) => api.get<Clase[]>(`/clases/estado/${estado}`),
-  create: (data: ClaseCreateRequest) => api.post<Clase>('/clases', data),
-  descargarHorarioPdf: (asignaturaId: number) =>
-    api.get(`/clases/pdf/asignatura/${asignaturaId}`, { responseType: 'blob' }),
-  descargarHorarioCompletoPdf: (asignaturaId: number) =>
-    api.get(`/clases/pdf/asignatura/${asignaturaId}/completo`, { responseType: 'blob' }),
-};
-
-
 
 // ===== Incidencias =====
 export const incidenciasApi = {
@@ -134,10 +118,6 @@ export const materialesApi = {
   delete: (id: number) => api.delete(`/materiales/${id}`),
 };
 
-// ===== Admin =====
-export const adminApi = {
-  cancelarClase: (id: number) => api.patch<Clase>(`/admin/clases/${id}/cancelar`),
-};
 
 
 // ===== Tareas =====

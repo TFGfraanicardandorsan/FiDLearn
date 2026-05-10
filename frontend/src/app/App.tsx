@@ -14,10 +14,10 @@ import CalificacionesGlobalPage from '../features/calificaciones/pages/Calificac
 import ProfileSettingsPage from '../features/perfil/pages/ProfileSettingsPage';
 import DashboardPage from '../features/dashboard/pages/DashboardPage';
 import LogrosPage from '../features/logros/pages/LogrosPage';
+import ClasesPage from '../features/clases/pages/ClasesPage';
 import AsignaturasPage from '../pages/AsignaturasPage';
 import AsignaturaDetailPage from '../pages/AsignaturaDetailPage';
 import GradosPage from '../pages/GradosPage';
-import ClasesPage from '../pages/ClasesPage';
 import MaterialesPage from '../pages/MaterialesPage';
 import MensajesPage from '../pages/MensajesPage';
 import ChatPage from '../pages/ChatPage';
