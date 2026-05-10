@@ -4,7 +4,7 @@ import { chatGruposApi } from '../api/endpoints';
 import type { ChatGrupo } from '../types';
 import { mensajesApi } from '../features/mensajes/api/mensajes';
 import type { Mensaje } from '../features/mensajes/types';
-import CreateChatGrupoModal from '../components/CreateChatGrupoModal';
+import CreateChatGrupoModal from '../features/chat/components/CreateChatGrupoModal';
 import SockJS from 'sockjs-client';
 import Stomp from 'stompjs';
 import { usuariosApi } from '../features/auth/api/endpointsApi';

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { asignaturasApi, chatGruposApi } from '../api/endpoints';
-import type { Asignatura, ChatGrupo, CreateChatGrupo } from '../types';
-import { usuariosApi } from '../features/auth/api/endpointsApi';
-import type {Usuario} from '../features/auth/types';
+import { asignaturasApi, chatGruposApi } from '../../../api/endpoints';
+import type { Asignatura, ChatGrupo, CreateChatGrupo } from '../../../types';
+import { usuariosApi } from '../../auth/api/endpointsApi';
+import type {Usuario} from '../../auth/types';
 
 interface UserInfo {
   id: number;
@@ -11,10 +11,7 @@ interface UserInfo {
   email: string;
 }
 
-export default function CreateChatGrupoModal({ 
-  onClose, 
-  onSuccess 
-}: { 
+export default function CreateChatGrupoModal({ onClose, onSuccess }: { 
   onClose: () => void;
   onSuccess: (grupo: ChatGrupo) => void;
 }) {
