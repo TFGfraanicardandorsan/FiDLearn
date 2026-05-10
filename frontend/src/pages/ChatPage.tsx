@@ -1,6 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
 import EmojiPicker, { Theme } from 'emoji-picker-react';
-import { useAuth } from '../features/auth/context/AuthContext';
 import { mensajesApi, chatGruposApi } from '../api/endpoints';
 import type { Mensaje, ChatGrupo } from '../types';
 import CreateChatGrupoModal from '../components/CreateChatGrupoModal';

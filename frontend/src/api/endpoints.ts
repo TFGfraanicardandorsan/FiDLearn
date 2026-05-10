@@ -1,31 +1,7 @@
 import api from './client';
-import type {Asignatura,Material,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,Mensaje,AsistenciaRecord,
-  Progreso,Rubrica,Grado,Sala,SalaCreateRequest,SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,
-  CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo} from '../types';
-
-// ===== Grados =====
-export const gradosApi = {
-  getAll: () => api.get<Grado[]>('/grados'),
-  getPage: (page: number, size: number) => api.get<{ items: Grado[]; total: number }>(`/grados?page=${page}&size=${size}`),
-  search: (q: string | undefined, centro: string | undefined, page: number, size: number) => {
-    const qp = q ? `q=${encodeURIComponent(q)}` : '';
-    const cp = centro ? `centro=${encodeURIComponent(centro)}` : '';
-    const params = [qp, cp].filter(Boolean).join('&');
-    return api.get<{ items: Grado[]; total: number }>(`/grados/search?${params}${params ? '&' : ''}page=${page}&size=${size}`);
-  },
-  getCentros: () => api.get<string[]>('/grados/centros'),
-  create: (data: Partial<Grado>) => api.post<Grado>('/grados', data),
-  importCsv: (file: File) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    return api.post<Grado[]>('/grados/import-csv', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-  },
-  addAsignatura: (gradoId: number, asigId: number) => api.post<Grado>(`/grados/${gradoId}/asignaturas/${asigId}`),
-  removeAsignatura: (gradoId: number, asigId: number) => api.delete<Grado>(`/grados/${gradoId}/asignaturas/${asigId}`),
-  createAsignaturaInGrado: (gradoId: number, data: Partial<Asignatura>) => api.post<Grado>(`/grados/${gradoId}/asignaturas`, data),
-};
+import type { Asignatura,Material,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,Mensaje,AsistenciaRecord,Progreso,
+  Rubrica,Sala,SalaCreateRequest,SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,CreateIncidencia,
+  HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo } from '../types';
 
 // ===== Asignaturas =====
 export const asignaturasApi = {
@@ -117,8 +93,6 @@ export const materialesApi = {
   update: (id: number, data: Partial<Material>) => api.put<Material>(`/materiales/${id}`, data),
   delete: (id: number) => api.delete(`/materiales/${id}`),
 };
-
-
 
 // ===== Tareas =====
 export const tareasApi = {

@@ -1,13 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../features/auth/context/AuthContext';
-import { asignaturasApi, materialesApi,tareasApi,entregasApi,foroApi,gruposApi,carpetasApi,clasesApi,asistenciaApi,progresoApi,rubricasApi,
-  gradosApi,archivosApi,logrosApi,tutoriasApi } from '../api/endpoints';
+import { asignaturasApi, materialesApi,tareasApi,entregasApi,foroApi,gruposApi,carpetasApi,
+  asistenciaApi,progresoApi,rubricasApi,gradosApi,archivosApi,tutoriasApi } from '../api/endpoints';
 import { anunciosApi } from '../features/anuncios/api/anuncios';
 import { valoracionesApi } from '../features/valoraciones/api/valoraciones';
 import { EvaluationConfigPanel } from '../components/tareas/EvaluationConfigPanel';
-import type { Asignatura, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, Clase, 
-  AsistenciaRecord, Progreso, Rubrica, CriterioRubrica, Grado, Logro, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
+import type { Asignatura, Material, Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, AsistenciaRecord, 
+  Progreso, Rubrica, CriterioRubrica, Grado, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
+import type { Clase } from '../features/clases/types';
+import type { Logro } from '../features/logros/types';
+import { logrosApi } from '../features/logros/api/logros';
+import { clasesApi } from '../features/clases/api/clases';
 import type { Valoracion } from '../features/valoraciones/types';
 import type { Anuncio } from '../features/anuncios/types';
 import { usuariosApi } from '../features/auth/api/endpointsApi';
