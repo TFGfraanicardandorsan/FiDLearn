@@ -1,7 +1,6 @@
 import api from './client';
-import type { Asignatura,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,AsistenciaRecord,Progreso,Rubrica,Sala,SalaCreateRequest,
-  SalaTokenRequest,SalaTokenResponse,SalaSesionRequest,Incidencia,CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,
-  CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo } from '../types';
+import type { Asignatura,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,AsistenciaRecord,Progreso,Rubrica,Incidencia,
+  CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,CreateSolicitudTutoria,ChatGrupo,CreateChatGrupo } from '../types';
 
 // ===== Asignaturas =====
 export const asignaturasApi = {
@@ -38,7 +37,6 @@ export const asignaturasApi = {
   desinscribirse: (asignaturaId: number) =>
     api.delete<Asignatura>(`/asignaturas/${asignaturaId}/desinscribirse`),
 };
-
 
 // ===== Incidencias =====
 export const incidenciasApi = {
@@ -175,16 +173,4 @@ export const archivosApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
-};
-
-// ===== Salas =====
-export const salasApi = {
-  listarPorAsignatura: (asignaturaId: number) =>
-    api.get<Sala[]>(`/salas/asignaturas/${asignaturaId}`),
-  crear: (data: SalaCreateRequest) => api.post<Sala[]>('/salas', data),
-  generarToken: (data: SalaTokenRequest) => api.post<SalaTokenResponse>('/salas/token', data),
-  marcarIngreso: (data: SalaSesionRequest) =>
-    api.post<void>('/salas/token/join', null, { params: data }),
-  marcarSalida: (data: SalaSesionRequest) =>
-    api.post<void>('/salas/token/leave', null, { params: data }),
 };

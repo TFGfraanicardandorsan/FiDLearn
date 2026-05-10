@@ -20,10 +20,10 @@ import MaterialesPage from '../features/materiales/pages/MaterialesPage';
 import MensajesPage from '../features/mensajes/pages/MensajesPage';
 import QuestionBanksPage from '../features/cuestionarios/pages/QuestionBanksPage';
 import QuestionBankDetailPage from '../features/cuestionarios/pages/QuestionBankDetailPage';
+import SalasPage from '../features/salas/pages/SalasPage';
+import ChatPage from '../pages/ChatPage';
 import AsignaturasPage from '../pages/AsignaturasPage';
 import AsignaturaDetailPage from '../pages/AsignaturaDetailPage';
-import ChatPage from '../pages/ChatPage';
-import SalasPage from '../pages/SalasPage';
 
 
 export default function App() {
