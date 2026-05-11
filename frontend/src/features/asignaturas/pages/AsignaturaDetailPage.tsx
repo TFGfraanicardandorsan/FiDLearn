@@ -1,15 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext';
-import { tareasApi,entregasApi,foroApi,gruposApi,carpetasApi,progresoApi,
-  rubricasApi,archivosApi,tutoriasApi } from '../../../api/endpoints';
+import { entregasApi, foroApi, gruposApi, carpetasApi, progresoApi, rubricasApi, tutoriasApi, tareasApi } from '../../../api/endpoints';
 import { asignaturasApi } from '../api/asignaturas';
 import { gradosApi } from '../../grados/api/grados';
 import { anunciosApi } from '../../anuncios/api/anuncios';
 import { valoracionesApi } from '../../valoraciones/api/valoraciones';
-import { EvaluationConfigPanel } from '../../cuestionarios/components/EvaluationConfigPanel';
-import type { Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, Progreso, Rubrica, 
-  CriterioRubrica, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../../../types';
+import type { Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, Progreso, Rubrica, CriterioRubrica, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../../../types';
 import type { Asignatura } from '../types';
 import type { Clase } from '../../clases/types';
 import type { Material } from '../../materiales/types';
@@ -22,19 +19,10 @@ import type { Valoracion } from '../../valoraciones/types';
 import type { Anuncio } from '../../anuncios/types';
 import { usuariosApi } from '../../auth/api/endpointsApi';
 import type { Usuario } from '../../auth/types';
-import type { EvaluationConfig } from '../../cuestionarios/types';
 import { AsistenciaPanel } from '../modules/asistencia';
+import { TareasPanel } from '../modules/tareas';
 
 type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias' | 'estudiantes';
-
-type TareaForm = {
-  titulo: string;
-  descripcion: string;
-  fechaEntrega: string;
-  puntuacionMaxima: number;
-  tipoTarea: string;
-  evaluationConfig: EvaluationConfig;
-};
 
 const ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[] = [
   { key: 'info', label: 'Informacion', icon: 'i', roles: null },
@@ -56,95 +44,132 @@ const ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null 
 ];
 
 export default function AsignaturaDetailPage() {
-    // Estado para asignar profesor
-    const [profesorSearch, setProfesorSearch] = useState('');
-    const [profesorResults, setProfesorResults] = useState([] as Usuario[]);
-    const [asignandoProfesor, setAsignandoProfesor] = useState(false);
-  const params = useParams<{ id: string }>();
-  const id = params.id;
-  const navigate = useNavigate();
-  const auth = useAuth();
-  const user = auth.user;
-  const isNew = id === 'new';
+  // Estado para asignar profesor
+  var profesorSearchState = useState('');
+  var profesorSearch = profesorSearchState[0];
+  var setProfesorSearch = profesorSearchState[1];
+  var profesorResultsState = useState([] as Usuario[]);
+  var profesorResults = profesorResultsState[0];
+  var setProfesorResults = profesorResultsState[1];
+  var asignandoProfesorState = useState(false);
+  var asignandoProfesor = asignandoProfesorState[0];
+  var setAsignandoProfesor = asignandoProfesorState[1];
 
-  const [asignatura, setAsignatura] = useState<Asignatura | null>(null);
+  var params = useParams<{ id: string }>();
+  var id = params.id;
+  var navigate = useNavigate();
+  var auth = useAuth();
+  var user = auth.user;
+  var isNew = id === 'new';
 
-  const [tab, setTab] = useState<Tab>(isNew ? 'info' : 'anuncios');
+  var asignaturaState = useState<Asignatura | null>(null);
+  var asignatura = asignaturaState[0];
+  var setAsignatura = asignaturaState[1];
 
-  const [loading, setLoading] = useState(!isNew);
+  var tabState = useState<Tab>(isNew ? 'info' : 'anuncios');
+  var tab = tabState[0];
+  var setTab = tabState[1];
 
-  const [error, setError] = useState('');
+  var loadingState = useState(!isNew);
+  var loading = loadingState[0];
+  var setLoading = loadingState[1];
 
-  const [form, setForm] = useState<Partial<Asignatura>>({ nombre: '', descripcion: '', url: '', aula: '', siglas: '', gradoId: 0 });
+  var errorState = useState('');
+  var error = errorState[0];
+  var setError = errorState[1];
 
-  const [gradosList, setGradosList] = useState<Grado[]>([]);
+  var formState = useState<Partial<Asignatura>>({ nombre: '', descripcion: '', url: '', aula: '', siglas: '', gradoId: 0 });
+  var form = formState[0];
+  var setForm = formState[1];
 
-  const [saving, setSaving] = useState(false);
+  var gradosListState = useState<Grado[]>([]);
+  var gradosList = gradosListState[0];
+  var setGradosList = gradosListState[1];
+
+  var savingState = useState(false);
+  var saving = savingState[0];
+  var setSaving = savingState[1];
 
   // Anuncios
-  const [anuncios, setAnuncios] = useState<Anuncio[]>([]);
-  const [showAnuncioForm, setShowAnuncioForm] = useState(false);
-  const [anuncioForm, setAnuncioForm] = useState({
+  var anunciosState = useState<Anuncio[]>([]);
+  var anuncios = anunciosState[0];
+  var setAnuncios = anunciosState[1];
+  var showAnuncioFormState = useState(false);
+  var showAnuncioForm = showAnuncioFormState[0];
+  var setShowAnuncioForm = showAnuncioFormState[1];
+  var anuncioFormState = useState({
     titulo: '',
     contenido: '',
     importante: false,
-    tipoDestino: 'asignatura', // 'general' | 'grado' | 'asignatura' | 'grupo'
+    tipoDestino: 'asignatura',
     gradoId: '',
     grupoId: '',
-    esGeneral: false
+    esGeneral: false,
   });
+  var anuncioForm = anuncioFormState[0];
+  var setAnuncioForm = anuncioFormState[1];
 
   // Materiales
-  const [materiales, setMateriales] = useState<Material[]>([]);
-  const [showMaterialForm, setShowMaterialForm] = useState(false);
-  const [materialForm, setMaterialForm] = useState({ titulo: '', descripcion: '', urlRecurso: '', tipo: 'DOCUMENTO' });
-
-  // Tareas
-  const [tareas, setTareas] = useState<Tarea[]>([]);
-  const [showTareaForm, setShowTareaForm] = useState(false);
-  const [tareaForm, setTareaForm] = useState<TareaForm>({ 
-    titulo: '', 
-    descripcion: '', 
-    fechaEntrega: '', 
-    puntuacionMaxima: 10, 
-    tipoTarea: 'TAREA',
-    evaluationConfig: {
-      totalQuestions: 10,
-      useQuestionBank: false,
-      randomMode: false,
-      bankConfigs: []
-    }
-  });
-
-  // Entregas for selected tarea
-  const [selectedTarea, setSelectedTarea] = useState<Tarea | null>(null);
-  const [entregas, setEntregas] = useState<Entrega[]>([]);
-  const [entregaForm, setEntregaForm] = useState({ contenido: '', urlAdjunto: '' });
-  const [showEntregaForm, setShowEntregaForm] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  var materialesState = useState<Material[]>([]);
+  var materiales = materialesState[0];
+  var setMateriales = materialesState[1];
+  var showMaterialFormState = useState(false);
+  var showMaterialForm = showMaterialFormState[0];
+  var setShowMaterialForm = showMaterialFormState[1];
+  var materialFormState = useState({ titulo: '', descripcion: '', urlRecurso: '', tipo: 'DOCUMENTO' });
+  var materialForm = materialFormState[0];
+  var setMaterialForm = materialFormState[1];
 
   // Foro
-  const [temas, setTemas] = useState<ForoTema[]>([]);
-  const [showTemaForm, setShowTemaForm] = useState(false);
-  const [temaForm, setTemaForm] = useState({ titulo: '', contenido: '' });
-  const [selectedTema, setSelectedTema] = useState<ForoTema | null>(null);
-  const [respuestaForm, setRespuestaForm] = useState('');
+  var temasState = useState<ForoTema[]>([]);
+  var temas = temasState[0];
+  var setTemas = temasState[1];
+  var showTemaFormState = useState(false);
+  var showTemaForm = showTemaFormState[0];
+  var setShowTemaForm = showTemaFormState[1];
+  var temaFormState = useState({ titulo: '', contenido: '' });
+  var temaForm = temaFormState[0];
+  var setTemaForm = temaFormState[1];
+  var selectedTemaState = useState<ForoTema | null>(null);
+  var selectedTema = selectedTemaState[0];
+  var setSelectedTema = selectedTemaState[1];
+  var respuestaFormState = useState('');
+  var respuestaForm = respuestaFormState[0];
+  var setRespuestaForm = respuestaFormState[1];
 
   // Calificaciones
-  const [misEntregas, setMisEntregas] = useState<Entrega[]>([]);
-  const [valoraciones, setValoraciones] = useState<Valoracion[]>([]);
+  var misEntregasState = useState<Entrega[]>([]);
+  var misEntregas = misEntregasState[0];
+  var setMisEntregas = misEntregasState[1];
+  var valoracionesState = useState<Valoracion[]>([]);
+  var valoraciones = valoracionesState[0];
+  var setValoraciones = valoracionesState[1];
 
   // Valoracion form (for students)
-  const [showValForm, setShowValForm] = useState(false);
-  const [valForm, setValForm] = useState({ puntuacion: 5, comentario: '', puntosMejora: '', profesorId: 0 });
-  const [valError, setValError] = useState('');
-  const [valSaving, setValSaving] = useState(false);
-  const isEstudiante = user && user.role === 'ROLE_ESTUDIANTE';
+  var showValFormState = useState(false);
+  var showValForm = showValFormState[0];
+  var setShowValForm = showValFormState[1];
+  var valFormState = useState({ puntuacion: 5, comentario: '', puntosMejora: '', profesorId: 0 });
+  var valForm = valFormState[0];
+  var setValForm = valFormState[1];
+  var valErrorState = useState('');
+  var valError = valErrorState[0];
+  var setValError = valErrorState[1];
+  var valSavingState = useState(false);
+  var valSaving = valSavingState[0];
+  var setValSaving = valSavingState[1];
+  var isEstudiante = user && user.role === 'ROLE_ESTUDIANTE';
 
   // Grupos
-  const [grupos, setGrupos] = useState<Grupo[]>([]);
-  const [showGrupoForm, setShowGrupoForm] = useState(false);
-  const [grupoForm, setGrupoForm] = useState({ nombre: '', tipo: 'TEORIA', inscribible: true });
+  var gruposState = useState<Grupo[]>([]);
+  var grupos = gruposState[0];
+  var setGrupos = gruposState[1];
+  var showGrupoFormState = useState(false);
+  var showGrupoForm = showGrupoFormState[0];
+  var setShowGrupoForm = showGrupoFormState[1];
+  var grupoFormState = useState({ nombre: '', tipo: 'TEORIA', inscribible: true });
+  var grupoForm = grupoFormState[0];
+  var setGrupoForm = grupoFormState[1];
 
   // Horarios (clases de esta asignatura)
   var clasesState = useState<Clase[]>([]);
@@ -173,6 +198,9 @@ export default function AsignaturaDetailPage() {
   var setProgreso = progresoState[1];
 
   // Rubricas
+  var rubricaTareasState = useState<Tarea[]>([]);
+  var rubricaTareas = rubricaTareasState[0];
+  var setRubricaTareas = rubricaTareasState[1];
   var rubricasState = useState<Rubrica[]>([]);
   var rubricasList = rubricasState[0];
   var setRubricasList = rubricasState[1];
@@ -243,7 +271,6 @@ export default function AsignaturaDetailPage() {
   var tutoriaError = tutoriaErrorState[0];
   var setTutoriaError = tutoriaErrorState[1];
 
-
   // Role check
   var isAdmin = user && user.role === 'ROLE_ADMIN';
   var isProfesor = user && user.role === 'ROLE_PROFESOR';
@@ -282,9 +309,6 @@ export default function AsignaturaDetailPage() {
       materialesApi.getByAsignatura(numId).then(function (r) { setMateriales(r.data); }).catch(function () { });
       carpetasApi.getByAsignatura(numId).then(function (r) { setCarpetas(r.data); }).catch(function () { });
     }
-    if (tab === 'tareas') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
-    if (tab === 'evaluaciones') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
-    if (tab === 'simulacros') tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
     if (tab === 'horarios') loadClases();
     if (tab === 'foro') foroApi.getTemasByAsignatura(numId).then(function (r) { setTemas(r.data); }).catch(function () { });
     if (tab === 'grupos') gruposApi.getByAsignatura(numId).then(function (r) { setGrupos(r.data); }).catch(function () { });
@@ -296,7 +320,6 @@ export default function AsignaturaDetailPage() {
       progresoApi.getByAsignatura(numId).then(function (r) { setProgreso(r.data); }).catch(function () { });
     }
     if (tab === 'rubricas') {
-      tareasApi.getByAsignatura(numId).then(function (r) { setTareas(r.data); }).catch(function () { });
       loadRubricas(numId);
     }
     if (tab === 'logros') {
@@ -334,7 +357,6 @@ export default function AsignaturaDetailPage() {
   // ===== HELPERS =====
   function loadAnuncios() { anunciosApi.getByAsignatura(Number(id)).then(function (r) { setAnuncios(r.data); }); }
   function loadMateriales() { materialesApi.getByAsignatura(Number(id)).then(function (r) { setMateriales(r.data); }); }
-  function loadTareas() { tareasApi.getByAsignatura(Number(id)).then(function (r) { setTareas(r.data); }); }
   function loadTemas() { foroApi.getTemasByAsignatura(Number(id)).then(function (r) { setTemas(r.data); }); }
   function loadGrupos() { gruposApi.getByAsignatura(Number(id)).then(function (r) { setGrupos(r.data); }); }
   function loadCarpetas() { carpetasApi.getByAsignatura(Number(id)).then(function (r) { setCarpetas(r.data); }); }
@@ -353,6 +375,7 @@ export default function AsignaturaDetailPage() {
   
   function loadRubricas(asigId: number) {
     tareasApi.getByAsignatura(asigId).then(function (res) {
+      setRubricaTareas(res.data);
       var allRubricas: Rubrica[] = [];
       var promises = res.data.map(function (t) {
         return rubricasApi.getByTarea(t.id).then(function (rr) {
@@ -415,59 +438,6 @@ export default function AsignaturaDetailPage() {
     e.preventDefault();
     materialesApi.create(Object.assign({}, materialForm, { asignaturaId: Number(id) }))
       .then(function () { setShowMaterialForm(false); setMaterialForm({ titulo: '', descripcion: '', urlRecurso: '', tipo: 'DOCUMENTO' }); loadMateriales(); });
-  }
-
-  function handleCreateTarea(e: FormEvent) {
-    e.preventDefault();
-    tareasApi.create(Object.assign({}, tareaForm, { asignaturaId: Number(id) }))
-      .then(function () { 
-        setShowTareaForm(false); 
-        setTareaForm({ 
-          titulo: '', 
-          descripcion: '', 
-          fechaEntrega: '', 
-          puntuacionMaxima: 10, 
-          tipoTarea: 'TAREA',
-          evaluationConfig: { totalQuestions: 10, useQuestionBank: false, randomMode: false, bankConfigs: [] }
-        }); 
-        loadTareas(); 
-      });
-  }
-
-  function handleSelectTarea(t: Tarea) {
-    setSelectedTarea(t);
-    entregasApi.getByTarea(t.id).then(function (res) { setEntregas(res.data); });
-  }
-
-  function handleSubmitEntrega(e: FormEvent) {
-    e.preventDefault();
-    const currentTarea = selectedTarea;
-    if (!currentTarea) return;
-
-    var promise = selectedFile
-      ? archivosApi.upload(selectedFile).then(function (res) { return res.data.url; })
-      : Promise.resolve(entregaForm.urlAdjunto);
-
-    promise.then(function (finalUrl) {
-      entregasApi.submit(Object.assign({}, entregaForm, { tareaId: currentTarea.id, urlAdjunto: finalUrl }))
-        .then(function () {
-          setShowEntregaForm(false);
-          setEntregaForm({ contenido: '', urlAdjunto: '' });
-          setSelectedFile(null);
-          handleSelectTarea(currentTarea);
-        });
-    }).catch(function () {
-      alert('Error al subir el archivo o enviar la entrega');
-    });
-  }
-
-  function handleCalificar(entregaId: number) {
-    var cal = prompt('Calificacion (0-10):');
-    if (!cal) return;
-    const currentTarea = selectedTarea;
-    var comentario = prompt('Comentario (opcional):') || '';
-    entregasApi.calificar(entregaId, Number(cal), comentario)
-      .then(function () { if (currentTarea) handleSelectTarea(currentTarea); });
   }
 
   function handleCreateTema(e: FormEvent) {
@@ -748,7 +718,7 @@ export default function AsignaturaDetailPage() {
           return (
             <button
               key={t.key}
-              onClick={function () { setTab(t.key); setSelectedTarea(null); setSelectedTema(null); }}
+              onClick={function () { setTab(t.key); setSelectedTema(null); }}
               className={'flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-xs font-bold transition-all duration-200 ' +
                 (isActive
                   ? 'bg-sky-500 text-white shadow-md shadow-sky-500/30'
@@ -1147,394 +1117,19 @@ export default function AsignaturaDetailPage() {
         </div>
       )}
 
-      {/* ===== TAREAS TAB (admin/profesor only) ===== */}
-      {tab === 'tareas' && !selectedTarea && (
-        <div>
-          <div className="mb-6 flex items-center justify-between">
-            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Tareas y proyectos</h3>
-            {canManageContent && (
-              <button
-                onClick={function () { setShowTareaForm(!showTareaForm); }}
-                className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5"
-              >
-                {showTareaForm ? 'Cancelar' : '+ Nueva tarea'}
-              </button>
-            )}
-          </div>
-          {showTareaForm && (
-            <form onSubmit={handleCreateTarea} className="mb-8 space-y-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors animate-in fade-in slide-in-from-top-4">
-              <input type="text" value={tareaForm.titulo} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { titulo: e.target.value })); }} placeholder="Título de la tarea..." required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
-              <textarea value={tareaForm.descripcion} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { descripcion: e.target.value })); }} placeholder="Instrucciones detalladas..." rows={4} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">Tipo</label>
-                  <select value={tareaForm.tipoTarea} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { tipoTarea: e.target.value })); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all">
-                    <option value="TAREA">Tarea ordinaria</option>
-                    <option value="EVALUACION">Examen / Evaluación</option>
-                    <option value="SIMULACRO">Simulacro opcional</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">Fecha límite</label>
-                  <input type="datetime-local" value={tareaForm.fechaEntrega} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { fechaEntrega: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">Puntaje Max</label>
-                  <input type="number" value={tareaForm.puntuacionMaxima} onChange={function (e) { setTareaForm(Object.assign({}, tareaForm, { puntuacionMaxima: Number(e.target.value) })); }} min={0} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
-                </div>
-              </div>
-
-              {tareaForm.tipoTarea === 'EVALUACION' && (
-                <EvaluationConfigPanel 
-                  config={tareaForm.evaluationConfig}
-                  onChange={(newConfig) => setTareaForm({ ...tareaForm, evaluationConfig: newConfig })}
-                />
-              )}
-
-              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Crear tarea</button>
-            </form>
-          )}
-          {tareas.length === 0 ? (
-            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
-              <div className="text-4xl mb-4 opacity-30">📝</div>
-              <p className="text-gray-500 dark:text-gray-400 font-medium">No se han asignado tareas todavía</p>
-            </div>
-          ) : (
-            <div className="grid gap-4">
-              {tareas.map(function (t) {
-                var isPast = new Date(t.fechaEntrega) < new Date();
-                return (
-                  <div key={t.id} className="group relative flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-sm border border-gray-100 dark:border-navy-900 transition-all hover:shadow-lg hover:border-sky-200 dark:hover:border-navy-800 cursor-pointer" onClick={function () { handleSelectTarea(t); }}>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-3 mb-2">
-                        <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-navy-50 dark:bg-navy-900 text-sky-500 dark:text-sky-400">
-                          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
-                        </span>
-                        <h4 className="font-bold text-navy-900 dark:text-white truncate">{t.titulo}</h4>
-                      </div>
-                      <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest pl-11">Asignado por {t.creadorNombre}</p>
-                      {t.descripcion && <p className="mt-4 text-sm text-gray-500 dark:text-gray-400 pl-11 line-clamp-1">{t.descripcion}</p>}
-                    </div>
-                    <div className="flex flex-col md:items-end gap-3 pl-11 md:pl-0">
-                      <div className="flex items-center gap-2">
-                        <span className={'rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ' + (isPast ? 'bg-red-100 dark:bg-red-900/20 text-red-600 dark:text-red-400' : 'bg-green-100 dark:bg-green-900/20 text-green-600 dark:text-green-400')}>
-                          {isPast ? 'Cerrada' : 'Abierta'}
-                        </span>
-                        <span className="text-[10px] font-bold text-navy-900 dark:text-gray-300 bg-gray-100 dark:bg-navy-900 px-3 py-1 rounded-full">{t.puntuacionMaxima} pts</span>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">Entrega: {new Date(t.fechaEntrega).toLocaleDateString('es-ES')}</p>
-                        <p className="text-xs font-bold text-sky-500 dark:text-sky-400 mt-1">{t.totalEntregas} entregas recibidas</p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+      {/* ===== TAREAS TAB (módulo) ===== */}
+      {tab === 'tareas' && (
+        <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="tareas" />
       )}
 
-      {/* ===== TAREA DETAIL ===== */}
-      {tab === 'tareas' && selectedTarea && (
-        <div className="animate-in fade-in slide-in-from-left-4 duration-300">
-          <button onClick={function () { setSelectedTarea(null); }} className="mb-6 flex items-center gap-2 text-xs font-bold text-sky-500 hover:text-sky-600 transition-colors bg-sky-50 dark:bg-sky-900/20 px-4 py-2 rounded-xl border border-sky-100 dark:border-sky-900/50">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
-            Volver a la lista
-          </button>
-          <div className="mb-8 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-gray-100 dark:border-navy-900">
-              <div>
-                <h3 className="text-2xl font-bold text-navy-900 dark:text-white">{selectedTarea.titulo}</h3>
-                <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1">ID Tarea: #{selectedTarea.id}</p>
-              </div>
-              <div className="flex gap-4">
-                <div className="text-right">
-                  <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Puntaje Máximo</p>
-                  <p className="text-xl font-bold text-sky-500">{selectedTarea.puntuacionMaxima} pts</p>
-                </div>
-                <div className="text-right border-l border-gray-100 dark:border-navy-900 pl-4">
-                  <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">Fecha Límite</p>
-                  <p className="text-sm font-bold text-navy-900 dark:text-white">{new Date(selectedTarea.fechaEntrega).toLocaleString('es-ES')}</p>
-                </div>
-              </div>
-            </div>
-            <p className="text-sm text-navy-900 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{selectedTarea.descripcion}</p>
-          </div>
-
-          <div className="mb-4 flex items-center justify-between">
-            <h4 className="font-semibold text-gray-900">Entregas ({entregas.length})</h4>
-            {isEstudiante && (
-              <button onClick={function () { setShowEntregaForm(!showEntregaForm); }} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">
-                {showEntregaForm ? 'Cancelar' : 'Enviar entrega'}
-              </button>
-            )}
-          </div>
-
-          {showEntregaForm && (
-            <form onSubmit={handleSubmitEntrega} className="mb-4 space-y-3 rounded-xl bg-white p-5 shadow-sm">
-              <textarea value={entregaForm.contenido} onChange={function (e) { setEntregaForm(Object.assign({}, entregaForm, { contenido: e.target.value })); }} placeholder="Tu respuesta..." rows={4} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <div className="space-y-1">
-                <label className="block text-xs font-medium text-gray-500">Archivo adjunto</label>
-                <input
-                  type="file"
-                  onChange={function (e) { if (e.target.files) setSelectedFile(e.target.files[0]); }}
-                  className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-                />
-              </div>
-              <div className="text-xs text-gray-400 text-center">O bien, indica una URL:</div>
-              <input type="text" value={entregaForm.urlAdjunto} onChange={function (e) { setEntregaForm(Object.assign({}, entregaForm, { urlAdjunto: e.target.value })); }} placeholder="URL adjunto (opcional)" className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Enviar entrega</button>
-            </form>
-          )}
-
-          {entregas.length === 0 ? (
-            <p className="rounded-xl bg-white p-6 text-center text-gray-500 shadow-sm">No hay entregas aun</p>
-          ) : (
-            <div className="space-y-3">
-              {entregas.map(function (en) {
-                return (
-                  <div key={en.id} className="rounded-xl bg-white p-4 shadow-sm">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="font-medium text-gray-900">{en.estudianteNombre}</p>
-                        <p className="text-xs text-gray-400">{new Date(en.fechaEntrega).toLocaleString('es-ES')}</p>
-                      </div>
-                      {en.calificacion !== null ? (
-                        <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-sm font-semibold text-green-800">
-                          {en.calificacion}/{selectedTarea!.puntuacionMaxima}
-                        </span>
-                      ) : (
-                        canManageContent && (
-                          <button onClick={function () { handleCalificar(en.id); }} className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-700 hover:bg-amber-100">
-                            Calificar
-                          </button>
-                        )
-                      )}
-                    </div>
-                    <p className="mt-2 text-sm text-gray-600 whitespace-pre-wrap">{en.contenido}</p>
-                    {en.urlAdjunto && <a href={en.urlAdjunto} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-indigo-600">[Adjunto]</a>}
-                    {en.comentarioProfesor && <p className="mt-2 rounded bg-blue-50 p-2 text-sm text-blue-700">{en.comentarioProfesor}</p>}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ===== EVALUACIONES TAB (all users, read-only for students) ===== */}
-      {tab === 'evaluaciones' && !selectedTarea && (
-        <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Pruebas de evaluacion</h3>
-          </div>
-          {tareas.filter(function (t) { return t.tipoTarea === 'EVALUACION'; }).length === 0 ? (
-            <p className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">No hay pruebas de evaluacion</p>
-          ) : (
-            <div className="space-y-3">
-              {tareas.filter(function (t) { return t.tipoTarea === 'EVALUACION'; }).map(function (t) {
-                var isPast = new Date(t.fechaEntrega) < new Date();
-                return (
-                  <div key={t.id} className="rounded-xl bg-white p-5 shadow-sm cursor-pointer hover:shadow-md transition" onClick={function () { handleSelectTarea(t); }}>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h4 className="font-semibold text-gray-900">[E] {t.titulo}</h4>
-                        <p className="text-xs text-gray-400">Por: {t.creadorNombre}</p>
-                      </div>
-                      <div className="text-right">
-                        <span className={'rounded-full px-2 py-0.5 text-xs font-medium ' + (isPast ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700')}>
-                          {isPast ? 'Cerrada' : 'Abierta'}
-                        </span>
-                        <p className="mt-1 text-xs text-gray-400">Fecha: {new Date(t.fechaEntrega).toLocaleDateString('es-ES')}</p>
-                      </div>
-                    </div>
-                    {t.descripcion && <p className="mt-2 text-sm text-gray-600">{t.descripcion}</p>}
-                    <div className="mt-2 flex gap-3 text-xs text-gray-400">
-                      <span>Max: {t.puntuacionMaxima} pts</span>
-                      <span>{t.totalEntregas} entregas</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Evaluacion detail view (reuses selectedTarea) */}
-      {tab === 'evaluaciones' && selectedTarea && (
-        <div>
-          <button onClick={function () { setSelectedTarea(null); }} className="mb-4 text-sm text-indigo-600 hover:text-indigo-500">&lt;- Volver a evaluaciones</button>
-          <div className="mb-4 rounded-xl bg-white p-5 shadow-sm">
-            <h3 className="text-lg font-semibold text-gray-900">{selectedTarea.titulo}</h3>
-            <p className="text-sm text-gray-500">{selectedTarea.descripcion}</p>
-            <div className="mt-2 flex gap-4 text-xs text-gray-400">
-              <span>Fecha limite: {new Date(selectedTarea.fechaEntrega).toLocaleString('es-ES')}</span>
-              <span>Max: {selectedTarea.puntuacionMaxima} pts</span>
-            </div>
-          </div>
-
-          {isEstudiante && (
-            <div>
-              <div className="mb-4 flex items-center justify-between">
-                <h4 className="font-semibold text-gray-900">Tu entrega</h4>
-                <button onClick={function () { setShowEntregaForm(!showEntregaForm); }} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 transition">{showEntregaForm ? 'Cancelar' : 'Enviar entrega'}</button>
-              </div>
-              {showEntregaForm && (
-                <form onSubmit={handleSubmitEntrega} className="mb-4 space-y-3 rounded-xl bg-white p-5 shadow-sm">
-                  <textarea value={entregaForm.contenido} onChange={function (e) { setEntregaForm(Object.assign({}, entregaForm, { contenido: e.target.value })); }} placeholder="Tu respuesta..." rows={4} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-                  <input type="text" value={entregaForm.urlAdjunto} onChange={function (e) { setEntregaForm(Object.assign({}, entregaForm, { urlAdjunto: e.target.value })); }} placeholder="URL adjunto (opcional)" className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-                  <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">Enviar</button>
-                </form>
-              )}
-            </div>
-          )}
-
-          {canManageContent && (
-            <div>
-              <h4 className="mb-3 font-semibold text-gray-900">Entregas ({entregas.length})</h4>
-              {entregas.length === 0 ? (
-                <p className="rounded-xl bg-white p-6 text-center text-gray-500 shadow-sm">No hay entregas aun</p>
-              ) : (
-                <div className="space-y-3">
-                  {entregas.map(function (en) {
-                    return (
-                      <div key={en.id} className="rounded-xl bg-white p-4 shadow-sm">
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <p className="font-medium text-gray-900">{en.estudianteNombre}</p>
-                            <p className="text-xs text-gray-400">{new Date(en.fechaEntrega).toLocaleString('es-ES')}</p>
-                          </div>
-                          {en.calificacion !== null ? (
-                            <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-sm font-semibold text-green-800">{en.calificacion}/{selectedTarea!.puntuacionMaxima}</span>
-                          ) : (
-                            <button onClick={function () { handleCalificar(en.id); }} className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-700 hover:bg-amber-100">Calificar</button>
-                          )}
-                        </div>
-                        <p className="mt-2 text-sm text-gray-600 whitespace-pre-wrap">{en.contenido}</p>
-                        {en.urlAdjunto && <a href={en.urlAdjunto} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-indigo-600">[Adjunto]</a>}
-                        {en.comentarioProfesor && <p className="mt-2 rounded bg-blue-50 p-2 text-sm text-blue-700">{en.comentarioProfesor}</p>}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+      {/* ===== EVALUACIONES TAB ===== */}
+      {tab === 'evaluaciones' && (
+        <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="evaluaciones" />
       )}
 
       {/* ===== SIMULACROS TAB ===== */}
-      {tab === 'simulacros' && !selectedTarea && (
-        <div className="animate-in fade-in duration-300">
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h3 className="text-xl font-bold text-navy-900 dark:text-white">Simulacros de examen</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Autoevaluación académica sin impacto en la nota final</p>
-            </div>
-          </div>
-          {tareas.filter(function (t) { return t.tipoTarea === 'SIMULACRO'; }).length === 0 ? (
-            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
-              <div className="text-4xl mb-4 opacity-30">🧪</div>
-              <p className="text-gray-500 dark:text-gray-400 font-medium">No hay simulacros disponibles actualmente</p>
-            </div>
-          ) : (
-            <div className="grid gap-4">
-              {tareas.filter(function (t) { return t.tipoTarea === 'SIMULACRO'; }).map(function (t) {
-                var isPast = new Date(t.fechaEntrega) < new Date();
-                return (
-                  <div key={t.id} className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-sm border border-gray-100 dark:border-navy-900 border-l-4 border-l-purple-500 hover:shadow-lg transition-all cursor-pointer" onClick={function () { handleSelectTarea(t); }}>
-                    <div>
-                      <h4 className="font-bold text-navy-900 dark:text-white">{t.titulo}</h4>
-                      <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1">Propuesto por {t.creadorNombre}</p>
-                    </div>
-                    <div className="flex md:items-center gap-4">
-                      <div className="text-right">
-                        <span className={'inline-block rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ' + (isPast ? 'bg-red-100 text-red-600' : 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400')}>
-                          {isPast ? 'Finalizado' : 'Disponible'}
-                        </span>
-                        <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mt-1">Hasta {new Date(t.fechaEntrega).toLocaleDateString('es-ES')}</p>
-                      </div>
-                      <div className="flex items-center justify-center w-10 h-10 rounded-full bg-navy-50 dark:bg-navy-900">
-                        <svg className="w-5 h-5 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" /></svg>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Simulacro detail view */}
-      {tab === 'simulacros' && selectedTarea && (
-        <div className="animate-in fade-in slide-in-from-left-4 duration-300">
-          <button onClick={function () { setSelectedTarea(null); }} className="mb-6 flex items-center gap-2 text-xs font-bold text-purple-500 hover:text-purple-600 transition-colors bg-purple-50 dark:bg-purple-900/20 px-4 py-2 rounded-xl border border-purple-100 dark:border-purple-900/50">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
-            Volver a la lista
-          </button>
-          <div className="mb-8 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 border-l-8 border-l-purple-500">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 text-[10px] font-bold uppercase py-1 px-3 rounded-full">Simulacro No puntuable</span>
-            </div>
-            <h3 className="text-2xl font-bold text-navy-900 dark:text-white mb-2">{selectedTarea.titulo}</h3>
-            <p className="text-sm text-navy-900 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{selectedTarea.descripcion}</p>
-            <div className="mt-8 pt-6 border-t border-gray-100 dark:border-navy-900 flex flex-wrap gap-6">
-              <div>
-                <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">Fecha Máxima</p>
-                <p className="text-sm font-bold text-navy-900 dark:text-white">{new Date(selectedTarea.fechaEntrega).toLocaleString('es-ES')}</p>
-              </div>
-              <div>
-                <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">Puntos de Referencia</p>
-                <p className="text-sm font-bold text-navy-900 dark:text-white">{selectedTarea.puntuacionMaxima} pts</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mb-4 flex items-center justify-between">
-            <h4 className="font-semibold text-gray-900">Entregas ({entregas.length})</h4>
-            <button onClick={function () { setShowEntregaForm(!showEntregaForm); }} className="rounded-lg bg-purple-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-purple-700 transition">{showEntregaForm ? 'Cancelar' : 'Enviar intento'}</button>
-          </div>
-
-          {showEntregaForm && (
-            <form onSubmit={handleSubmitEntrega} className="mb-4 space-y-3 rounded-xl bg-white p-5 shadow-sm">
-              <textarea value={entregaForm.contenido} onChange={function (e) { setEntregaForm(Object.assign({}, entregaForm, { contenido: e.target.value })); }} placeholder="Tu respuesta..." rows={4} required className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500" />
-              <input type="text" value={entregaForm.urlAdjunto} onChange={function (e) { setEntregaForm(Object.assign({}, entregaForm, { urlAdjunto: e.target.value })); }} placeholder="URL adjunto (opcional)" className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500" />
-              <button type="submit" className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700 transition">Enviar</button>
-            </form>
-          )}
-
-          {entregas.length === 0 ? (
-            <p className="rounded-xl bg-white p-6 text-center text-gray-500 shadow-sm">No hay entregas aun</p>
-          ) : (
-            <div className="space-y-3">
-              {entregas.map(function (en) {
-                return (
-                  <div key={en.id} className="rounded-xl bg-white p-4 shadow-sm">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="font-medium text-gray-900">{en.estudianteNombre}</p>
-                        <p className="text-xs text-gray-400">{new Date(en.fechaEntrega).toLocaleString('es-ES')}</p>
-                      </div>
-                      {en.calificacion !== null ? (
-                        <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-sm font-semibold text-purple-800">{en.calificacion}/{selectedTarea!.puntuacionMaxima}</span>
-                      ) : canManageContent ? (
-                        <button onClick={function () { handleCalificar(en.id); }} className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-700 hover:bg-amber-100">Calificar</button>
-                      ) : (
-                        <span className="text-xs text-gray-400">Pendiente</span>
-                      )}
-                    </div>
-                    <p className="mt-2 text-sm text-gray-600 whitespace-pre-wrap">{en.contenido}</p>
-                    {en.urlAdjunto && <a href={en.urlAdjunto} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-indigo-600">[Adjunto]</a>}
-                    {en.comentarioProfesor && <p className="mt-2 rounded bg-blue-50 p-2 text-sm text-blue-700">{en.comentarioProfesor}</p>}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+      {tab === 'simulacros' && (
+        <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="simulacros" />
       )}
 
       {/* ===== FORO TAB ===== */}
@@ -1876,7 +1471,7 @@ export default function AsignaturaDetailPage() {
       {tab === 'asistencia' && (
         <AsistenciaPanel
           asignaturaId={Number(id)}
-          canManageContent={canManageContent}
+          canManageContent={!!canManageContent}
           isEstudiante={!!isEstudiante}
           meId={meId}
           estudianteIds={asignatura && asignatura.estudianteIds ? asignatura.estudianteIds : []}
@@ -1987,7 +1582,7 @@ export default function AsignaturaDetailPage() {
                     <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Tarea Vinculada</label>
                     <select value={rubricaForm.tareaId} onChange={function (e) { setRubricaForm(Object.assign({}, rubricaForm, { tareaId: Number(e.target.value) })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all">
                       <option value={0} disabled>Seleccionar tarea asociada...</option>
-                      {tareas.map(function (t) { return <option key={t.id} value={t.id}>{t.titulo}</option>; })}
+                      {rubricaTareas.map(function (t) { return <option key={t.id} value={t.id}>{t.titulo}</option>; })}
                     </select>
                   </div>
                 </div>

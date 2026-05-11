@@ -1,0 +1,17 @@
+export { asignaturasApi } from '../../features/asignaturas/api/asignaturas';
+export { anunciosApi } from '../../features/anuncios/api/anuncios';
+export { materialesApi } from '../../features/materiales/api/materiales';
+export { clasesApi } from '../../features/clases/api/clases';
+export { gradosApi } from '../../features/grados/api/grados';
+export { logrosApi } from '../../features/logros/api/logros';
+export { valoracionesApi } from '../../features/valoraciones/api/valoraciones';
+export { foroApi } from '../../features/asignaturas/modules/foro/api/foro';
+export { gruposApi } from '../../features/asignaturas/modules/grupos/api/grupos';
+export { carpetasApi } from '../../features/asignaturas/modules/carpetas/api/carpetas';
+export { progresoApi } from '../../features/asignaturas/modules/progreso/api/progreso';
+export { rubricasApi } from '../../features/asignaturas/modules/rubricas/api/rubricas';
+export { asistenciaApi } from '../../features/asignaturas/modules/asistencia/api/asistencia';
+export { tareasApi } from '../../features/asignaturas/modules/tareas/api/tareas';
+export { entregasApi, archivosApi } from '../../features/asignaturas/modules/entregas/api/entregas';
+export { tutoriasApi } from '../../features/asignaturas/modules/tutorias/api/tutorias';
+export { authApi, usuariosApi } from '../../features/auth/api/endpointsApi';
