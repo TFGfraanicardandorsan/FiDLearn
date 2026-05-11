@@ -2,28 +2,22 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { foroApi } from '../../../../../api/endpoints';
 import type { ForoTema, ForoRespuesta } from '../../../../../types';
 
-interface Props {
-  asignaturaId: number;
-  canManageContent: boolean;
-  isEstudiante?: boolean;
-}
-
-export default function ForoPanel({ asignaturaId, canManageContent }: Props) {
-  var temasState = useState<ForoTema[]>([]);
-  var temas = temasState[0];
-  var setTemas = temasState[1];
-  var showTemaFormState = useState(false);
-  var showTemaForm = showTemaFormState[0];
-  var setShowTemaForm = showTemaFormState[1];
-  var temaFormState = useState({ titulo: '', contenido: '' });
-  var temaForm = temaFormState[0];
-  var setTemaForm = temaFormState[1];
-  var selectedTemaState = useState<ForoTema | null>(null);
-  var selectedTema = selectedTemaState[0];
-  var setSelectedTema = selectedTemaState[1];
-  var respuestaFormState = useState('');
-  var respuestaForm = respuestaFormState[0];
-  var setRespuestaForm = respuestaFormState[1];
+export default function ForoPanel({ asignaturaId }: {asignaturaId: number}) {
+  const temasState = useState<ForoTema[]>([]);
+  const temas = temasState[0];
+  const setTemas = temasState[1];
+  const showTemaFormState = useState(false);
+  const showTemaForm = showTemaFormState[0];
+  const setShowTemaForm = showTemaFormState[1];
+  const temaFormState = useState( { titulo: '', contenido: '' } );
+  const temaForm = temaFormState[0];
+  const setTemaForm = temaFormState[1];
+  const selectedTemaState = useState<ForoTema | null>(null);
+  const selectedTema = selectedTemaState[0];
+  const setSelectedTema = selectedTemaState[1];
+  const respuestaFormState = useState('');
+  const respuestaForm = respuestaFormState[0];
+  const setRespuestaForm = respuestaFormState[1];
 
   useEffect(function () {
     if (!asignaturaId) return;

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import type { AsistenciaRecord } from '../types';
 
 export default function AsistenciaStats({ records = [] }: { records?: AsistenciaRecord[] }) {

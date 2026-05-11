@@ -799,7 +799,7 @@ import { normalizeRole } from '../utils/visibleTabs';
       )}
 
       {tab === 'foro' && (
-        <ForoPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} isEstudiante={!!isEstudiante} />
+        <ForoPanel asignaturaId={Number(id)} />
       )}
 
       {/* ===== GRUPOS TAB ===== */}
