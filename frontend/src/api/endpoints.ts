@@ -1,35 +1,6 @@
 import api from './client';
-import type { Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,AsistenciaRecord,Progreso,Rubrica,HorarioTutoria,
+import type { Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,Progreso,Rubrica,HorarioTutoria,
   CreateHorarioTutoria,SolicitudTutoria,CreateSolicitudTutoria } from '../types';
-
-// ===== Tutorías =====
-export const tutoriasApi = {
-  // Horarios (office-hours windows published by teachers)
-  getHorariosByAsignatura: (asignaturaId: number) =>
-    api.get<HorarioTutoria[]>(`/tutorias/horarios/asignatura/${asignaturaId}`),
-  getMisHorarios: () =>
-    api.get<HorarioTutoria[]>('/tutorias/horarios/mis-horarios'),
-  crearHorario: (data: CreateHorarioTutoria) =>
-    api.post<HorarioTutoria>('/tutorias/horarios', data),
-  deleteHorario: (id: number) =>
-    api.delete(`/tutorias/horarios/${id}`),
-
-  // Solicitudes (bookings by students)
-  getMisSolicitudes: () =>
-    api.get<SolicitudTutoria[]>('/tutorias/solicitudes/mis-solicitudes'),
-  getMisReuniones: () =>
-    api.get<SolicitudTutoria[]>('/tutorias/solicitudes/mis-reuniones'),
-  getSolicitudesByHorario: (horarioId: number) =>
-    api.get<SolicitudTutoria[]>(`/tutorias/solicitudes/horario/${horarioId}`),
-  getSolicitudesByAsignatura: (asignaturaId: number) =>
-    api.get<SolicitudTutoria[]>(`/tutorias/solicitudes/asignatura/${asignaturaId}`),
-  solicitarTutoria: (data: CreateSolicitudTutoria) =>
-    api.post<SolicitudTutoria>('/tutorias/solicitudes', data),
-  confirmarSolicitud: (id: number) =>
-    api.patch<SolicitudTutoria>(`/tutorias/solicitudes/${id}/confirmar`),
-  cancelarSolicitud: (id: number) =>
-    api.patch<SolicitudTutoria>(`/tutorias/solicitudes/${id}/cancelar`),
-};
 
 // ===== Tareas =====
 export const tareasApi = {
@@ -86,15 +57,6 @@ export const carpetasApi = {
   create: (data: Partial<Carpeta>) => api.post<Carpeta>('/carpetas', data),
   update: (id: number, data: Partial<Carpeta>) => api.put<Carpeta>(`/carpetas/${id}`, data),
   delete: (id: number) => api.delete(`/carpetas/${id}`),
-};
-
-// ===== Asistencia =====
-export const asistenciaApi = {
-  getByAsignatura: function (asignaturaId: number) { return api.get<AsistenciaRecord[]>('/asistencia/asignatura/' + asignaturaId); },
-  getByFecha: function (asignaturaId: number, fecha: string) { return api.get<AsistenciaRecord[]>('/asistencia/asignatura/' + asignaturaId + '/fecha/' + fecha); },
-  getByEstudiante: function (estudianteId: number, asignaturaId: number) { return api.get<AsistenciaRecord[]>('/asistencia/estudiante/' + estudianteId + '/asignatura/' + asignaturaId); },
-  registrar: function (data: Partial<AsistenciaRecord>) { return api.post<AsistenciaRecord>('/asistencia', data); },
-  registrarLote: function (data: Partial<AsistenciaRecord>[]) { return api.post('/asistencia/lote', data); },
 };
 
 // ===== Progreso =====
