@@ -1,42 +1,6 @@
 import api from './client';
-import type { Asignatura,Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,AsistenciaRecord,Progreso,Rubrica,
-  Incidencia,CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,CreateSolicitudTutoria } from '../types';
-
-// ===== Asignaturas =====
-export const asignaturasApi = {
-  getAll: () => api.get<Asignatura[]>('/asignaturas'),
-  getById: (id: number) => api.get<Asignatura>(`/asignaturas/${id}`),
-  search: (q: string) => api.get<Asignatura[]>(`/asignaturas/search?q=${q}`),
-  create: (data: Partial<Asignatura>) => api.post<Asignatura>('/asignaturas', data),
-  update: (id: number, data: Partial<Asignatura>) => api.put<Asignatura>(`/asignaturas/${id}`, data),
-  delete: (id: number) => api.delete(`/asignaturas/${id}`),
-  importCsv: (file: File) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    return api.post<Asignatura[]>('/asignaturas/import-csv', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-  },
-  importEstudiantesCsv: (asignaturaId: number, file: File) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    return api.post<Asignatura>(`/asignaturas/${asignaturaId}/estudiantes/import-csv`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-  },
-  addProfesor: (asignaturaId: number, personaId: number) =>
-    api.post<Asignatura>(`/asignaturas/${asignaturaId}/profesores/${personaId}`),
-  removeProfesor: (asignaturaId: number, personaId: number) =>
-    api.delete<Asignatura>(`/asignaturas/${asignaturaId}/profesores/${personaId}`),
-  addEstudiante: (asignaturaId: number, personaId: number) =>
-    api.post<Asignatura>(`/asignaturas/${asignaturaId}/estudiantes/${personaId}`),
-  removeEstudiante: (asignaturaId: number, personaId: number) =>
-    api.delete<Asignatura>(`/asignaturas/${asignaturaId}/estudiantes/${personaId}`),
-  inscribirse: (asignaturaId: number) =>
-    api.post<Asignatura>(`/asignaturas/${asignaturaId}/inscribirse`),
-  desinscribirse: (asignaturaId: number) =>
-    api.delete<Asignatura>(`/asignaturas/${asignaturaId}/desinscribirse`),
-};
+import type { Tarea,Entrega,ForoTema,ForoRespuesta,Grupo,Carpeta,AsistenciaRecord,Progreso,Rubrica,Incidencia,
+  CreateIncidencia,HorarioTutoria,CreateHorarioTutoria,SolicitudTutoria,CreateSolicitudTutoria } from '../types';
 
 // ===== Incidencias =====
 export const incidenciasApi = {
@@ -159,7 +123,7 @@ export const rubricasApi = {
   eliminar: function (id: number) { return api.delete('/rubricas/' + id); },
 };
 
-// ===== Archivos =====
+// ===== Archivos Para Entrega =====
 export const archivosApi = {
   upload: (file: File) => {
     const formData = new FormData();

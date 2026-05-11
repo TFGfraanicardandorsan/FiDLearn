@@ -22,8 +22,8 @@ import QuestionBanksPage from '../features/cuestionarios/pages/QuestionBanksPage
 import QuestionBankDetailPage from '../features/cuestionarios/pages/QuestionBankDetailPage';
 import SalasPage from '../features/salas/pages/SalasPage';
 import ChatPage from '../features/chat/pages/ChatPage';
-import AsignaturasPage from '../pages/AsignaturasPage';
-import AsignaturaDetailPage from '../pages/AsignaturaDetailPage';
+import AsignaturasPage from '../features/asignaturas/pages/AsignaturasPage';
+import AsignaturaDetailPage from '../features/asignaturas/pages/AsignaturaDetailPage';
 
 
 export default function App() {

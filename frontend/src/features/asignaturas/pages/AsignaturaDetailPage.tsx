@@ -1,26 +1,28 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useAuth } from '../features/auth/context/AuthContext';
-import { asignaturasApi,tareasApi,entregasApi,foroApi,gruposApi,carpetasApi,asistenciaApi,progresoApi,
-  rubricasApi,archivosApi,tutoriasApi } from '../api/endpoints';
-import { gradosApi } from '../features/grados/api/grados';
-import { anunciosApi } from '../features/anuncios/api/anuncios';
-import { valoracionesApi } from '../features/valoraciones/api/valoraciones';
-import { EvaluationConfigPanel } from '../features/cuestionarios/components/EvaluationConfigPanel';
-import type { Asignatura, Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, AsistenciaRecord, Progreso, Rubrica, 
-  CriterioRubrica, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../types';
-import type { Clase } from '../features/clases/types';
-import type { Material } from '../features/materiales/types';
-import { materialesApi } from '../features/materiales/api/materiales';
-import type { Grado } from '../features/grados/types';
-import type { Logro } from '../features/logros/types';
-import { logrosApi } from '../features/logros/api/logros';
-import { clasesApi } from '../features/clases/api/clases';
-import type { Valoracion } from '../features/valoraciones/types';
-import type { Anuncio } from '../features/anuncios/types';
-import { usuariosApi } from '../features/auth/api/endpointsApi';
-import type { Usuario } from '../features/auth/types';
-import type { EvaluationConfig } from '../features/cuestionarios/types';
+import { useAuth } from '../../auth/context/AuthContext';
+import { tareasApi,entregasApi,foroApi,gruposApi,carpetasApi,asistenciaApi,progresoApi,
+  rubricasApi,archivosApi,tutoriasApi } from '../../../api/endpoints';
+import { asignaturasApi } from '../api/asignaturas';
+import { gradosApi } from '../../grados/api/grados';
+import { anunciosApi } from '../../anuncios/api/anuncios';
+import { valoracionesApi } from '../../valoraciones/api/valoraciones';
+import { EvaluationConfigPanel } from '../../cuestionarios/components/EvaluationConfigPanel';
+import type { Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, AsistenciaRecord, Progreso, Rubrica, 
+  CriterioRubrica, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../../../types';
+import type { Asignatura } from '../types';
+import type { Clase } from '../../clases/types';
+import type { Material } from '../../materiales/types';
+import { materialesApi } from '../../materiales/api/materiales';
+import type { Grado } from '../../grados/types';
+import type { Logro } from '../../logros/types';
+import { logrosApi } from '../../logros/api/logros';
+import { clasesApi } from '../../clases/api/clases';
+import type { Valoracion } from '../../valoraciones/types';
+import type { Anuncio } from '../../anuncios/types';
+import { usuariosApi } from '../../auth/api/endpointsApi';
+import type { Usuario } from '../../auth/types';
+import type { EvaluationConfig } from '../../cuestionarios/types';
 
 type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias' | 'estudiantes';
 

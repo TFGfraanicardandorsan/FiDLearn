@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../features/auth/context/AuthContext';
-import { asignaturasApi } from '../api/endpoints';
+import { useAuth } from '../../auth/context/AuthContext';
+import { asignaturasApi } from '../api/asignaturas';
 import type { Asignatura } from '../types';
 
 export default function AsignaturasPage() {
