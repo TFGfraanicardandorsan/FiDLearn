@@ -20,29 +20,10 @@ import { EntregasPanel } from '../modules/entregas';
 import { CarpetasPanel } from '../modules/carpetas';
 import { RubricasPanel } from '../modules/rubricas';
 import { TareasPanel } from '../modules/tareas';
+import  { ALL_TABS, type Tab } from '../constants/tabs';
+import { normalizeRole } from '../utils/visibleTabs';
 
-type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias' | 'estudiantes';
-
-const ALL_TABS: { key: Tab; label: string; icon: string; roles: string[] | null }[] = [
-  { key: 'info', label: 'Informacion', icon: 'i', roles: null },
-  { key: 'anuncios', label: 'Anuncios', icon: '!', roles: null },
-  { key: 'materiales', label: 'Materiales', icon: '#', roles: null },
-  { key: 'horarios', label: 'Horarios', icon: 'H', roles: null },
-  { key: 'tareas', label: 'Tareas', icon: 'T', roles: null },
-  { key: 'evaluaciones', label: 'Evaluaciones', icon: 'E', roles: null },
-  { key: 'simulacros', label: 'Simulacros', icon: 'S', roles: null },
-  { key: 'foro', label: 'Foro', icon: 'F', roles: null },
-  { key: 'grupos', label: 'Grupos', icon: 'G', roles: null },
-  { key: 'calificaciones', label: 'Calificaciones', icon: 'C', roles: null },
-  { key: 'asistencia', label: 'Asistencia', icon: 'A', roles: null },
-  { key: 'progreso', label: 'Progreso', icon: 'P', roles: null },
-  { key: 'rubricas', label: 'Rubricas', icon: 'R', roles: null },
-  { key: 'logros', label: 'Logros', icon: '🏆', roles: null },
-  { key: 'tutorias', label: 'Tutorías', icon: '📅', roles: null },
-  { key: 'estudiantes', label: 'Estudiantes', icon: 'U', roles: ['ROLE_ADMIN'] },
-];
-
-export default function AsignaturaDetailPage() {
+  export default function AsignaturaDetailPage() {
   // Estado para asignar profesor
   var profesorSearchState = useState('');
   var profesorSearch = profesorSearchState[0];
@@ -217,12 +198,9 @@ export default function AsignaturaDetailPage() {
   var isAdmin = user && user.role === 'ROLE_ADMIN';
   var isProfesor = user && user.role === 'ROLE_PROFESOR';
   var canManageContent = isAdmin || isProfesor;
-
-  // Filter tabs by role
-  var TABS = ALL_TABS.filter(function (t) {
-    if (!t.roles) return true;
-    return user && t.roles.indexOf(user.role) !== -1;
-  });
+  
+  const role = normalizeRole(user?.role);
+  const TABS = ALL_TABS.filter((t) => !t.roles || (role && t.roles.includes(role)));
 
   useEffect(function () {
     if (!isNew && id) {

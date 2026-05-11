@@ -14,6 +14,7 @@ public class UsuarioDTO {
     private String apellido;
     private String email;
     private String telefono;
+    // Que sea de tipo role enum como en la clase Usuario
     private String role;
     private Double puntuacion;
     private String avatar;
