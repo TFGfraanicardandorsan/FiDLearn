@@ -1,3 +1,6 @@
+import api from '../../../../../api/client';
+import type { ForoTema, ForoRespuesta } from '../types';
+
 export const foroApi = {
   getTemasByAsignatura: (asignaturaId: number) => api.get<ForoTema[]>(`/foro/asignatura/${asignaturaId}`),
   getTemaById: (id: number) => api.get<ForoTema>(`/foro/temas/${id}`),

@@ -1,3 +1,6 @@
+import api from '../../../../../api/client';
+import type { Grupo } from '../types';
+
 export const gruposApi = {
   getByAsignatura: (asignaturaId: number) => api.get<Grupo[]>(`/grupos/asignatura/${asignaturaId}`),
   getById: (id: number) => api.get<Grupo>(`/grupos/${id}`),

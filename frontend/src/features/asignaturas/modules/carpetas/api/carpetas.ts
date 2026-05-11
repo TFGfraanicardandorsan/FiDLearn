@@ -1,3 +1,6 @@
+import api from '../../../../../api/client';
+import type { Carpeta } from '../types';
+
 export const carpetasApi = {
   getByAsignatura: (asignaturaId: number) => api.get<Carpeta[]>(`/carpetas/asignatura/${asignaturaId}`),
   getRootByAsignatura: (asignaturaId: number) => api.get<Carpeta[]>(`/carpetas/asignatura/${asignaturaId}/root`),

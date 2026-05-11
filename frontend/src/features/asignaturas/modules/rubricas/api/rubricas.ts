@@ -1,3 +1,6 @@
+import api from '../../../../../api/client';
+import type { Rubrica } from '../types';
+
 export const rubricasApi = {
   getByTarea: function (tareaId: number) { return api.get<Rubrica>('/rubricas/tarea/' + tareaId); },
   getById: function (id: number) { return api.get<Rubrica>('/rubricas/' + id); },

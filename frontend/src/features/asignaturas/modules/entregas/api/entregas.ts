@@ -1,3 +1,6 @@
+import api from '../../../../../api/client';
+import type { Entrega } from '../types';
+
 export const entregasApi = {
   getByTarea: (tareaId: number) => api.get<Entrega[]>(`/entregas/tarea/${tareaId}`),
   getMisEntregas: () => api.get<Entrega[]>('/entregas/mis-entregas'),
