@@ -1,12 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext';
-import { entregasApi, foroApi, gruposApi, carpetasApi, progresoApi, rubricasApi, tutoriasApi, tareasApi } from '../../../api/endpoints';
+import { entregasApi, foroApi, gruposApi, carpetasApi, progresoApi, tutoriasApi } from '../../../api/endpoints';
 import { asignaturasApi } from '../api/asignaturas';
 import { gradosApi } from '../../grados/api/grados';
 import { anunciosApi } from '../../anuncios/api/anuncios';
 import { valoracionesApi } from '../../valoraciones/api/valoraciones';
-import type { Tarea, Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, Progreso, Rubrica, CriterioRubrica, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../../../types';
+import type { Entrega, ForoTema, ForoRespuesta, Grupo, Carpeta, Progreso, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../../../types';
 import type { Asignatura } from '../types';
 import type { Clase } from '../../clases/types';
 import type { Material } from '../../materiales/types';
@@ -20,6 +20,7 @@ import type { Anuncio } from '../../anuncios/types';
 import { usuariosApi } from '../../auth/api/endpointsApi';
 import type { Usuario } from '../../auth/types';
 import { AsistenciaPanel } from '../modules/asistencia';
+import { RubricasPanel } from '../modules/rubricas';
 import { TareasPanel } from '../modules/tareas';
 
 type Tab = 'info' | 'anuncios' | 'materiales' | 'horarios' | 'tareas' | 'evaluaciones' | 'simulacros' | 'foro' | 'grupos' | 'calificaciones' | 'asistencia' | 'progreso' | 'rubricas' | 'logros' | 'tutorias' | 'estudiantes';
@@ -197,20 +198,6 @@ export default function AsignaturaDetailPage() {
   var progreso = progresoState[0];
   var setProgreso = progresoState[1];
 
-  // Rubricas
-  var rubricaTareasState = useState<Tarea[]>([]);
-  var rubricaTareas = rubricaTareasState[0];
-  var setRubricaTareas = rubricaTareasState[1];
-  var rubricasState = useState<Rubrica[]>([]);
-  var rubricasList = rubricasState[0];
-  var setRubricasList = rubricasState[1];
-  var showRubricaFormState = useState(false);
-  var showRubricaForm = showRubricaFormState[0];
-  var setShowRubricaForm = showRubricaFormState[1];
-  var rubricaFormState = useState({ nombre: '', descripcion: '', tareaId: 0, criterios: [] as CriterioRubrica[] });
-  var rubricaForm = rubricaFormState[0];
-  var setRubricaForm = rubricaFormState[1];
-
   // Estudiantes
   var estudiantesListState = useState<Usuario[]>([]);
   var estudiantesList = estudiantesListState[0];
@@ -319,9 +306,6 @@ export default function AsignaturaDetailPage() {
     if (tab === 'progreso') {
       progresoApi.getByAsignatura(numId).then(function (r) { setProgreso(r.data); }).catch(function () { });
     }
-    if (tab === 'rubricas') {
-      loadRubricas(numId);
-    }
     if (tab === 'logros') {
       logrosApi.getByAsignatura(numId).then(function (r) { setLogros(r.data); }).catch(function () { });
     }
@@ -371,43 +355,6 @@ export default function AsignaturaDetailPage() {
         setSolicitudesTutoria(r.data.filter(function (s) { return s.asignaturaId === numId; }));
       }).catch(function () {});
     }
-  }
-  
-  function loadRubricas(asigId: number) {
-    tareasApi.getByAsignatura(asigId).then(function (res) {
-      setRubricaTareas(res.data);
-      var allRubricas: Rubrica[] = [];
-      var promises = res.data.map(function (t) {
-        return rubricasApi.getByTarea(t.id).then(function (rr) {
-          if (rr.data) allRubricas.push(rr.data);
-        }).catch(function () { });
-      });
-      Promise.all(promises).then(function () { setRubricasList(allRubricas); });
-    }).catch(function () { });
-  }
-
-  
-
-  function handleCreateRubrica(e: FormEvent) {
-    e.preventDefault();
-    rubricasApi.crear(Object.assign({}, rubricaForm, { criterios: rubricaForm.criterios.map(function (c, i) { return Object.assign({}, c, { orden: i + 1 }); }) }))
-      .then(function () { setShowRubricaForm(false); setRubricaForm({ nombre: '', descripcion: '', tareaId: 0, criterios: [] }); loadRubricas(Number(id)); });
-  }
-
-  function addCriterio() {
-    setRubricaForm(Object.assign({}, rubricaForm, { criterios: rubricaForm.criterios.concat([{ nombre: '', descripcion: '', puntuacionMaxima: 10, nivelExcelente: '', nivelBueno: '', nivelSuficiente: '', nivelInsuficiente: '' }]) }));
-  }
-
-  function updateCriterio(index: number, field: string, value: any) {
-    var newCriterios = rubricaForm.criterios.map(function (c, i) {
-      if (i === index) return Object.assign({}, c, { [field]: value });
-      return c;
-    });
-    setRubricaForm(Object.assign({}, rubricaForm, { criterios: newCriterios }));
-  }
-
-  function removeCriterio(index: number) {
-    setRubricaForm(Object.assign({}, rubricaForm, { criterios: rubricaForm.criterios.filter(function (_, i) { return i !== index; }) }));
   }
 
   function handleCreateAnuncio(e: FormEvent) {
@@ -506,15 +453,15 @@ export default function AsignaturaDetailPage() {
     if (!csvFile || !asignatura) return;
     setSavingCsv(true);
     asignaturasApi.importEstudiantesCsv(Number(id), csvFile)
-      .then(function(res) {
+      .then(function (res) {
         setAsignatura(res.data);
         setCsvFile(null);
         alert('Estudiantes importados correctamente');
       })
-      .catch(function(err: any) {
+      .catch(function (err: any) {
         alert((err.response && err.response.data && err.response.data.message) || 'Error al importar CSV');
       })
-      .finally(function() {
+      .finally(function () {
         setSavingCsv(false);
       });
   }
@@ -1553,149 +1500,8 @@ export default function AsignaturaDetailPage() {
       )}
 
       {/* ===== RUBRICAS TAB ===== */}
-      {tab === 'rubricas' && (
-        <div className="animate-in fade-in duration-300">
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h3 className="text-xl font-bold text-navy-900 dark:text-white">Rúbricas de Evaluación</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Criterios objetivos para una calificación transparente</p>
-            </div>
-            {canManageContent && (
-              <button
-                onClick={function () { setShowRubricaForm(!showRubricaForm); }}
-                className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5"
-              >
-                {showRubricaForm ? 'Cancelar' : '+ Nueva rúbrica'}
-              </button>
-            )}
-          </div>
-
-          {showRubricaForm && canManageContent && (
-            <form onSubmit={handleCreateRubrica} className="mb-8 space-y-6 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-xl border border-gray-100 dark:border-navy-900 transition-all animate-in slide-in-from-top-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Nombre de la Rúbrica</label>
-                    <input type="text" value={rubricaForm.nombre} onChange={function (e) { setRubricaForm(Object.assign({}, rubricaForm, { nombre: e.target.value })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Tarea Vinculada</label>
-                    <select value={rubricaForm.tareaId} onChange={function (e) { setRubricaForm(Object.assign({}, rubricaForm, { tareaId: Number(e.target.value) })); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all">
-                      <option value={0} disabled>Seleccionar tarea asociada...</option>
-                      {rubricaTareas.map(function (t) { return <option key={t.id} value={t.id}>{t.titulo}</option>; })}
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Instrucciones o Detalles</label>
-                  <textarea value={rubricaForm.descripcion} onChange={function (e) { setRubricaForm(Object.assign({}, rubricaForm, { descripcion: e.target.value })); }} rows={4} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 transition-all" />
-                </div>
-              </div>
-
-              {/* Criterios section */}
-              <div className="pt-6 border-t border-gray-100 dark:border-navy-900">
-                <div className="flex items-center justify-between mb-4">
-                  <h4 className="text-sm font-bold text-navy-900 dark:text-white uppercase tracking-widest">Dimensiones de Evaluación</h4>
-                  <button type="button" onClick={addCriterio} className="text-[10px] font-bold bg-navy-100 dark:bg-navy-900 text-sky-600 dark:text-sky-400 px-3 py-1.5 rounded-lg hover:bg-sky-500 hover:text-white transition-all">+ Añadir Dimensión</button>
-                </div>
-                
-                <div className="grid gap-4">
-                  {rubricaForm.criterios.map(function (c, idx) {
-                    return (
-                      <div key={idx} className="group relative rounded-2xl border border-gray-100 dark:border-navy-900 bg-gray-50/50 dark:bg-navy-900/30 p-6 transition-all hover:bg-white dark:hover:bg-navy-900 hover:shadow-md">
-                        <button type="button" onClick={function () { removeCriterio(idx); }} className="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors">
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                        </button>
-                        
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                          <div className="md:col-span-3">
-                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-tighter mb-1 block">Título del Criterio</label>
-                            <input type="text" value={c.nombre} onChange={function (e) { updateCriterio(idx, 'nombre', e.target.value); }} placeholder="Ej: Calidad técnica, Ortografía..." className="w-full bg-transparent border-none p-0 text-sm font-bold text-navy-900 dark:text-white focus:ring-0 placeholder-gray-300" />
-                          </div>
-                          <div>
-                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-tighter mb-1 block">Peso (Pts)</label>
-                            <input type="number" value={c.puntuacionMaxima} onChange={function (e) { updateCriterio(idx, 'puntuacionMaxima', Number(e.target.value)); }} className="w-full bg-transparent border-none p-0 text-sm font-bold text-sky-500 focus:ring-0" />
-                          </div>
-                        </div>
-                        
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                          <input type="text" value={c.nivelExcelente} onChange={function (e) { updateCriterio(idx, 'nivelExcelente', e.target.value); }} placeholder="Excelente..." className="rounded-lg border border-gray-200 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-xs focus:border-green-500" />
-                          <input type="text" value={c.nivelBueno} onChange={function (e) { updateCriterio(idx, 'nivelBueno', e.target.value); }} placeholder="Bueno..." className="rounded-lg border border-gray-200 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-xs focus:border-sky-500" />
-                          <input type="text" value={c.nivelSuficiente} onChange={function (e) { updateCriterio(idx, 'nivelSuficiente', e.target.value); }} placeholder="Suficiente..." className="rounded-lg border border-gray-200 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-xs focus:border-amber-500" />
-                          <input type="text" value={c.nivelInsuficiente} onChange={function (e) { updateCriterio(idx, 'nivelInsuficiente', e.target.value); }} placeholder="Insuficiente..." className="rounded-lg border border-gray-200 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-xs focus:border-red-500" />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex justify-end pt-4">
-                <button type="submit" className="rounded-xl bg-sky-500 px-8 py-3 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Finalizar y Crear Rúbrica</button>
-              </div>
-            </form>
-          )}
-
-          {rubricasList.length === 0 ? (
-            <div className="rounded-2xl bg-white dark:bg-navy-950 p-12 text-center shadow-sm border border-gray-100 dark:border-navy-900 transition-colors">
-              <div className="text-4xl mb-4 opacity-30">⚖️</div>
-              <p className="text-gray-500 dark:text-gray-400 font-medium">No se han definido rúbricas para esta asignatura</p>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              {rubricasList.map(function (r) {
-                return (
-                  <div key={r.id} className="rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 transition-all">
-                    <div className="flex items-start justify-between mb-6">
-                      <div>
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="bg-sky-500 text-white text-[10px] font-bold uppercase py-0.5 px-2 rounded-lg">Rúbrica Oficial</span>
-                          <h4 className="text-lg font-bold text-navy-900 dark:text-white">{r.nombre}</h4>
-                        </div>
-                        {r.tareaTitulo && <p className="text-xs font-bold text-sky-600 dark:text-sky-400 uppercase tracking-widest">Vinculada a: {r.tareaTitulo}</p>}
-                        {r.descripcion && <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 font-medium max-w-2xl">{r.descripcion}</p>}
-                      </div>
-                      {canManageContent && (
-                        <button onClick={function () { if (confirm('¿Eliminar rúbrica?')) rubricasApi.eliminar(r.id).then(function () { loadRubricas(Number(id)); }); }} className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 transition-all">
-                          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                        </button>
-                      )}
-                    </div>
-                    
-                    <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-navy-900">
-                      <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="bg-navy-50/50 dark:bg-navy-900/50">
-                            <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-navy-900">Dimensión</th>
-                            <th className="p-4 text-center text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-navy-900">Pts</th>
-                            <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-green-600 border-b border-gray-100 dark:border-navy-900">Excelente</th>
-                            <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-sky-600 border-b border-gray-100 dark:border-navy-900">Bueno</th>
-                            <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-amber-600 border-b border-gray-100 dark:border-navy-900">Regular</th>
-                            <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-red-600 border-b border-gray-100 dark:border-navy-900">Insuficiente</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-50 dark:divide-navy-900">
-                          {r.criterios && r.criterios.map(function (c) {
-                            return (
-                              <tr key={c.id} className="hover:bg-gray-50/50 dark:hover:bg-navy-900/20 transition-colors">
-                                <td className="p-4 text-xs font-bold text-navy-900 dark:text-white">{c.nombre}</td>
-                                <td className="p-4 text-center text-xs font-black text-sky-500">{c.puntuacionMaxima}</td>
-                                <td className="p-4 text-[10px] font-medium text-gray-600 dark:text-gray-400 leading-tight min-w-[120px]">{c.nivelExcelente || '-'}</td>
-                                <td className="p-4 text-[10px] font-medium text-gray-600 dark:text-gray-400 leading-tight min-w-[120px]">{c.nivelBueno || '-'}</td>
-                                <td className="p-4 text-[10px] font-medium text-gray-600 dark:text-gray-400 leading-tight min-w-[120px]">{c.nivelSuficiente || '-'}</td>
-                                <td className="p-4 text-[10px] font-medium text-gray-600 dark:text-gray-400 leading-tight min-w-[120px]">{c.nivelInsuficiente || '-'}</td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+      {tab === 'rubricas' && id && !isNew && (
+        <RubricasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} />
       )}
 
       {/* ===== ESTUDIANTES TAB ===== */}
