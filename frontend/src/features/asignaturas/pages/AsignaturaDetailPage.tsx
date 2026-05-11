@@ -77,15 +77,8 @@ import { normalizeRole } from '../utils/visibleTabs';
   var showAnuncioFormState = useState(false);
   var showAnuncioForm = showAnuncioFormState[0];
   var setShowAnuncioForm = showAnuncioFormState[1];
-  var anuncioFormState = useState({
-    titulo: '',
-    contenido: '',
-    importante: false,
-    tipoDestino: 'asignatura',
-    gradoId: '',
-    grupoId: '',
-    esGeneral: false,
-  });
+  var anuncioFormState = useState({ titulo: '', contenido: '', importante: false, tipoDestino: 'asignatura',
+    gradoId: '', grupoId: '', esGeneral: false });
   var anuncioForm = anuncioFormState[0];
   var setAnuncioForm = anuncioFormState[1];
 
