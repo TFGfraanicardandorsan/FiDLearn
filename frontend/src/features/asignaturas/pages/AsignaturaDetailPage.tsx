@@ -1,11 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext';
-import { asignaturasApi } from '../api/asignaturas';
-import { gradosApi } from '../../grados/api/grados';
-import type { Asignatura } from '../types';
-import type { Grado } from '../../grados/types';
-import { usuariosApi } from '../../auth/api/endpointsApi';
 import { AsistenciaPanel } from '../modules/asistencia';
 import { EntregasPanel } from '../modules/entregas';
 import { CarpetasPanel } from '../modules/carpetas';
@@ -22,89 +17,34 @@ import  { ALL_TABS, type Tab } from '../constants/tabs';
 import { normalizeRole } from '../utils/visibleTabs';
 import { EstudiantePanel } from '../modules/estudiantes';
 import PanelProfesor from '../modules/profesores/components/ProfesorPanel';
+import { useAsignaturaBase } from '../hooks/useAsignaturaBase';
+import AsignaturaForm from '../components/AsignaturaForm';
+import { useAsignaturaGrupos } from '../modules/grupos/hooks/useAsignaturaGrupos';
+import Info from '../modules/info/components/Info';
+import InfoAdmin from '../modules/info/components/InfoAdmin';
 
   export default function AsignaturaDetailPage() {
 
-  var params = useParams<{ id: string }>();
-  var id = params.id;
-  var navigate = useNavigate();
-  var auth = useAuth();
-  var user = auth.user;
-  var isNew = id === 'new';
+    const params = useParams<{ id: string }>();
+    const id = params.id;
+    const isNew = id === 'new';
+    const { asignatura, setAsignatura, gradosList,meId,form,update,loading,
+      error,saving,handleSubmitAsignatura,navigate } = useAsignaturaBase(id, isNew);
+    const gruposHook = useAsignaturaGrupos(Number(id));
 
-  var asignaturaState = useState<Asignatura | null>(null);
-  var asignatura = asignaturaState[0];
-  var setAsignatura = asignaturaState[1];
+    const [tab, setTab] = useState<Tab>(isNew ? 'info' : 'anuncios');
+    const auth = useAuth();
+    const user = auth.user;
 
-  var tabState = useState<Tab>(isNew ? 'info' : 'anuncios');
-  var tab = tabState[0];
-  var setTab = tabState[1];
+    // Role check
+    const isAdmin = user && user.role === 'ROLE_ADMIN';
+    const isProfesor = user && user.role === 'ROLE_PROFESOR';
+    const isEstudiante = user && user.role === 'ROLE_ESTUDIANTE';
+    const canManageContent = isAdmin || isProfesor;
+    const role = normalizeRole(user?.role);
+    // TABS
+    const TABS = ALL_TABS.filter((t) => !t.roles || (role && t.roles.includes(role)));
 
-  var loadingState = useState(!isNew);
-  var loading = loadingState[0];
-  var setLoading = loadingState[1];
-
-  var errorState = useState('');
-  var error = errorState[0];
-  var setError = errorState[1];
-
-  var formState = useState<Partial<Asignatura>>({ nombre: '', descripcion: '', url: '', aula: '', siglas: '', gradoId: 0 });
-  var form = formState[0];
-  var setForm = formState[1];
-
-  var gradosListState = useState<Grado[]>([]);
-  var gradosList = gradosListState[0];
-  var setGradosList = gradosListState[1];
-
-  var savingState = useState(false);
-  var saving = savingState[0];
-  var setSaving = savingState[1];
-
-  const isEstudiante = user && user.role === 'ROLE_ESTUDIANTE';
-
-  // My user ID (for grupo membership checks)
-  const meIdState = useState<number | null>(null);
-  const meId = meIdState[0];
-  const setMeId = meIdState[1];
-
-  // Role check
-  const isAdmin = user && user.role === 'ROLE_ADMIN';
-  const isProfesor = user && user.role === 'ROLE_PROFESOR';
-  const canManageContent = isAdmin || isProfesor;
-  
-  const role = normalizeRole(user?.role);
-  const TABS = ALL_TABS.filter((t) => !t.roles || (role && t.roles.includes(role)));
-
-  useEffect(function () {
-    if (!isNew && id) {
-      asignaturasApi.getById(Number(id))
-        .then(function (r) { setAsignatura(r.data); setForm(r.data); })
-        .catch(function () { setError('Asignatura no encontrada'); })
-        .finally(function () { setLoading(false); });
-    }
-    // Fetch current user ID (for grupo membership checks)
-    usuariosApi.me().then(function (r) { setMeId(r.data.id); }).catch(function () { });
-    // Fetch degrees for the dropdown
-    gradosApi.getAll().then(function (r) {
-      setGradosList(r.data);
-      if (isNew && r.data.length > 0) {
-        update('gradoId', r.data[0].id);
-      }
-    }).catch(function () { });
-  }, [id, isNew]);
-
-
-  function update(field: string, value: any) { setForm(function (prev) { return Object.assign({}, prev, { [field]: value }); }); }
-
-  function handleSubmitAsignatura(e: FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setError('');
-    (isNew ? asignaturasApi.create(form) : asignaturasApi.update(Number(id), form))
-      .then(function () { navigate('/asignaturas'); })
-      .catch(function (err: any) { setError(err.response && err.response.data && err.response.data.message || 'Error al guardar'); })
-      .finally(function () { setSaving(false); });
-  }
 
   if (loading) {
     return (
@@ -117,51 +57,8 @@ import PanelProfesor from '../modules/profesores/components/ProfesorPanel';
   // ===== NEW ASIGNATURA FORM =====
   if (isNew) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="mb-6 text-2xl font-bold text-navy-900 dark:text-white">Nueva asignatura</h2>
-        {error && <div className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-400 border border-red-100 dark:border-red-900/50">{error}</div>}
-        <form onSubmit={handleSubmitAsignatura} className="space-y-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
-          <div>
-            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Nombre</label>
-            <input type="text" value={form.nombre || ''} onChange={function (e) { update('nombre', e.target.value); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Siglas</label>
-            <input type="text" value={form.siglas || ''} onChange={function (e) { update('siglas', e.target.value); }} required maxLength={20} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Descripcion</label>
-            <textarea value={form.descripcion || ''} onChange={function (e) { update('descripcion', e.target.value); }} rows={3} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">URL</label>
-            <input type="url" value={form.url || ''} onChange={function (e) { update('url', e.target.value); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Aula</label>
-            <input type="text" value={form.aula || ''} onChange={function (e) { update('aula', e.target.value); }} placeholder="Ej: Aula 1.1, Laboratorio 2, etc." className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Grado</label>
-            <select
-              value={form.gradoId || ''}
-              onChange={function (e) { update('gradoId', Number(e.target.value)); }}
-              required
-              className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all"
-            >
-              <option value="" disabled>Selecciona un grado</option>
-              {gradosList.map(function (g) {
-                return <option key={g.id} value={g.id}>{g.nombre} ({g.cursoAcademico})</option>;
-              })}
-            </select>
-          </div>
-          <div className="flex gap-3 pt-6">
-            <button type="submit" disabled={saving} className="rounded-xl bg-sky-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 disabled:opacity-50 transition-all transform hover:-translate-y-0.5">{saving ? 'Guardando...' : 'Crear curso'}</button>
-            <button type="button" onClick={function () { navigate('/asignaturas'); }} className="rounded-xl bg-gray-100 dark:bg-navy-900 px-6 py-2.5 text-sm font-bold text-navy-900 dark:text-white hover:bg-gray-200 dark:hover:bg-navy-800 transition-all">Cancelar</button>
-          </div>
-        </form>
-      </div>
-    );
+    <AsignaturaForm form={form} update={update} gradosList={gradosList} saving={saving} error={error} handleSubmitAsignatura={handleSubmitAsignatura} navigate={navigate} />
+    )
   }
 
   // ===== VIRTUAL CLASSROOM VIEW =====
@@ -195,87 +92,18 @@ import PanelProfesor from '../modules/profesores/components/ProfesorPanel';
         </div>
       )}
 
-      {/* ===== INFO TAB ===== */}
+      {/* ===== INFO TAB ADMIN ===== */}
       {tab === 'info' && isAdmin && (!asignatura || !asignatura.gradoId) && (
-        <form onSubmit={handleSubmitAsignatura} className="space-y-4 rounded-2xl bg-white dark:bg-navy-950 p-6 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
-          <h3 className="text-xl font-bold text-navy-900 dark:text-white mb-4">Editar asignatura</h3>
-          <div>
-            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Nombre</label>
-            <input type="text" value={form.nombre || ''} onChange={function (e) { update('nombre', e.target.value); }} required className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Siglas</label>
-            <input type="text" value={form.siglas || ''} onChange={function (e) { update('siglas', e.target.value); }} required maxLength={20} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Descripcion</label>
-            <textarea value={form.descripcion || ''} onChange={function (e) { update('descripcion', e.target.value); }} rows={3} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">URL</label>
-            <input type="url" value={form.url || ''} onChange={function (e) { update('url', e.target.value); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Aula</label>
-            <input type="text" value={form.aula || ''} onChange={function (e) { update('aula', e.target.value); }} className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all" />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-bold text-navy-900 dark:text-gray-300">Grado</label>
-            <select
-              value={form.gradoId || ''}
-              onChange={function (e) { update('gradoId', Number(e.target.value)); }}
-              required
-              className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-navy-900 dark:text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all"
-            >
-              <option value="" disabled>Selecciona un grado</option>
-              {gradosList.map(function (g) {
-                return <option key={g.id} value={g.id}>{g.nombre} ({g.cursoAcademico})</option>;
-              })}
-            </select>
-          </div>
-          <button type="submit" disabled={saving} className="rounded-xl bg-sky-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 disabled:opacity-50 transition-all transform hover:-translate-y-0.5">{saving ? 'Guardando...' : 'Guardar cambios'}</button>
-        </form>
+        <InfoAdmin form={form} update={update} gradosList={gradosList} saving={saving} handleSubmitAsignatura={handleSubmitAsignatura} />
       )}
+      {/* ===== INFO TAB ===== */}
       {tab === 'info' && (!isAdmin || (asignatura && asignatura.gradoId)) && (
-        <div className="space-y-6 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
-          <div className="border-b border-gray-100 dark:border-navy-900 pb-4">
-            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Información de la asignatura</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Detalles técnicos y académicos</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Nombre:</strong> {asignatura ? asignatura.nombre : ''}</p>
-              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Siglas:</strong> {asignatura ? asignatura.siglas : ''}</p>
-              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors leading-relaxed"><strong>Descripción:</strong> {asignatura && asignatura.descripcion ? asignatura.descripcion : 'Sin descripción'}</p>
-              {asignatura && asignatura.aula && <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Aula:</strong> {asignatura.aula}</p>}
-            </div>
-            <div className="space-y-4">
-              {asignatura && asignatura.url && (
-                <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors">
-                  <strong>URL:</strong> <a href={asignatura.url} target="_blank" rel="noopener noreferrer" className="text-sky-500 hover:text-sky-600 font-bold transition-colors">{asignatura.url}</a>
-                </p>
-              )}
-              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Grado:</strong> {asignatura && asignatura.gradoNombre ? asignatura.gradoNombre : 'N/A'}</p>
-              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Coordinador:</strong> {asignatura && asignatura.creadorNombre ? asignatura.creadorNombre : 'N/A'}</p>
-              <div className="flex gap-4 pt-2">
-                <div className="bg-sky-50 dark:bg-sky-900/10 px-3 py-2 rounded-xl border border-sky-100 dark:border-sky-900/20">
-                  <p className="text-[10px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-widest">Profesores</p>
-                  <p className="text-lg font-bold text-navy-900 dark:text-white">{asignatura && asignatura.profesorIds ? asignatura.profesorIds.length : 0}</p>
-                </div>
-                <div className="bg-navy-50 dark:bg-navy-900/50 px-3 py-2 rounded-xl border border-navy-100 dark:border-navy-900">
-                  <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">Estudiantes</p>
-                  <p className="text-lg font-bold text-navy-900 dark:text-white">{asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+        <Info asignatura={asignatura} /> )}
 
       {/* ===== ANUNCIOS TAB (módulo) ===== */}
-      {/* {tab === 'anuncios' && id && !isNew && (
+      {tab === 'anuncios' && id && !isNew && (
         <AnunciosPanel asignaturaId={Number(id)} canManageContent={!!canManageContent}
-          gradosList={gradosList} grupos={grupos} /> )} */}
+          gradosList={gradosList} grupos={gruposHook.grupos} /> )}
 
       {/* ===== MATERIALES TAB ===== */}
       {tab === 'materiales' && id && !isNew && (
