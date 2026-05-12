@@ -468,7 +468,7 @@ import { normalizeRole } from '../utils/visibleTabs';
       )}
 
       {/* ===== ANUNCIOS TAB (módulo) ===== */}
-      {tab === 'anuncios' && (
+      {tab === 'anuncios' && id && !isNew && (
         <AnunciosPanel
           asignaturaId={Number(id)}
           canManageContent={!!canManageContent}
@@ -478,12 +478,12 @@ import { normalizeRole } from '../utils/visibleTabs';
       )}
 
       {/* ===== MATERIALES TAB ===== */}
-      {tab === 'materiales' && (
+      {tab === 'materiales' && id && !isNew && (
         <CarpetasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} />
       )}
 
       {/* ===== HORARIOS TAB (módulo) ===== */}
-      {tab === 'horarios' && (
+      {tab === 'horarios' && id && !isNew && (
         <HorariosPanel
           asignaturaId={Number(id)}
           canManageContent={!!canManageContent}
@@ -493,21 +493,21 @@ import { normalizeRole } from '../utils/visibleTabs';
       )}
 
       {/* ===== TAREAS TAB (módulo) ===== */}
-      {tab === 'tareas' && (
+      {tab === 'tareas' && id && !isNew && (
         <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="tareas" />
       )}
 
       {/* ===== EVALUACIONES TAB ===== */}
-      {tab === 'evaluaciones' && (
+      {tab === 'evaluaciones' && id && !isNew && (
         <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="evaluaciones" />
       )}
 
       {/* ===== SIMULACROS TAB ===== */}
-      {tab === 'simulacros' && (
+      {tab === 'simulacros' && id && !isNew && (
         <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="simulacros" />
       )}
 
-      {tab === 'foro' && (
+      {tab === 'foro' && id && !isNew && (
         <ForoPanel asignaturaId={Number(id)} />
       )}
 
@@ -613,7 +613,7 @@ import { normalizeRole } from '../utils/visibleTabs';
       )}
 
       {/* ===== ASISTENCIA TAB ===== */}
-      {tab === 'asistencia' && (
+      {tab === 'asistencia' && id && !isNew && (
         <AsistenciaPanel
           asignaturaId={Number(id)}
           canManageContent={!!canManageContent}
@@ -624,7 +624,7 @@ import { normalizeRole } from '../utils/visibleTabs';
       )}
 
       {/* ===== PROGRESO TAB (módulo) ===== */}
-      {tab === 'progreso' && (
+      {tab === 'progreso' && id && !isNew &&  (
         <ProgresoPanel asignaturaId={Number(id)} />
       )}
 
@@ -717,12 +717,12 @@ import { normalizeRole } from '../utils/visibleTabs';
       )}
 
       {/* ===== LOGROS TAB (módulo) ===== */}
-      {tab === 'logros' && (
+      {tab === 'logros' && id && !isNew && (
         <LogrosPanel asignaturaId={Number(id)} isAdmin={!!isAdmin} />
       )}
 
       {/* ====== TUTORÍAS TAB (módulo) ===== */}
-      {tab === 'tutorias' && (
+      {tab === 'tutorias' && id && !isNew && (
         <TutoriasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} />
       )}
 
