@@ -21,6 +21,7 @@ import { TutoriasPanel } from '../modules/tutorias';
 import { GruposPanel } from '../modules/grupos';
 import  { ALL_TABS, type Tab } from '../constants/tabs';
 import { normalizeRole } from '../utils/visibleTabs';
+import { EstudiantePanel } from '../modules/estudiantes';
 
   export default function AsignaturaDetailPage() {
   // Estado para asignar profesor
@@ -76,19 +77,6 @@ import { normalizeRole } from '../utils/visibleTabs';
   const meId = meIdState[0];
   const setMeId = meIdState[1];
 
-  // Estudiantes
-  var estudiantesListState = useState<Usuario[]>([]);
-  var estudiantesList = estudiantesListState[0];
-  var setEstudiantesList = estudiantesListState[1];
-  var selectedEstudianteIdState = useState<number | ''>('');
-  var selectedEstudianteId = selectedEstudianteIdState[0];
-  var setSelectedEstudianteId = selectedEstudianteIdState[1];
-  var csvFileState = useState<File | null>(null);
-  var csvFile = csvFileState[0];
-  var setCsvFile = csvFileState[1];
-  var savingCsvState = useState(false);
-  var savingCsv = savingCsvState[0];
-  var setSavingCsv = savingCsvState[1];
 
   // Role check
   const isAdmin = user && user.role === 'ROLE_ADMIN';
@@ -116,15 +104,6 @@ import { normalizeRole } from '../utils/visibleTabs';
     }).catch(function () { });
   }, [id, isNew]);
 
-  // Load tab data when switching
-  useEffect(function () {
-    if (!id || isNew) return;    
-    if (tab === 'estudiantes' && isAdmin) {
-      usuariosApi.getAll().then(function (r) {
-        setEstudiantesList(r.data.filter(function(u: Usuario) { return u.role === 'ROLE_ESTUDIANTE'; }));
-      }).catch(function() {});
-    }
-  }, [tab, id, isNew]);
 
   function update(field: string, value: any) { setForm(function (prev) { return Object.assign({}, prev, { [field]: value }); }); }
 
@@ -136,44 +115,6 @@ import { normalizeRole } from '../utils/visibleTabs';
       .then(function () { navigate('/asignaturas'); })
       .catch(function (err: any) { setError(err.response && err.response.data && err.response.data.message || 'Error al guardar'); })
       .finally(function () { setSaving(false); });
-  }
-
-  function handleAddEstudiante(e: FormEvent) {
-    e.preventDefault();
-    if (!selectedEstudianteId || !asignatura) return;
-    asignaturasApi.addEstudiante(Number(id), Number(selectedEstudianteId))
-      .then(function(res) {
-        setAsignatura(res.data);
-        setSelectedEstudianteId('');
-      })
-      .catch(function(err: any) { alert((err.response && err.response.data && err.response.data.message) || 'Error al añadir estudiante'); });
-  }
-
-  function handleRemoveEstudiante(estudianteId: number) {
-    if (!confirm('¿Desmatricular estudiante?')) return;
-    asignaturasApi.removeEstudiante(Number(id), estudianteId)
-      .then(function(res) {
-        setAsignatura(res.data);
-      })
-      .catch(function() { alert('Error al remover estudiante'); });
-  }
-
-  function handleImportCsv(e: FormEvent) {
-    e.preventDefault();
-    if (!csvFile || !asignatura) return;
-    setSavingCsv(true);
-    asignaturasApi.importEstudiantesCsv(Number(id), csvFile)
-      .then(function (res) {
-        setAsignatura(res.data);
-        setCsvFile(null);
-        alert('Estudiantes importados correctamente');
-      })
-      .catch(function (err: any) {
-        alert((err.response && err.response.data && err.response.data.message) || 'Error al importar CSV');
-      })
-      .finally(function () {
-        setSavingCsv(false);
-      });
   }
 
   function handleAsignarProfesor(p: Usuario) {
@@ -488,85 +429,7 @@ import { normalizeRole } from '../utils/visibleTabs';
 
       {/* ===== ESTUDIANTES TAB ===== */}
       {tab === 'estudiantes' && isAdmin && (
-        <div className="animate-in fade-in duration-300 space-y-8">
-          <div className="mb-6">
-            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Gestión de Matriculación</h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Control de acceso y listado de alumnos inscritos</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <form onSubmit={handleAddEstudiante} className="rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 flex flex-col gap-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-900/20 flex items-center justify-center text-sky-500">👤</div>
-                <h4 className="font-bold text-navy-900 dark:text-white">Añadir Individualmente</h4>
-              </div>
-              <div className="flex-1">
-                <label className="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2">Seleccionar Estudiante</label>
-                <select
-                  value={selectedEstudianteId}
-                  onChange={function (e) { setSelectedEstudianteId(Number(e.target.value)); }}
-                  required
-                  className="w-full rounded-lg border border-gray-300 dark:border-navy-800 bg-white dark:bg-navy-900 px-3 py-2 text-sm text-navy-900 dark:text-white focus:border-sky-500 transition-all font-bold"
-                >
-                  <option value="" disabled>Buscar alumno disponible...</option>
-                  {estudiantesList.filter(function(e) { return !(asignatura && asignatura.estudianteIds && asignatura.estudianteIds.indexOf(e.id) !== -1); }).map(function(est) {
-                    return <option key={est.id} value={est.id}>{est.nombre} {est.apellido} ({est.email})</option>;
-                  })}
-                </select>
-              </div>
-              <button type="submit" className="w-full rounded-xl bg-sky-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all transform hover:-translate-y-0.5">Confirmar Matrícula</button>
-            </form>
-
-            <form onSubmit={handleImportCsv} className="rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 flex flex-col gap-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-900/20 flex items-center justify-center text-teal-500">📄</div>
-                <h4 className="font-bold text-navy-900 dark:text-white">Importación Masiva (CSV)</h4>
-              </div>
-              <p className="text-xs text-gray-500 font-medium leading-relaxed">Sube un archivo .csv donde la primera columna contenga el <strong>email</strong> de los estudiantes a matricular.</p>
-              <div className="relative group">
-                <input 
-                  type="file" 
-                  accept=".csv"
-                  onChange={function(e) { if(e.target.files) setCsvFile(e.target.files[0]); }} 
-                  required
-                  className="w-full text-[10px] text-gray-500 font-bold file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 dark:file:bg-navy-900 dark:file:text-sky-400 group-hover:scale-[1.01] transition-all" 
-                />
-              </div>
-              <button type="submit" disabled={savingCsv} className="w-full rounded-xl bg-teal-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-teal-500/20 hover:bg-teal-600 disabled:opacity-50 transition-all transform hover:-translate-y-0.5">{savingCsv ? 'Procesando archivo...' : 'Ejecutar Importación'}</button>
-            </form>
-          </div>
-
-          <div className="rounded-2xl bg-white dark:bg-navy-950 shadow-lg border border-gray-100 dark:border-navy-900 overflow-hidden transition-colors">
-            <div className="p-6 border-b border-gray-100 dark:border-navy-900 flex items-center justify-between bg-navy-50/30 dark:bg-navy-900/30">
-              <h4 className="text-sm font-bold text-navy-900 dark:text-white uppercase tracking-widest">Estudiantes Matriculados</h4>
-              <span className="bg-sky-500 text-white text-[10px] font-black px-3 py-1 rounded-full">{asignatura?.estudianteIds?.length || 0} ALUMNOS</span>
-            </div>
-            
-            {(!asignatura || !asignatura.estudianteIds || asignatura.estudianteIds.length === 0) ? (
-              <div className="p-12 text-center italic text-gray-400 font-medium">No se han encontrado estudiantes matriculados en esta sección</div>
-            ) : (
-              <ul className="divide-y divide-gray-100 dark:divide-navy-900">
-                {asignatura.estudianteIds.map(function(estId) {
-                  var estData = estudiantesList.find(function(u) { return u.id === estId; });
-                  return (
-                    <li key={estId} className="px-6 py-4 flex items-center justify-between hover:bg-sky-50/20 dark:hover:bg-sky-900/10 transition-colors">
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-full bg-navy-100 dark:bg-navy-900 flex items-center justify-center font-bold text-navy-500 dark:text-navy-400 border-2 border-white dark:border-navy-950 shadow-sm">
-                          {estData ? estData.nombre[0] + (estData.apellido ? estData.apellido[0] : '') : '?'}
-                        </div>
-                        <div>
-                          <p className="text-sm font-bold text-navy-900 dark:text-white uppercase tracking-tight">{estData ? estData.nombre + ' ' + (estData.apellido || '') : 'ID Alumno: ' + estId}</p>
-                          {estData && <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">{estData.email}</p>}
-                        </div>
-                      </div>
-                      <button onClick={function() { if(confirm('¿Deseas desmatricular a este estudiante?')) handleRemoveEstudiante(estId); }} className="text-[10px] font-black text-gray-400 hover:text-red-500 uppercase tracking-widest transition-colors border border-gray-200 dark:border-navy-800 rounded-lg px-3 py-1.5 hover:border-red-200">Baja</button>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </div>
-        </div>
+        <EstudiantePanel asignaturaId={Number(id)} asignatura={asignatura} setAsignatura={setAsignatura}  />
       )}
 
       {/* ===== LOGROS TAB (módulo) ===== */}
