@@ -429,8 +429,7 @@ import { EstudiantePanel } from '../modules/estudiantes';
 
       {/* ===== ESTUDIANTES TAB ===== */}
       {tab === 'estudiantes' && isAdmin && (
-        <EstudiantePanel asignaturaId={Number(id)} asignatura={asignatura} setAsignatura={setAsignatura}  />
-      )}
+        <EstudiantePanel asignaturaId={Number(id)} asignatura={asignatura} setAsignatura={setAsignatura} /> )}
 
       {/* ===== LOGROS TAB (módulo) ===== */}
       {tab === 'logros' && id && !isNew && ( <LogrosPanel asignaturaId={Number(id)} isAdmin={!!isAdmin} />)}
