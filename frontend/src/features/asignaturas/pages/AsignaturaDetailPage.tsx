@@ -6,7 +6,6 @@ import { gradosApi } from '../../grados/api/grados';
 import type { Asignatura } from '../types';
 import type { Grado } from '../../grados/types';
 import { usuariosApi } from '../../auth/api/endpointsApi';
-import type { Usuario } from '../../auth/types';
 import { AsistenciaPanel } from '../modules/asistencia';
 import { EntregasPanel } from '../modules/entregas';
 import { CarpetasPanel } from '../modules/carpetas';
@@ -22,18 +21,9 @@ import { GruposPanel } from '../modules/grupos';
 import  { ALL_TABS, type Tab } from '../constants/tabs';
 import { normalizeRole } from '../utils/visibleTabs';
 import { EstudiantePanel } from '../modules/estudiantes';
+import PanelProfesor from '../modules/profesores/components/ProfesorPanel';
 
   export default function AsignaturaDetailPage() {
-  // Estado para asignar profesor
-  var profesorSearchState = useState('');
-  var profesorSearch = profesorSearchState[0];
-  var setProfesorSearch = profesorSearchState[1];
-  var profesorResultsState = useState([] as Usuario[]);
-  var profesorResults = profesorResultsState[0];
-  var setProfesorResults = profesorResultsState[1];
-  var asignandoProfesorState = useState(false);
-  var asignandoProfesor = asignandoProfesorState[0];
-  var setAsignandoProfesor = asignandoProfesorState[1];
 
   var params = useParams<{ id: string }>();
   var id = params.id;
@@ -77,7 +67,6 @@ import { EstudiantePanel } from '../modules/estudiantes';
   const meId = meIdState[0];
   const setMeId = meIdState[1];
 
-
   // Role check
   const isAdmin = user && user.role === 'ROLE_ADMIN';
   const isProfesor = user && user.role === 'ROLE_PROFESOR';
@@ -115,34 +104,6 @@ import { EstudiantePanel } from '../modules/estudiantes';
       .then(function () { navigate('/asignaturas'); })
       .catch(function (err: any) { setError(err.response && err.response.data && err.response.data.message || 'Error al guardar'); })
       .finally(function () { setSaving(false); });
-  }
-
-  function handleAsignarProfesor(p: Usuario) {
-    var currentAsignatura = asignatura;
-    if (!currentAsignatura) return;
-    var asignaturaId: number = currentAsignatura.id;
-    setAsignandoProfesor(true);
-    asignaturasApi.addProfesor(asignaturaId, p.id)
-      .then(function () {
-        setProfesorSearch('');
-        setProfesorResults([]);
-        asignaturasApi.getById(asignaturaId).then(function (r) { setAsignatura(r.data); });
-      })
-      .finally(function () { setAsignandoProfesor(false); });
-  }
-
-  function handleQuitarProfesor(p: Usuario) {
-    var currentAsignatura = asignatura;
-    if (!currentAsignatura) return;
-    var asignaturaId: number = currentAsignatura.id;
-    setAsignandoProfesor(true);
-    asignaturasApi.removeProfesor(asignaturaId, p.id)
-      .then(function () {
-        setProfesorSearch('');
-        setProfesorResults([]);
-        asignaturasApi.getById(asignaturaId).then(function (r) { setAsignatura(r.data); });
-      })
-      .finally(function () { setAsignandoProfesor(false); });
   }
 
   if (loading) {
@@ -207,73 +168,7 @@ import { EstudiantePanel } from '../modules/estudiantes';
   return (
     <div>
       {/* Course header */}
-      <div className="mb-6 rounded-2xl bg-gradient-to-r from-navy-900 to-navy-800 p-8 text-white shadow-xl relative overflow-hidden transition-all duration-300">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500 opacity-5 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none" />
-        <h2 className="text-3xl font-bold font-heading">{asignatura ? asignatura.nombre : ''} <span className="text-sm font-bold text-sky-400 uppercase tracking-widest ml-2">[{asignatura?.siglas}]</span></h2>
-        <p className="mt-2 text-sky-100/80 max-w-2xl font-medium">{asignatura && asignatura.descripcion ? asignatura.descripcion : 'Sin descripcion'}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <span className="flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur-sm px-4 py-1.5 text-xs font-bold border border-white/10 shadow-sm transition-all hover:bg-white/20">
-            👥 {asignatura && asignatura.profesorIds ? asignatura.profesorIds.length : 0} profesores
-          </span>
-          <span className="flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur-sm px-4 py-1.5 text-xs font-bold border border-white/10 shadow-sm transition-all hover:bg-white/20">
-            🎓 {asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0} estudiantes
-          </span>
-          {/* Admin: asignar profesor */}
-          {isAdmin && asignatura && (
-            <div className="relative flex items-center gap-2">
-              <div className="flex items-center gap-2 bg-white/10 rounded-lg px-3 py-1 border border-white/10 focus-within:border-sky-500 transition-all ml-4">
-                <svg className="w-3.5 h-3.5 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <input
-                  type="text"
-                  placeholder="Asignar profesor..."
-                  value={profesorSearch}
-                  onChange={function (e) {
-                    setProfesorSearch(e.target.value);
-                    if (e.target.value.length > 2) {
-                      usuariosApi.search(e.target.value).then(function (r) {
-                        setProfesorResults(r.data.filter(function (u) { return u.role === 'ROLE_PROFESOR'; }));
-                      });
-                    } else {
-                      setProfesorResults([]);
-                    }
-                  }}
-                  className="bg-transparent border-none px-0 py-1 text-xs text-white placeholder-sky-200/50 focus:ring-0 w-40"
-                />
-              </div>
-              {profesorResults.length > 0 && (
-                <div className="absolute mt-8 z-10 w-64 rounded-lg bg-white shadow-lg border border-gray-200">
-                  {profesorResults.map(function (p) {
-                    const currentAsignatura = asignatura;
-                    if (!currentAsignatura) return null;
-                    const alreadyAssigned = currentAsignatura.profesorIds.includes(p.id);
-                    return (
-                      <div key={p.id} className="flex items-center justify-between px-3 py-2 border-b last:border-b-0">
-                        <span className="text-xs text-navy-900">{p.nombre} {p.apellido}</span>
-                        <div className="flex gap-1">
-                          <button
-                            disabled={alreadyAssigned || asignandoProfesor}
-                            className={`ml-2 rounded bg-indigo-600 px-2 py-1 text-xs text-white hover:bg-indigo-700 disabled:bg-gray-300`}
-                            onClick={function () { handleAsignarProfesor(p); }}
-                          >{alreadyAssigned ? 'Asignado' : 'Asignar'}</button>
-                          {alreadyAssigned && (
-                            <button
-                              disabled={asignandoProfesor}
-                              className="ml-2 rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700 disabled:bg-gray-300"
-                              onClick={function () { handleQuitarProfesor(p); }}
-                            >Quitar</button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+     <PanelProfesor asignatura={asignatura} isAdmin={!!isAdmin} setAsignatura={setAsignatura} />
 
       {/* Tabs */}
       <div className="mb-8 flex gap-1 overflow-x-auto rounded-xl bg-white dark:bg-navy-950 p-1.5 shadow-sm border border-gray-100 dark:border-navy-900 transition-colors no-scrollbar">
