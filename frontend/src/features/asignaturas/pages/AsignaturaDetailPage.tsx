@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext';
-import { gruposApi, tutoriasApi } from '../../../api/endpoints';
+import { gruposApi } from '../../../api/endpoints';
 import { asignaturasApi } from '../api/asignaturas';
 import { gradosApi } from '../../grados/api/grados';
-import type { Grupo, HorarioTutoria, CreateHorarioTutoria, SolicitudTutoria } from '../../../types';
+import type { Grupo } from '../../../types';
 import type { Asignatura } from '../types';
 import type { Grado } from '../../grados/types';
 import { usuariosApi } from '../../auth/api/endpointsApi';
@@ -102,16 +102,13 @@ import { normalizeRole } from '../utils/visibleTabs';
   var savingCsv = savingCsvState[0];
   var setSavingCsv = savingCsvState[1];
 
-
   // Role check
-  var isAdmin = user && user.role === 'ROLE_ADMIN';
-  var isProfesor = user && user.role === 'ROLE_PROFESOR';
-  var canManageContent = isAdmin || isProfesor;
+  const isAdmin = user && user.role === 'ROLE_ADMIN';
+  const isProfesor = user && user.role === 'ROLE_PROFESOR';
+  const canManageContent = isAdmin || isProfesor;
   
   const role = normalizeRole(user?.role);
   const TABS = ALL_TABS.filter((t) => !t.roles || (role && t.roles.includes(role)));
-
-  // ============================
 
   useEffect(function () {
     if (!isNew && id) {
@@ -137,9 +134,6 @@ import { normalizeRole } from '../utils/visibleTabs';
     var numId = Number(id);
     
     if (tab === 'grupos') gruposApi.getByAsignatura(numId).then(function (r) { setGrupos(r.data); }).catch(function () { });
-    if (tab === 'calificaciones') {
-      // handled by EntregasPanel
-    }
     if (tab === 'estudiantes' && isAdmin) {
       usuariosApi.getAll().then(function (r) {
         setEstudiantesList(r.data.filter(function(u: Usuario) { return u.role === 'ROLE_ESTUDIANTE'; }));
@@ -161,7 +155,6 @@ import { normalizeRole } from '../utils/visibleTabs';
 
   // ===== HELPERS =====
   function loadGrupos() { gruposApi.getByAsignatura(Number(id)).then(function (r) { setGrupos(r.data); }); }
-
 
   function handleCreateGrupo(e: FormEvent) {
     e.preventDefault();
@@ -469,47 +462,32 @@ import { normalizeRole } from '../utils/visibleTabs';
 
       {/* ===== ANUNCIOS TAB (módulo) ===== */}
       {tab === 'anuncios' && id && !isNew && (
-        <AnunciosPanel
-          asignaturaId={Number(id)}
-          canManageContent={!!canManageContent}
-          gradosList={gradosList}
-          grupos={grupos}
-        />
-      )}
+        <AnunciosPanel asignaturaId={Number(id)} canManageContent={!!canManageContent}
+          gradosList={gradosList} grupos={grupos} /> )}
 
       {/* ===== MATERIALES TAB ===== */}
       {tab === 'materiales' && id && !isNew && (
-        <CarpetasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} />
-      )}
+        <CarpetasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} /> )}
 
       {/* ===== HORARIOS TAB (módulo) ===== */}
       {tab === 'horarios' && id && !isNew && (
-        <HorariosPanel
-          asignaturaId={Number(id)}
-          canManageContent={!!canManageContent}
-          aula={asignatura?.aula}
-          siglas={asignatura?.siglas}
-        />
-      )}
+        <HorariosPanel asignaturaId={Number(id)} canManageContent={!!canManageContent}
+          aula={asignatura?.aula} siglas={asignatura?.siglas} /> )}
 
       {/* ===== TAREAS TAB (módulo) ===== */}
       {tab === 'tareas' && id && !isNew && (
-        <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="tareas" />
-      )}
+        <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="tareas" /> )}
 
       {/* ===== EVALUACIONES TAB ===== */}
       {tab === 'evaluaciones' && id && !isNew && (
-        <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="evaluaciones" />
-      )}
+        <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="evaluaciones" /> )}
 
       {/* ===== SIMULACROS TAB ===== */}
       {tab === 'simulacros' && id && !isNew && (
-        <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="simulacros" />
-      )}
+        <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="simulacros" /> )}
 
-      {tab === 'foro' && id && !isNew && (
-        <ForoPanel asignaturaId={Number(id)} />
-      )}
+      {/* ===== FOROS TAB ===== */}
+      {tab === 'foro' && id && !isNew && ( <ForoPanel asignaturaId={Number(id)} /> )}
 
       {/* ===== GRUPOS TAB ===== */}
       {tab === 'grupos' && (
@@ -609,29 +587,20 @@ import { normalizeRole } from '../utils/visibleTabs';
 
       {/* ===== CALIFICACIONES TAB ===== */}
       {tab === 'calificaciones' && id && !isNew && (
-        <EntregasPanel asignaturaId={Number(id)} isEstudiante={!!isEstudiante} profesoresIds={asignatura?.profesorIds || []} />
-      )}
+        <EntregasPanel asignaturaId={Number(id)} isEstudiante={!!isEstudiante} profesoresIds={asignatura?.profesorIds || []} /> )}
 
       {/* ===== ASISTENCIA TAB ===== */}
       {tab === 'asistencia' && id && !isNew && (
-        <AsistenciaPanel
-          asignaturaId={Number(id)}
-          canManageContent={!!canManageContent}
-          isEstudiante={!!isEstudiante}
-          meId={meId}
-          estudianteIds={asignatura && asignatura.estudianteIds ? asignatura.estudianteIds : []}
-        />
-      )}
+        <AsistenciaPanel asignaturaId={Number(id)} canManageContent={!!canManageContent}
+          isEstudiante={!!isEstudiante} meId={meId}
+          estudianteIds={asignatura && asignatura.estudianteIds ? asignatura.estudianteIds : []} /> )}
 
       {/* ===== PROGRESO TAB (módulo) ===== */}
-      {tab === 'progreso' && id && !isNew &&  (
-        <ProgresoPanel asignaturaId={Number(id)} />
-      )}
+      {tab === 'progreso' && id && !isNew &&  ( <ProgresoPanel asignaturaId={Number(id)} /> )}
 
       {/* ===== RUBRICAS TAB ===== */}
-      {tab === 'rubricas' && id && !isNew && (
-        <RubricasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} />
-      )}
+      {tab === 'rubricas' && id && !isNew 
+      && ( <RubricasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} /> )}
 
       {/* ===== ESTUDIANTES TAB ===== */}
       {tab === 'estudiantes' && isAdmin && (
@@ -717,14 +686,11 @@ import { normalizeRole } from '../utils/visibleTabs';
       )}
 
       {/* ===== LOGROS TAB (módulo) ===== */}
-      {tab === 'logros' && id && !isNew && (
-        <LogrosPanel asignaturaId={Number(id)} isAdmin={!!isAdmin} />
-      )}
+      {tab === 'logros' && id && !isNew && ( <LogrosPanel asignaturaId={Number(id)} isAdmin={!!isAdmin} />)}
 
       {/* ====== TUTORÍAS TAB (módulo) ===== */}
-      {tab === 'tutorias' && id && !isNew && (
-        <TutoriasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} />
-      )}
+      {tab === 'tutorias' && id && !isNew 
+      && ( <TutoriasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} /> )}
 
     </div>
   );
