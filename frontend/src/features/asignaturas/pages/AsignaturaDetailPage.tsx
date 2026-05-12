@@ -1,10 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext';
-import { gruposApi } from '../../../api/endpoints';
 import { asignaturasApi } from '../api/asignaturas';
 import { gradosApi } from '../../grados/api/grados';
-import type { Grupo } from '../../../types';
 import type { Asignatura } from '../types';
 import type { Grado } from '../../grados/types';
 import { usuariosApi } from '../../auth/api/endpointsApi';
@@ -72,7 +70,6 @@ import { normalizeRole } from '../utils/visibleTabs';
   var setSaving = savingState[1];
 
   const isEstudiante = user && user.role === 'ROLE_ESTUDIANTE';
-
 
   // My user ID (for grupo membership checks)
   const meIdState = useState<number | null>(null);
