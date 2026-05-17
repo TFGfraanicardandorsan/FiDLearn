@@ -36,7 +36,7 @@ export default function TareasPanel({ asignaturaId, canManageContent, mode = 'ta
     e.preventDefault();
     if (!selected) return;
 
-    var promise = selectedFile
+    const promise = selectedFile
       ? archivosApi.upload(selectedFile).then(function (res) { return res.data.url; })
       : Promise.resolve(entregaForm.urlAdjunto);
 
@@ -55,9 +55,9 @@ export default function TareasPanel({ asignaturaId, canManageContent, mode = 'ta
 
   function handleCalificar(entregaId: number) {
     if (!selected) return;
-    var cal = prompt('Calificacion (0-10):');
+    const cal = prompt('Calificacion (0-10):');
     if (!cal) return;
-    var comentario = prompt('Comentario (opcional):') || '';
+    const comentario = prompt('Comentario (opcional):') || '';
     entregasApi.calificar(entregaId, Number(cal), comentario)
       .then(function () { refreshEntregas(selected.id); });
   }

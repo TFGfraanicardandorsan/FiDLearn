@@ -133,7 +133,7 @@ export default function ChatConversationView({
                   </div>
 
                   {group.messages.map(function (message) {
-                    var isMine = me && message.remitenteId === me.id;
+                    const isMine = !!me && message.remitenteId === me.id;
                     return (
                       <div key={message.id} className={'flex mb-2 ' + (isMine ? 'justify-end' : 'justify-start')}>
                         <div className={'relative max-w-[85%] lg:max-w-[70%] px-4 py-2 rounded-2xl text-sm shadow-sm ' +

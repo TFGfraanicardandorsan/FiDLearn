@@ -163,7 +163,7 @@ export default function useChat(): UseChatResult {
   }, [showEmojiPicker]);
 
   useEffect(function () {
-    var alive = true;
+    let alive = true;
 
     Promise.all([
       usuariosApi.me(),
@@ -217,7 +217,7 @@ export default function useChat(): UseChatResult {
     }
 
     pollingRef.current = window.setInterval(function () {
-      var sel = selectedRef.current;
+      const sel = selectedRef.current;
       if (sel) {
         if (sel.isGroup && sel.grupo) {
           mensajesApi.getMensajesGrupo(sel.grupo.id).then(function (res) {
@@ -233,7 +233,7 @@ export default function useChat(): UseChatResult {
   }
 
   function connectWebSocket(meData: Usuario) {
-    var token = localStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
       startPolling();
       return;
@@ -302,8 +302,8 @@ export default function useChat(): UseChatResult {
       }
 
       setContacts(function (prev) {
-        var updated = prev.slice();
-        var idx = updated.findIndex(function (c) { return c.id === gId; });
+        const updated = prev.slice();
+        const idx = updated.findIndex(function (c) { return c.id === gId; });
         if (idx >= 0) {
           updated[idx] = { ...updated[idx], lastMessage: mensaje };
         }
@@ -415,9 +415,9 @@ export default function useChat(): UseChatResult {
 
   function handleEmojiInsert(emoji: string) {
     if (textareaRef.current) {
-      var el = textareaRef.current;
-      var start = el.selectionStart;
-      var end = el.selectionEnd;
+      const el = textareaRef.current;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
       setInputText(function (prev) {
         return prev.slice(0, start) + emoji + prev.slice(end);
       });
@@ -431,7 +431,7 @@ export default function useChat(): UseChatResult {
 
     setShowEmojiPicker(false);
     setEmojiRecents(function (prev) {
-      var arr = [emoji].concat(prev.filter(function (item) { return item !== emoji; }));
+      const arr = [emoji].concat(prev.filter(function (item) { return item !== emoji; }));
       return arr.slice(0, 10);
     });
   }
@@ -439,7 +439,7 @@ export default function useChat(): UseChatResult {
   function handleSendMessage() {
     if (!inputText.trim() || !selected || !me) return;
 
-    var dto: any = { contenido: inputText };
+    const dto: any = { contenido: inputText };
     if (selected.isGroup && selected.grupo) {
       dto.chatGrupoId = selected.grupo.id;
     } else if (selected.user) {
@@ -460,7 +460,7 @@ export default function useChat(): UseChatResult {
   function handleTyping() {
     if (!selected || !me) return;
     if (stompClientRef.current && stompClientRef.current.connected) {
-      var payload: any = {
+      const payload: any = {
         remitenteId: me.id,
         remitenteNombre: me.nombre,
       };
@@ -494,10 +494,10 @@ export default function useChat(): UseChatResult {
       return;
     }
 
-    var q = query.toLowerCase();
-    var results = allUsers.filter(function (u) {
+    const q = query.toLowerCase();
+    const results = allUsers.filter(function (u) {
       if (u.id === me!.id) return false;
-      var full = (u.nombre + ' ' + u.apellido + ' ' + u.username).toLowerCase();
+      const full = (u.nombre + ' ' + u.apellido + ' ' + u.username).toLowerCase();
       return full.indexOf(q) >= 0;
     });
 
@@ -519,7 +519,7 @@ export default function useChat(): UseChatResult {
 
   function handleGroupCreated(newGrupo: ChatGrupo) {
     setShowCreateGroup(false);
-    var newContact: ChatContact = {
+    const newContact: ChatContact = {
       id: 'g_' + newGrupo.id,
       isGroup: true,
       grupo: newGrupo,
@@ -541,11 +541,11 @@ export default function useChat(): UseChatResult {
     setSelected(null);
   }
 
-  var messageGroups = useMemo(function () {
+  const messageGroups = useMemo(function () {
     return groupMessagesByDate(messages);
   }, [messages]);
 
-  var showTyping = useMemo(function () {
+  const showTyping = useMemo(function () {
     return Boolean(typingInfo && selected && (
       selected.isGroup
         ? typingInfo.chatGrupoId === selected.grupo?.id

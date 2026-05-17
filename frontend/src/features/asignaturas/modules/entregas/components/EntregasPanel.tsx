@@ -47,7 +47,7 @@ export default function EntregasPanel({ asignaturaId, isEstudiante, profesoresId
         loadCalificaciones();
       })
       .catch(function (err: any) {
-        var msg = (err.response && err.response.data && err.response.data.message) || 'Error al enviar valoracion';
+        const msg = (err.response && err.response.data && err.response.data.message) || 'Error al enviar valoracion';
         setValError(msg);
       })
       .finally(function () {
@@ -55,7 +55,7 @@ export default function EntregasPanel({ asignaturaId, isEstudiante, profesoresId
       });
   }
 
-  var entregasCalificadas = misEntregas.filter(function (entrega) { return entrega.calificacion !== null; });
+  const entregasCalificadas = misEntregas.filter(function (entrega) { return entrega.calificacion !== null; });
 
   return (
     <div className="animate-in fade-in duration-300">

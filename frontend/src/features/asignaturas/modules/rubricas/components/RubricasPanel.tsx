@@ -31,7 +31,7 @@ export default function RubricasPanel({ asignaturaId, canManageContent }: { asig
     tareasApi.getByAsignatura(asignaturaId)
       .then(function (res) {
         setRubricaTareas(res.data);
-        var rubricasPendientes = res.data.map(function (tarea) {
+        const rubricasPendientes = res.data.map(function (tarea) {
           return rubricasApi.getByTarea(tarea.id)
             .then(function (response) { return response.data; })
             .catch(function () { return null; });
@@ -69,7 +69,7 @@ export default function RubricasPanel({ asignaturaId, canManageContent }: { asig
   }
 
   function updateCriterio(index: number, field: string, value: any) {
-    var newCriterios = rubricaForm.criterios.map(function (criterio, criterioIndex) {
+    const newCriterios = rubricaForm.criterios.map(function (criterio, criterioIndex) {
       if (criterioIndex === index) return Object.assign({}, criterio, { [field]: value });
       return criterio;
     });

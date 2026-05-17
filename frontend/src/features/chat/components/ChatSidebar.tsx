@@ -122,7 +122,7 @@ export default function ChatSidebar({
           </div>
         )}
         {contacts.map(function (contact) {
-          var active = selectedId === contact.id;
+          const active = selectedId === contact.id;
           return (
             <div
               key={contact.id}
