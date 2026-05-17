@@ -4,15 +4,7 @@ import { entregasApi } from '../api/entregas';
 import { valoracionesApi } from '../../../../valoraciones/api/valoraciones';
 import type { Entrega } from '../types';
 import type { Valoracion } from '../../../../valoraciones/types';
-
-// Auxiliar estrellas
-function renderStars(n: number) {
-  var stars = [];
-  for (var i = 0; i < 5; i++) {
-    stars.push(i < n ? '*' : '-');
-  }
-  return stars.join('');
-}
+import { renderStarsEntregas} from '../../../../../shared/utils/renderStarts';
 
 export default function EntregasPanel({ asignaturaId, isEstudiante, profesoresIds }: { asignaturaId: number; isEstudiante: boolean; profesoresIds: number[] }) {
   const [misEntregas, setMisEntregas] = useState<Entrega[]>([]);
@@ -141,7 +133,7 @@ export default function EntregasPanel({ asignaturaId, isEstudiante, profesoresId
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Tu calificación: <span className="text-teal-500 dark:text-teal-400 ml-2">{renderStars(valForm.puntuacion)}</span></label>
+                <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Tu calificación: <span className="text-teal-500 dark:text-teal-400 ml-2">{renderStarsEntregas(valForm.puntuacion)}</span></label>
                 <input type="range" min={1} max={5} value={valForm.puntuacion} onChange={function (e) { setValForm(Object.assign({}, valForm, { puntuacion: Number(e.target.value) })); }} className="w-full h-2 bg-gray-200 dark:bg-navy-900 rounded-lg appearance-none cursor-pointer accent-teal-500" />
                 <div className="flex justify-between text-[10px] font-bold text-gray-400 mt-1 uppercase tracking-tighter"><span>Mejorable</span><span>Excelente</span></div>
               </div>
@@ -186,7 +178,7 @@ export default function EntregasPanel({ asignaturaId, isEstudiante, profesoresId
                     <p className="font-bold text-navy-900 dark:text-white">{v.profesorNombre}</p>
                     <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-0.5">{v.fechaCreacion ? new Date(v.fechaCreacion).toLocaleDateString('es-ES') : ''}</p>
                   </div>
-                  <span className="text-teal-500 bg-teal-50 dark:bg-teal-900/20 px-2 py-0.5 rounded-lg text-sm">{renderStars(v.puntuacion)}</span>
+                  <span className="text-teal-500 bg-teal-50 dark:bg-teal-900/20 px-2 py-0.5 rounded-lg text-sm">{renderStarsEntregas(v.puntuacion)}</span>
                 </div>
                 {v.comentario && <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed italic mb-4">"{v.comentario}"</p>}
                 {v.puntosMejora && (
