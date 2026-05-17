@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { logrosApi } from '../../../../../api/endpoints';
-import type { Logro } from '../../../../../types';
+import { logrosApi } from '../../../../logros/api/logros';
+import type { Logro } from '../../../../logros/types';
 
 type Props = {
   asignaturaId: number;

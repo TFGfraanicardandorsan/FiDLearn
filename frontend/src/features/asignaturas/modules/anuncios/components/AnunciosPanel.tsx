@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { anunciosApi } from '../../../../anuncios/api/anuncios';
-import type { Anuncio, Grado, Grupo } from '../../../../../types';
+import type { Anuncio } from '../../../../anuncios/types';
+import type { Grado } from '../../../../grados/types';
+import type { Grupo } from './../../grupos/types';
 
 type Props = {
   asignaturaId: number;

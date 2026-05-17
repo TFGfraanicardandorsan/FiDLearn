@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import type { Progreso } from '../../../types';
+import type { Progreso } from '../../asignaturas/modules/progreso/types';
 
 interface ProgressSectionProps {
   progresoList: Progreso[];

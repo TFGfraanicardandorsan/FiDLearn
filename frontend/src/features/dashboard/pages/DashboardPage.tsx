@@ -6,7 +6,6 @@ import { CoursesSection } from '../components/CoursesSection';
 import { DeadlinesSection } from '../components/DeadlinesSection';
 import { AnnouncementsSection } from '../components/AnnouncementsSection';
 import { ProgressSection } from '../components/ProgressSection';
-// cards ahora se calculan en el hook useDashboard
 
 export default function DashboardPage() {
   const { user } = useAuth();

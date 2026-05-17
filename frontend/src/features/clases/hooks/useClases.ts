@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { Asignatura } from '../../../types';
+import { asignaturasApi } from '../../asignaturas/api/asignaturas';
+import type { Asignatura} from '../../asignaturas/types';
 import type { Clase } from '../types';
 import type { Usuario } from '../../auth/types';
 import { usuariosApi } from '../../auth/api/endpointsApi';
-import { asignaturasApi } from '../../../api/endpoints';
 import { clasesApi } from '../api/clases';
 
 export function useClases() {

@@ -1,5 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import type { Asignatura } from '../../../types';
+import type { Asignatura } from '../../asignaturas/types';
 import type { Usuario } from '../../auth/types';
 import type { Sala, SalaTokenResponse } from '../types';
 

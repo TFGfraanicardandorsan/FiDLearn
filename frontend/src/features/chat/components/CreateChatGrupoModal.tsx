@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { asignaturasApi } from '../../../api/endpoints';
+import { asignaturasApi } from '../../asignaturas/api/asignaturas';
+import type { Asignatura} from '../../asignaturas/types';
 import { chatGruposApi } from '../api/chatApi';
 import type { ChatGrupo, CreateChatGrupo } from '../types';
-import type { Asignatura} from '../../../types';
 import { usuariosApi } from '../../auth/api/endpointsApi';
 import type {Usuario} from '../../auth/types';
 

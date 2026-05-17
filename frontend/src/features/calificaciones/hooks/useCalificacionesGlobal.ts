@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
-import { progresoApi, entregasApi } from '../../../api/endpoints';
-import type { Progreso, Entrega } from '../../../types';
+import { progresoApi } from '../../asignaturas/modules/progreso/api/progreso';
+import type { Progreso } from '../../asignaturas/modules/progreso/types';
+import { entregasApi } from '../../asignaturas/modules/entregas/api/entregas';
+import type { Entrega } from '../../asignaturas/modules/entregas/types';
+
 
 export function useCalificacionesGlobal() {
   const [progreso, setProgreso] = useState<Progreso[]>([]);

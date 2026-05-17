@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { Asignatura, SolicitudTutoria, Tarea } from '../../../types';
+import type { Asignatura } from '../../asignaturas/types';
+import type { SolicitudTutoria } from '../../asignaturas/modules/tutorias/types';
+import type { Tarea } from '../../asignaturas/modules/tareas/types';
 import type { Anuncio } from '../../anuncios/types';
 import { calendarioApi } from '../api/calendarioApi';
 import type { CalendarEvent, CalendarExportEvent } from '../types';

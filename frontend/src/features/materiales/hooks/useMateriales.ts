@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { asignaturasApi } from '../../../api/endpoints';
-import type { Asignatura } from '../../../types';
+import { asignaturasApi } from '../../asignaturas/api/asignaturas';
+import type { Asignatura } from '../../asignaturas/types';
 import type { Material } from '../types';
 import { materialesApi } from '../api/materiales';
 import type { MaterialUpsertPayload } from '../types';

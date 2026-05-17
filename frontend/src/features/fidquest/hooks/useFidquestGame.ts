@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { asignaturasApi } from '../../../api/endpoints';
-import type { Asignatura } from '../../../types';
+import { asignaturasApi } from '../../asignaturas/api/asignaturas';
+import type { Asignatura } from '../../asignaturas/types';
 import { fidquestApi } from '../api/fidquest';
 import useQuestionNarration from './useQuestionNarration';
 import type { FeedbackState, QuizStage, DemoSession, ComodinPartidaFidquestView, CuestionarioFidquestView, FidquestDocumentoIngestaResponse,

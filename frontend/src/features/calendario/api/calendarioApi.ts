@@ -1,6 +1,8 @@
 import api from '../../../api/client';
-import type { Asignatura, SolicitudTutoria, Tarea } from '../../../types';
 import type { Anuncio } from '../../anuncios/types';
+import type { Asignatura } from '../../asignaturas/types';
+import type { SolicitudTutoria } from '../../asignaturas/modules/tutorias/types';
+import type { Tarea } from '../../asignaturas/modules/tareas/types';
 
 export const calendarioApi = {
   getAsignaturas: () => api.get<Asignatura[]>('/asignaturas'),

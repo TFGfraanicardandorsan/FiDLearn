@@ -5,6 +5,7 @@ import { valoracionesApi } from '../../../../valoraciones/api/valoraciones';
 import type { Entrega } from '../types';
 import type { Valoracion } from '../../../../valoraciones/types';
 
+// Auxiliar estrellas
 function renderStars(n: number) {
   var stars = [];
   for (var i = 0; i < 5; i++) {

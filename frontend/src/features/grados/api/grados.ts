@@ -1,6 +1,6 @@
 import api from '../../../api/client';
 import type { Grado } from '../types';
-import type { Asignatura } from '../../../types';
+import type { Asignatura } from '../../asignaturas/types';
 
 export const gradosApi = {
   getAll: () => api.get<Grado[]>('/grados'),

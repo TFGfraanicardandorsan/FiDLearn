@@ -5,7 +5,7 @@ import GradoModal from '../components/GradoModal';
 import AsignaturaModal from '../../../features/asignaturas/components/AsignaturaModal';
 import ImportarCSV from '../components/ImportarCSV';
 import type { Grado } from '../types';
-import { asignaturasApi } from '../../../api/endpoints';
+import { asignaturasApi } from '../../asignaturas/api/asignaturas';
 
 export default function GradosPage() {
   const { grados, asignaturas, editGrado, selected, saveLoading, createGrado, openEdit, toggleAsignatura, saveEdit, deleteSelected, setEditGrado, loadGrados } = useGrados();

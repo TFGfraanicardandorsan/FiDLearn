@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { asignaturasApi } from '../../../api/endpoints';
+import type { Asignatura } from '../../asignaturas/types';
+import { asignaturasApi } from '../../asignaturas/api/asignaturas';
 import { valoracionesApi } from '../api/valoraciones';
-import type { Asignatura } from '../../../types';
 import type { Valoracion } from '../types';
 
 export type ValoracionFormState = {

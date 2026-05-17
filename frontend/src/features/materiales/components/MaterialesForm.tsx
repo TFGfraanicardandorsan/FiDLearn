@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import type { Asignatura } from '../../../types';
+import type { Asignatura } from '../../asignaturas/types';
 import type { MaterialFormValues } from '../types';
 
 type MaterialesFormProps = {

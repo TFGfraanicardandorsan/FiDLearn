@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { progresoApi } from '../../../../../api/endpoints';
-import type { Progreso } from '../../../../../types';
+import { progresoApi } from '../api/progreso';
+import type { Progreso } from '../types';
 
 export default function ProgresoPanel({ asignaturaId }: {asignaturaId: number}) {
   const progresoState = useState<Progreso | null>(null);

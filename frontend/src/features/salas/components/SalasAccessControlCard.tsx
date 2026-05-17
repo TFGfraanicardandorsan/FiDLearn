@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { Asignatura } from '../../../types';
+import type { Asignatura } from '../../asignaturas/types';
 import type { Sala, SalaTokenResponse } from '../types';
 import type { RoleBadge } from '../hooks/useSalas.types';
 import type { Usuario } from '../../auth/types';

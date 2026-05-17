@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { Asignatura } from '../../../types';
+import type { Asignatura } from '../../asignaturas/types';
+import { asignaturasApi } from '../../asignaturas/api/asignaturas';
 import type { Grado } from '../types';
-import { asignaturasApi } from '../../../api/endpoints';
 import { gradosApi } from '../api/grados';
 
 export function useGrados() {

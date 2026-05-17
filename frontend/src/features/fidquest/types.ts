@@ -1,6 +1,5 @@
 export type QuizStage = 'setup' | 'preparing' | 'ready' | 'playing' | 'finished';
 
-
 export type FeedbackState = {
   correcta: boolean;
   puntos: number;

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { foroApi } from '../../../../../api/endpoints';
-import type { ForoTema, ForoRespuesta } from '../../../../../types';
+import { foroApi } from './../../../modules/foro/api/foro';
+import type { ForoTema, ForoRespuesta } from './../../../modules/foro/types';
 
 export default function ForoPanel({ asignaturaId }: {asignaturaId: number}) {
   const temasState = useState<ForoTema[]>([]);

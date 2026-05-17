@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import type { Asignatura } from '../../../types';
+import type { Asignatura } from '../../asignaturas/types';
 
 interface CoursesSectionProps {
   cursos: Asignatura[];

@@ -30,33 +30,11 @@ interface FidquestGameScreenProps {
   defaultTotalQuestions: number;
 }
 
-export default function FidquestGameScreen({
-  stage,
-  partida,
-  currentQuestion,
-  documentStatus,
-  documento,
-  questionnaire,
-  score,
-  total,
-  currentNumber,
-  currentProgress,
-  timeLeft,
-  feedback,
-  selectedOption,
-  submitting,
-  finishReason,
-  usedComodines,
-  comodinEffect,
-  usingComodin,
-  onUseComodin,
-  onAnswer,
-  onPlantarse,
-  onRepeatVoice,
-  onStartGame,
-  onReset,
-  defaultTotalQuestions,
-}: FidquestGameScreenProps) {
+export default function FidquestGameScreen({ stage, partida, currentQuestion,
+  documentStatus, documento, questionnaire, score, total, currentNumber,
+  currentProgress, timeLeft, feedback, selectedOption, submitting,
+  finishReason, usedComodines, comodinEffect,usingComodin, onUseComodin, 
+  onAnswer, onPlantarse,onRepeatVoice, onStartGame, onReset, defaultTotalQuestions }: FidquestGameScreenProps) {
   if (!partida) {
     return null;
   }

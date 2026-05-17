@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { asignaturasApi } from '../../../api/endpoints';
+import type { Asignatura } from '../../asignaturas/types';
+import { asignaturasApi } from '../../asignaturas/api/asignaturas';
 import { JITSI_BASE_URL, JITSI_DOMAIN, JITSI_SCRIPT_URL } from '../../../config/env';
 import type { Sala, SalaTokenRequest, SalaTokenResponse } from '../types';
-import type { Asignatura } from '../../../types';
 import { salasApi } from '../api/salas';
 import { usuariosApi } from '../../auth/api/endpointsApi';
 import type { Usuario } from '../../auth/types';
