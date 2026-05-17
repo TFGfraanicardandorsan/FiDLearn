@@ -4,14 +4,9 @@ import com.fadd.dto.*;
 import com.fadd.models.*;
 import com.fadd.repository.*;
 import com.fadd.security.InputSanitizer;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.text.Normalizer;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -49,8 +44,7 @@ public class SalasService {
 
         List<Salas> creadas = new ArrayList<>();
 
-        Salas salaProfesor = construirSalaBase(request, asignatura, profesor,
-            String.format("Clase %s", request.getTituloBase()));
+        Salas salaProfesor = construirSalaBase(request, asignatura, profesor, String.format("Clase %s", request.getTituloBase()));
         salaProfesor.setEstado(Salas.EstadoSala.ABIERTA);
         salaProfesor.setEsSalaProfesor(true);
         Salas guardadaProfesor = salasRepository.save(salaProfesor);
@@ -67,9 +61,7 @@ public class SalasService {
             creadas.add(guardadaEstudio);
         }
 
-        return creadas.stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
+        return creadas.stream().map(this::toDTO).collect(Collectors.toList());
     }
 
     public List<SalaDTO> listarSalasPorAsignatura(Long asignaturaId) {
@@ -83,12 +75,7 @@ public class SalasService {
                 .collect(Collectors.toList());
     }
 
-    public Optional<SalaDTO> buscarSalaPorId(String salaId) {
-        return salasRepository.findBySalaId(salaId).map(this::toDTO);
-    }
-
-    private Salas construirSalaBase(SalaCreateRequestDTO request, Asignatura asignatura,
-                                    Persona profesor, String titulo) {
+    private Salas construirSalaBase(SalaCreateRequestDTO request, Asignatura asignatura,Persona profesor, String titulo) {
         Salas sala = new Salas();
         sala.setTitulo(InputSanitizer.sanitize(titulo));
         sala.setCapacidad(Optional.ofNullable(request.getCapacidadPorSala()).orElse(10));
@@ -97,10 +84,8 @@ public class SalasService {
         sala.setHoraFin(request.getHoraFin());
         sala.setAulaVirtual(InputSanitizer.sanitize("Virtual " + UUID.randomUUID()));
         String nombreAsignatura = normalizarSlug(Optional.ofNullable(asignatura.getNombre()).orElse("asignatura"));
-        String fechaHoy = LocalDate.now(ZoneId.of("Europe/Madrid"))
-            .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
-        String sufijo = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
-        sala.setJitsiRoom(String.format("%s-%s-%s", nombreAsignatura, fechaHoy, sufijo));
+        String idSalaUUID = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        sala.setJitsiRoom(String.format("%s-%s", nombreAsignatura, idSalaUUID));
         sala.setAsignatura(asignatura);
         sala.setProfesor(profesor);
         return sala;
@@ -130,8 +115,7 @@ public class SalasService {
         }
     }
 
-    private void crearAsignacion(Salas sala, Persona persona, Usuarios.Role rol, boolean moderador,
-            AsignacionSalas.EstadoAsignacion estado) {
+    private void crearAsignacion(Salas sala, Persona persona, Usuarios.Role rol, boolean moderador,AsignacionSalas.EstadoAsignacion estado) {
         if (persona == null) {
             return;
         }
