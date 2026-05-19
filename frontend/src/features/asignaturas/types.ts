@@ -1,3 +1,4 @@
+import type { ProfesorDetalle } from '../asignaturas/modules/profesores/types';
 export interface Asignatura {
   id: number;
   nombre: string;
@@ -8,6 +9,7 @@ export interface Asignatura {
   creadorId?: number;
   creadorNombre?: string;
   profesorIds: number[];
+  profesoresDetalle?: ProfesorDetalle[];
   estudianteIds: number[];
   gradoId: number;
   gradoNombre?: string;
