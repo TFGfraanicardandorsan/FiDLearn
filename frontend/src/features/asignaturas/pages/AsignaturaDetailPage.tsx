@@ -98,7 +98,7 @@ import InfoAdmin from '../modules/info/components/InfoAdmin';
       )}
       {/* ===== INFO TAB ===== */}
       {tab === 'info' && (!isAdmin || (asignatura && asignatura.gradoId)) && (
-        <Info asignatura={asignatura} /> )}
+        <Info asignatura={asignatura} />  )}        
 
       {/* ===== ANUNCIOS TAB (módulo) ===== */}
       {tab === 'anuncios' && id && !isNew && (

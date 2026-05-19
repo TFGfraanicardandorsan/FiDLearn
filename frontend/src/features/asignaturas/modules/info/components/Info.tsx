@@ -1,4 +1,5 @@
 import type { Asignatura } from '../../../types';
+import EquipoDocente from '../../profesores/components/EquipoDocente';
 
 export default function Info({ asignatura }: { asignatura: Asignatura | null }  ) {
   return (
@@ -34,6 +35,8 @@ export default function Info({ asignatura }: { asignatura: Asignatura | null }  
               </div>
             </div>
           </div>
+          {/* Equipo Docente section */}
+          <EquipoDocente asignatura={asignatura} />
         </div>
-  );
+  );    
 }
