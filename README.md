@@ -142,15 +142,19 @@ Estructura moderna de React:
    ```
 
 ### Configuración del Frontend
-1. Instala las dependencias:
-   ```bash
-   cd frontend
-   npm install
-   ```
+1. Instala las dependencias (usar `pnpm`):
+    ```bash
+    cd frontend
+    corepack enable
+    corepack prepare pnpm@11.1.2 --activate
+    pnpm install
+    ```
 2. Inicia el servidor de desarrollo:
-   ```bash
-   npm run dev
-   ```
+    ```bash
+    pnpm run dev
+    ```
+
+Nota: Este proyecto usa `pnpm` (versión fijada en `frontend/package.json`). No ejecutar `npm install` en `frontend` y no eliminar `pnpm-lock.yaml`.
 
 ---
 
