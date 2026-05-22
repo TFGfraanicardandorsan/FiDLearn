@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext';
 import { asignaturasApi } from '../api/asignaturas';
 import type { Asignatura } from '../types';
+import Loading from '@/shared/components/Loading';
 
 export default function AsignaturasPage() {
   const authCtx = useAuth();
@@ -107,11 +108,7 @@ export default function AsignaturasPage() {
         </button>
       </div>
 
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
-        </div>
-      ) : items.length === 0 ? (
+      {loading ? (<Loading />) : items.length === 0 ? (
         <p className="py-12 text-center text-gray-500">No se encontraron asignaturas</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

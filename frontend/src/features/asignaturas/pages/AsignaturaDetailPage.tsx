@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext';
+import Loading from '../../../shared/components/Loading';
 import { AsistenciaPanel } from '../modules/asistencia';
 import { EntregasPanel } from '../modules/entregas';
 import { CarpetasPanel } from '../modules/carpetas';
@@ -45,14 +46,7 @@ import InfoAdmin from '../modules/info/components/InfoAdmin';
     // TABS
     const TABS = ALL_TABS.filter((t) => !t.roles || (role && t.roles.includes(role)));
 
-
-  if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-sky-500 border-t-transparent shadow-sm" />
-      </div>
-    );
-  }
+  if (loading) return <Loading />;
 
   // ===== NEW ASIGNATURA FORM =====
   if (isNew) {
