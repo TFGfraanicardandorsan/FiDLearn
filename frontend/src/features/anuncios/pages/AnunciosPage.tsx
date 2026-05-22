@@ -1,5 +1,6 @@
 import useAnuncios from '../hooks/useAnuncios';
 import AnuncioCard from '../components/AnuncioCard';
+import Loading from '@/shared/components/Loading';
 
 export default function AnunciosPage() {
   const { anuncios, loading, error } = useAnuncios();
@@ -13,11 +14,7 @@ export default function AnunciosPage() {
         </p>
       </div>
 
-      {loading && (
-        <div className="py-12 flex justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
-        </div>
-      )}
+      {loading && <Loading />}
 
       {error && (
         <div className="mb-6 rounded-lg bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-400 border border-red-100 dark:border-red-900/50">

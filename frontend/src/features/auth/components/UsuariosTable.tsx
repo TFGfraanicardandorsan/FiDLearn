@@ -1,4 +1,5 @@
 import type { Usuario } from '../types';
+import Loading from '@/shared/components/Loading';
 
 type Props = {
   usuarios: Usuario[];
@@ -13,11 +14,7 @@ const getRoleColor = (role: string | undefined): string => {
 
 export default function UsuariosTable({ usuarios, loading }: Props) {
   if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
-      </div>
-    );
+    return <Loading />;
   }
 
   if (usuarios.length === 0) {

@@ -1,17 +1,14 @@
 import { useMensajes } from '../hooks/useMensajes';
 import ContactList from '../components/ContactList';
 import ChatWindow from '../components/ChatWindow';
+import Loading from '@/shared/components/Loading';
 
 export default function MensajesPage() {
   const { selectedUser, conversacion, nuevoMensaje, loading, search, me, contacts,
     filteredUsuarios, selectUser, setNuevoMensaje, setSearch, enviar } = useMensajes();
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
-      </div>
-    );
+    return <Loading />;
   }
 
   return (

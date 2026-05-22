@@ -6,6 +6,7 @@ import { CoursesSection } from '../components/CoursesSection';
 import { DeadlinesSection } from '../components/DeadlinesSection';
 import { AnnouncementsSection } from '../components/AnnouncementsSection';
 import { ProgressSection } from '../components/ProgressSection';
+import Loading from '@/shared/components/Loading';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -18,11 +19,7 @@ export default function DashboardPage() {
         <p className="text-gray-500 dark:text-gray-400">Bienvenido al Aula Virtual FiDLearn</p>
       </div>
 
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
-        </div>
-      ) : (
+      {loading ? <Loading /> : (
         <div>
           <FidquestPromo />
 

@@ -1,15 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useCalificacionesGlobal } from '../hooks/useCalificacionesGlobal';
+import Loading from '@/shared/components/Loading';
 
 export default function CalificacionesGlobalPage() {
   const { progreso, loading, totalCalificadas, promedioGlobal, calificadas } = useCalificacionesGlobal();
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
-      </div>
-    );
+    return <Loading />;
   }
 
   return (

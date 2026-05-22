@@ -1,5 +1,6 @@
 import ExportCalendarModal from '../components/ExportCalendarModal';
 import { useCalendario } from '../hooks/useCalendario';
+import Loading from '@/shared/components/Loading';
 
 export default function CalendarioPage() {
   const { loading, showExport, setShowExport, monthNames, dayNames,
@@ -22,11 +23,7 @@ export default function CalendarioPage() {
         </div>
       </div>
 
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
-        </div>
-      ) : (
+      {loading ? <Loading /> : (
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <div className="rounded-xl bg-white p-4 shadow-sm dark:bg-navy-950">

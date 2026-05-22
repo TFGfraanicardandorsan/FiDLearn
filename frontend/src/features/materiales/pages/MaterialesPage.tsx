@@ -3,6 +3,7 @@ import type { Material } from '../types';
 import { useMateriales } from '../hooks/useMateriales';
 import MaterialesForm from '../components/MaterialesForm';
 import MaterialesGrid from '../components/MaterialesGrid';
+import Loading from '@/shared/components/Loading';
 import { EMPTY_MATERIAL_FORM, MATERIAL_TYPES, type MaterialFormValues, type MaterialUpsertPayload } from '../types';
 
 type ApiLikeError = {
@@ -106,11 +107,7 @@ export default function MaterialesPage() {
         />
       )}
 
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
-        </div>
-      ) : (
+      {loading ? <Loading /> : (
         <MaterialesGrid materiales={materiales} onEdit={handleEdit} onDelete={handleDelete} />
       )}
     </div>

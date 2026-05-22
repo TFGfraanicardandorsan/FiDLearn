@@ -2,6 +2,7 @@ import { useAuth } from '../../auth/context/AuthContext';
 import useValoraciones from '../hooks/useValoraciones';
 import ValoracionForm from '../components/ValoracionForm';
 import ValoracionCard from '../components/ValoracionCard';
+import Loading from '@/shared/components/Loading';
 
 export default function ValoracionesPage() {
   const auth = useAuth();
@@ -40,9 +41,7 @@ export default function ValoracionesPage() {
         />
       )}
 
-      {loading ? (
-        <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" /></div>
-      ) : items.length === 0 ? (
+      {loading ? <Loading /> : items.length === 0 ? (
         <p className="py-12 text-center text-gray-500 dark:text-gray-400">No hay valoraciones aún</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

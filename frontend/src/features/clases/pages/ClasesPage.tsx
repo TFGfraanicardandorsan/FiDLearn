@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useClases } from '../hooks/useClases';
 import ClasesGrid from '../components/ClasesGrid';
+import Loading from '@/shared/components/Loading';
 
 export default function ClasesPage() {
   const { items, loading, usuarios, asignaturas, createClass, saving } = useClases();
@@ -76,11 +77,7 @@ export default function ClasesPage() {
         </form>
       )}
 
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
-        </div>
-      ) : (
+      {loading ? <Loading /> : (
         <ClasesGrid items={items} />
       )}
     </div>

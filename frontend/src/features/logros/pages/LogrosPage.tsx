@@ -2,16 +2,13 @@ import { useLogros } from '../hooks/useLogros';
 import LogrosHeader from '../components/LogrosHeader';
 import LogrosFilters from '../components/LogrosFilters';
 import LogrosGrid from '../components/LogrosGrid';
+import Loading from '@/shared/components/Loading';
 
 export default function LogrosPage() {
   const { loading, filter, setFilter, categories, filteredLogros, summary } = useLogros();
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
-      </div>
-    );
+    return <Loading />;
   }
 
   return (
