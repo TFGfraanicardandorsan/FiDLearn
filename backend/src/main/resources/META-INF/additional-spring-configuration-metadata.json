@@ -108,5 +108,15 @@
     "name": "spring.profiles.active",
     "type": "java.lang.String",
     "description": "Active Spring profile. Use openai or ollama to switch the FiDQuest AI provider"
+  },
+  {
+    "name": "magic-link.ttl-ms",
+    "type": "java.lang.String",
+    "description": "A description for 'magic-link.ttl-ms'"
+  },
+  {
+    "name": "magic-link.frontend-base-url",
+    "type": "java.lang.String",
+    "description": "A description for 'magic-link.frontend-base-url'"
   }
 ]}
