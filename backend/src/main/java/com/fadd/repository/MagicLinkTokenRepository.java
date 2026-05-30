@@ -12,4 +12,6 @@ public interface MagicLinkTokenRepository extends JpaRepository<MagicLinkToken, 
     Optional<MagicLinkToken> findByTokenHash(String tokenHash);
 
     Optional<MagicLinkToken> findByTokenHashAndUsedAtIsNullAndExpiresAtAfter(String tokenHash, Instant now);
+
+    Optional<MagicLinkToken> findTopByUsedByOrderByUsedAtDesc(String usedBy);
 }
