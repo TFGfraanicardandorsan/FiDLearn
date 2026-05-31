@@ -2,6 +2,7 @@ package com.fadd.service;
 
 import com.fadd.dto.UsageEventRequest;
 import com.fadd.dto.UsageEventView;
+import com.fadd.dto.UsageDashboardMetricsResponse;
 import com.fadd.dto.UsageSummaryResponse;
 import com.fadd.enums.UsageEventType;
 import com.fadd.models.MagicLinkToken;
@@ -72,16 +73,41 @@ public class UsageEventService {
         usageEventRepository.save(event);
     }
 
-        public List<UsageEventView> getEvents(String campaign, Instant from, Instant to, int limit) {
+        public List<UsageEventView> getEvents(String campaign, String sessionId, Long partidaId,
+                                              Instant from, Instant to, int limit) {
         Instant fromInstant = from != null ? from : Instant.now().minus(Duration.ofDays(7));
         Instant toInstant = to != null ? to : Instant.now();
         int safeLimit = Math.max(1, Math.min(limit, 500));
         Pageable pageable = PageRequest.of(0, safeLimit, Sort.by(Sort.Direction.DESC, "createdAt"));
 
-        List<UsageEvent> events = campaign == null || campaign.isBlank()
-            ? usageEventRepository.findByCreatedAtBetween(fromInstant, toInstant, pageable)
-            : usageEventRepository.findByCampaignIgnoreCaseAndCreatedAtBetween(
-                campaign.trim(), fromInstant, toInstant, pageable);
+        String campaignValue = campaign != null && !campaign.isBlank() ? campaign.trim() : null;
+        String sessionValue = sessionId != null && !sessionId.isBlank() ? sessionId.trim() : null;
+
+        List<UsageEvent> events;
+        if (campaignValue != null && sessionValue != null && partidaId != null) {
+            events = usageEventRepository.findByCampaignIgnoreCaseAndSessionIdAndPartidaIdAndCreatedAtBetween(
+                campaignValue, sessionValue, partidaId, fromInstant, toInstant, pageable);
+        } else if (campaignValue != null && sessionValue != null) {
+            events = usageEventRepository.findByCampaignIgnoreCaseAndSessionIdAndCreatedAtBetween(
+                campaignValue, sessionValue, fromInstant, toInstant, pageable);
+        } else if (campaignValue != null && partidaId != null) {
+            events = usageEventRepository.findByCampaignIgnoreCaseAndPartidaIdAndCreatedAtBetween(
+                campaignValue, partidaId, fromInstant, toInstant, pageable);
+        } else if (sessionValue != null && partidaId != null) {
+            events = usageEventRepository.findBySessionIdAndPartidaIdAndCreatedAtBetween(
+                sessionValue, partidaId, fromInstant, toInstant, pageable);
+        } else if (campaignValue != null) {
+            events = usageEventRepository.findByCampaignIgnoreCaseAndCreatedAtBetween(
+                campaignValue, fromInstant, toInstant, pageable);
+        } else if (sessionValue != null) {
+            events = usageEventRepository.findBySessionIdAndCreatedAtBetween(
+                sessionValue, fromInstant, toInstant, pageable);
+        } else if (partidaId != null) {
+            events = usageEventRepository.findByPartidaIdAndCreatedAtBetween(
+                partidaId, fromInstant, toInstant, pageable);
+        } else {
+            events = usageEventRepository.findByCreatedAtBetween(fromInstant, toInstant, pageable);
+        }
 
         return events.stream()
             .map(event -> new UsageEventView(
@@ -126,6 +152,40 @@ public class UsageEventService {
 
         return new UsageSummaryResponse(campaignValue, fromInstant, toInstant, totalEvents, uniqueUsers, counts);
         }
+
+    public UsageDashboardMetricsResponse getDashboardMetrics(String campaign, Instant from, Instant to) {
+        Instant fromInstant = from != null ? from : Instant.now().minus(Duration.ofDays(7));
+        Instant toInstant = to != null ? to : Instant.now();
+        String campaignValue = campaign != null && !campaign.isBlank() ? campaign.trim() : null;
+
+        long sessionsStarted = countDistinctSessions(UsageEventType.SESSION_START, campaignValue, fromInstant, toInstant);
+        long quizzesStarted = countDistinctSessions(UsageEventType.QUIZ_START, campaignValue, fromInstant, toInstant);
+        long quizzesFinished = countDistinctSessions(UsageEventType.QUIZ_FINISH, campaignValue, fromInstant, toInstant);
+
+        double activationRate = sessionsStarted == 0 ? 0.0 : (double) quizzesStarted / sessionsStarted;
+        double completionRate = quizzesStarted == 0 ? 0.0 : (double) quizzesFinished / quizzesStarted;
+        double dropOffRate = quizzesStarted == 0 ? 0.0 : (double) (quizzesStarted - quizzesFinished) / quizzesStarted;
+
+        return new UsageDashboardMetricsResponse(
+                campaignValue,
+                fromInstant,
+                toInstant,
+                sessionsStarted,
+                quizzesStarted,
+                quizzesFinished,
+                activationRate,
+                completionRate,
+                dropOffRate
+        );
+    }
+
+    private long countDistinctSessions(UsageEventType type, String campaign, Instant from, Instant to) {
+        if (campaign == null) {
+            return usageEventRepository.countDistinctSessionIdByEventTypeAndCreatedAtBetween(type, from, to);
+        }
+        return usageEventRepository.countDistinctSessionIdByEventTypeAndCampaignIgnoreCaseAndCreatedAtBetween(
+                type, campaign, from, to);
+    }
 
     private String normalizeCampaign(String campaign) {
         if (campaign == null || campaign.isBlank()) {

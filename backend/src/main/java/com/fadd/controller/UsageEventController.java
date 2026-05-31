@@ -1,6 +1,7 @@
 package com.fadd.controller;
 
 import com.fadd.dto.UsageEventRequest;
+import com.fadd.dto.UsageDashboardMetricsResponse;
 import com.fadd.dto.UsageEventView;
 import com.fadd.dto.UsageSummaryResponse;
 import com.fadd.service.UsageEventService;
@@ -47,10 +48,18 @@ public class UsageEventController {
     @PreAuthorize("hasAnyRole('ADMIN','PROFESOR')")
     @GetMapping
     public ResponseEntity<List<UsageEventView>> getEvents(@RequestParam(required = false) String campaign,
+                                                          @RequestParam(required = false) String sessionId,
+                                                          @RequestParam(required = false) Long partidaId,
                                                           @RequestParam(required = false) String from,
                                                           @RequestParam(required = false) String to,
                                                           @RequestParam(defaultValue = "200") int limit) {
-        return ResponseEntity.ok(usageEventService.getEvents(campaign, parseInstant(from), parseInstant(to), limit));
+        return ResponseEntity.ok(usageEventService.getEvents(
+                campaign,
+                sessionId,
+                partidaId,
+                parseInstant(from),
+                parseInstant(to),
+                limit));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','PROFESOR')")
@@ -59,6 +68,14 @@ public class UsageEventController {
                                                            @RequestParam(required = false) String from,
                                                            @RequestParam(required = false) String to) {
         return ResponseEntity.ok(usageEventService.getSummary(campaign, parseInstant(from), parseInstant(to)));
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','PROFESOR')")
+    @GetMapping("/dashboard")
+    public ResponseEntity<UsageDashboardMetricsResponse> getDashboardMetrics(@RequestParam(required = false) String campaign,
+                                                                             @RequestParam(required = false) String from,
+                                                                             @RequestParam(required = false) String to) {
+        return ResponseEntity.ok(usageEventService.getDashboardMetrics(campaign, parseInstant(from), parseInstant(to)));
     }
 
     private Instant parseInstant(String value) {
