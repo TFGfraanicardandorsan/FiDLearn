@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,15 +33,7 @@ public class QuestionService {
             
             Optional<Question> existingQuestion = questionRepository.findByHash(hash);
             if (existingQuestion.isEmpty()) {
-                Question question = new Question();
-                question.setType(dto.getType());
-                question.setText(normalizeString(dto.getText()));
-                question.setOptions(normalizeOptions(dto.getOptions()));
-                question.setCorrectAnswers(normalizeOptions(dto.getCorrectAnswers()));
-                question.setTopic(dto.getTopic());
-                question.setSource(dto.getSource());
-                question.setHash(hash);
-                
+                Question question = buildQuestionFromDto(dto, hash);
                 importedQuestions.add(questionRepository.save(question));
             } else {
                 importedQuestions.add(existingQuestion.get());
@@ -48,6 +41,47 @@ public class QuestionService {
         }
         
         return importedQuestions;
+    }
+
+    @Transactional
+    public Question saveOrGetQuestion(QuestionDTO dto) {
+        String hash = generateHash(dto);
+        Optional<Question> existingQuestion = questionRepository.findByHash(hash);
+        if (existingQuestion.isPresent()) {
+            return existingQuestion.get();
+        }
+
+        Question question = buildQuestionFromDto(dto, hash);
+        return questionRepository.save(question);
+    }
+
+    @Transactional
+    public Optional<Question> updateQuestion(UUID id, QuestionDTO dto) {
+        Optional<Question> existing = questionRepository.findById(id);
+        if (existing.isEmpty()) {
+            return Optional.empty();
+        }
+
+        String hash = generateHash(dto);
+        Optional<Question> sameHash = questionRepository.findByHash(hash);
+        if (sameHash.isPresent() && !sameHash.get().getId().equals(id)) {
+            throw new IllegalArgumentException("A question with the same content already exists.");
+        }
+
+        Question question = existing.get();
+        question.setType(dto.getType());
+        question.setText(normalizeString(dto.getText()));
+        question.setOptions(normalizeOptions(dto.getOptions()));
+        question.setCorrectAnswers(normalizeOptions(dto.getCorrectAnswers()));
+        question.setTopic(dto.getTopic());
+        question.setSource(dto.getSource());
+        question.setHash(hash);
+
+        return Optional.of(questionRepository.save(question));
+    }
+
+    public Optional<Question> getQuestion(UUID id) {
+        return questionRepository.findById(id);
     }
 
     public String generateHash(QuestionDTO dto) {
@@ -86,6 +120,18 @@ public class QuestionService {
                 .collect(Collectors.toList());
         Collections.sort(normalized);
         return normalized;
+    }
+
+    private Question buildQuestionFromDto(QuestionDTO dto, String hash) {
+        Question question = new Question();
+        question.setType(dto.getType());
+        question.setText(normalizeString(dto.getText()));
+        question.setOptions(normalizeOptions(dto.getOptions()));
+        question.setCorrectAnswers(normalizeOptions(dto.getCorrectAnswers()));
+        question.setTopic(dto.getTopic());
+        question.setSource(dto.getSource());
+        question.setHash(hash);
+        return question;
     }
 
     private String bytesToHex(byte[] hash) {

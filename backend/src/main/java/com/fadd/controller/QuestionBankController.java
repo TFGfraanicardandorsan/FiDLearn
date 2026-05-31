@@ -36,6 +36,11 @@ public class QuestionBankController {
         return ResponseEntity.ok(bank);
     }
 
+    @GetMapping("/banks")
+    public ResponseEntity<List<QuestionBank>> getBanks() {
+        return ResponseEntity.ok(questionBankService.getAllBanks());
+    }
+
     @PostMapping("/banks/aggregate")
     public ResponseEntity<QuestionBank> aggregateBanks(@RequestBody AggregateBanksRequest request) {
         List<UUID> bankIds = request.getBankIds().stream()
@@ -50,6 +55,48 @@ public class QuestionBankController {
     public ResponseEntity<QuestionBank> getBank(@PathVariable UUID id) {
         return questionBankService.getBank(id)
                 .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/banks/{id}/questions")
+    public ResponseEntity<QuestionBank> addQuestionToBank(
+            @PathVariable UUID id,
+            @RequestBody QuestionDTO questionDTO
+    ) {
+        return questionBankService.getBank(id)
+                .map(bank -> {
+                    Question question = questionService.saveOrGetQuestion(questionDTO);
+                    QuestionBank updated = questionBankService.addQuestionToBank(bank, question);
+                    return ResponseEntity.ok(updated);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/questions/{id}")
+    public ResponseEntity<Question> updateQuestion(
+            @PathVariable UUID id,
+            @RequestBody QuestionDTO questionDTO
+    ) {
+        try {
+            return questionService.updateQuestion(id, questionDTO)
+                    .map(ResponseEntity::ok)
+                    .orElse(ResponseEntity.notFound().build());
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(409).build();
+        }
+    }
+
+    @DeleteMapping("/banks/{bankId}/questions/{questionId}")
+    public ResponseEntity<QuestionBank> removeQuestionFromBank(
+            @PathVariable UUID bankId,
+            @PathVariable UUID questionId
+    ) {
+        return questionBankService.getBank(bankId)
+                .flatMap(bank -> questionService.getQuestion(questionId)
+                        .map(question -> {
+                            QuestionBank updated = questionBankService.removeQuestionFromBank(bank, question);
+                            return ResponseEntity.ok(updated);
+                        }))
                 .orElse(ResponseEntity.notFound().build());
     }
 }
