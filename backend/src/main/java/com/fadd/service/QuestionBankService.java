@@ -52,4 +52,16 @@ public class QuestionBankService {
     public List<QuestionBank> getAllBanks() {
         return questionBankRepository.findAll();
     }
+
+    @Transactional
+    public QuestionBank addQuestionToBank(QuestionBank bank, Question question) {
+        bank.addQuestion(question);
+        return questionBankRepository.save(bank);
+    }
+
+    @Transactional
+    public QuestionBank removeQuestionFromBank(QuestionBank bank, Question question) {
+        bank.removeQuestion(question);
+        return questionBankRepository.save(bank);
+    }
 }
