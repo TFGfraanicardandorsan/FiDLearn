@@ -3,12 +3,15 @@ import { useParams, Link } from 'react-router-dom';
 import { cuestionariosApi } from '../api/cuestionario';
 import { QuestionBank, Question } from '../types';
 import { ImportQuestionsModal } from '../components/ImportQuestionsModal';
+import { QuestionForm } from '../components/QuestionForm';
 
 export default function QuestionBankDetailPage() {
     const { id } = useParams<{ id: string }>();
     const [bank, setBank] = useState<QuestionBank | null>(null);
     const [loading, setLoading] = useState(true);
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+    const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
+    const [selectedQuestion, setSelectedQuestion] = useState<Question | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
 
     const loadBank = async () => {
@@ -27,6 +30,53 @@ export default function QuestionBankDetailPage() {
     useEffect(() => {
         loadBank();
     }, [id]);
+
+    const handleCreateQuestion = async (question: Partial<Question>) => {
+        if (!id) return;
+        try {
+            await cuestionariosApi.addQuestionToBank(id, question);
+            setIsQuestionModalOpen(false);
+            setSelectedQuestion(null);
+            loadBank();
+        } catch (error) {
+            console.error("Error creating question:", error);
+        }
+    };
+
+    const handleUpdateQuestion = async (question: Partial<Question>) => {
+        if (!selectedQuestion?.id) return;
+        try {
+            await cuestionariosApi.updateQuestion(selectedQuestion.id, question);
+            setIsQuestionModalOpen(false);
+            setSelectedQuestion(null);
+            loadBank();
+        } catch (error) {
+            console.error("Error updating question:", error);
+        }
+    };
+
+    const handleNewQuestionClick = () => {
+        setSelectedQuestion(null);
+        setIsQuestionModalOpen(true);
+    };
+
+    const handleEditQuestionClick = (question: Question) => {
+        setSelectedQuestion(question);
+        setIsQuestionModalOpen(true);
+    };
+
+    const handleDeleteQuestionClick = async (question: Question) => {
+        if (!id) return;
+        const confirmed = window.confirm('Se eliminara la pregunta del banco. Continuar?');
+        if (!confirmed) return;
+
+        try {
+            await cuestionariosApi.removeQuestionFromBank(id, question.id);
+            loadBank();
+        } catch (error) {
+            console.error('Error deleting question:', error);
+        }
+    };
 
     const filteredQuestions = bank?.questions?.filter(q => 
         q.text.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -66,7 +116,10 @@ export default function QuestionBankDetailPage() {
                     >
                         Importar JSON
                     </button>
-                    <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow-sm font-medium transition">
+                    <button
+                        onClick={handleNewQuestionClick}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow-sm font-medium transition"
+                    >
                         + Nueva Pregunta
                     </button>
                 </div>
@@ -109,8 +162,18 @@ export default function QuestionBankDetailPage() {
                                     </td>
                                     <td className="px-6 py-4">{q.topic || '-'}</td>
                                     <td className="px-6 py-4 text-right space-x-2">
-                                        <button className="text-blue-600 hover:text-blue-800 font-medium">Editar</button>
-                                        <button className="text-red-600 hover:text-red-800 font-medium">Borrar</button>
+                                        <button
+                                            onClick={() => handleEditQuestionClick(q)}
+                                            className="text-blue-600 hover:text-blue-800 font-medium"
+                                        >
+                                            Editar
+                                        </button>
+                                        <button
+                                            onClick={() => handleDeleteQuestionClick(q)}
+                                            className="text-red-600 hover:text-red-800 font-medium"
+                                        >
+                                            Borrar
+                                        </button>
                                     </td>
                                 </tr>
                             ))}
@@ -133,6 +196,17 @@ export default function QuestionBankDetailPage() {
                         setIsImportModalOpen(false);
                         loadBank(); // recargar
                     }} 
+                />
+            )}
+
+            {isQuestionModalOpen && (
+                <QuestionForm
+                    initialData={selectedQuestion || undefined}
+                    onSave={selectedQuestion ? handleUpdateQuestion : handleCreateQuestion}
+                    onCancel={() => {
+                        setIsQuestionModalOpen(false);
+                        setSelectedQuestion(null);
+                    }}
                 />
             )}
         </div>
