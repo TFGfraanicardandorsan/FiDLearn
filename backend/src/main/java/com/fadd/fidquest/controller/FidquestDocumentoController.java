@@ -33,7 +33,7 @@ public class FidquestDocumentoController {
         this.documentoQueryService = documentoQueryService;
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','PROFESOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','PROFESOR', 'ESTUDIANTE')")
     @PostMapping(value = "/pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<FidquestDocumentoIngestaResponse> subirPdf(@RequestParam("file") MultipartFile file,
                                                                      @RequestParam("asignaturaId") Long asignaturaId,
@@ -44,7 +44,7 @@ public class FidquestDocumentoController {
         return ResponseEntity.ok(response);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','PROFESOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','PROFESOR', 'ESTUDIANTE')")
     @PostMapping("/{documentoId}/reindexar")
     public ResponseEntity<Void> reindexar(@PathVariable Long documentoId) {
         documentIndexingService.requestReindex(documentoId);

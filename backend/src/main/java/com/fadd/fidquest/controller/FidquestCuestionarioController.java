@@ -24,7 +24,7 @@ public class FidquestCuestionarioController {
         this.cuestionarioService = cuestionarioService;
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','PROFESOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','PROFESOR', 'ESTUDIANTE')")
     @PostMapping
     public ResponseEntity<CuestionarioFidquestView> crear(@RequestBody CrearCuestionarioFidquestRequest request) {
         return ResponseEntity.ok(cuestionarioService.crearCuestionario(request));
