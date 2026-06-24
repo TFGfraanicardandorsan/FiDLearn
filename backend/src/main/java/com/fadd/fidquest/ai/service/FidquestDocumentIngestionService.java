@@ -81,8 +81,11 @@ public class FidquestDocumentIngestionService {
 
         Persona uploader = personaRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
-        Asignatura asignatura = asignaturaRepository.findById(asignaturaId)
-                .orElseThrow(() -> new IllegalArgumentException("Asignatura no encontrada"));
+        Asignatura asignatura = null;
+        if (asignaturaId != null) {
+            asignatura = asignaturaRepository.findById(asignaturaId)
+                    .orElseThrow(() -> new IllegalArgumentException("Asignatura no encontrada"));
+        }
 
         byte[] fileBytes = readBytes(file);
         String hashSha256 = sha256(fileBytes);
@@ -108,7 +111,9 @@ public class FidquestDocumentIngestionService {
         Path storedPath = storeFile(fileBytes, file.getOriginalFilename());
         DocumentoFidquest documento = new DocumentoFidquest();
         documento.setSubidoPor(uploader);
-        documento.setAsignatura(asignatura);
+        if (asignatura != null) {
+            documento.setAsignatura(asignatura);
+        }
         documento.setNombreOriginal(StringUtils.hasText(titulo) ? titulo : safeOriginalName(file.getOriginalFilename()));
         documento.setNombreAlmacenado(storedPath.getFileName().toString());
         documento.setRutaAlmacenamiento(storedPath.toString());

@@ -36,7 +36,7 @@ public class FidquestDocumentoController {
     @PreAuthorize("hasAnyRole('ADMIN','PROFESOR', 'ESTUDIANTE')")
     @PostMapping(value = "/pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<FidquestDocumentoIngestaResponse> subirPdf(@RequestParam("file") MultipartFile file,
-                                                                     @RequestParam("asignaturaId") Long asignaturaId,
+                                                                     @RequestParam(value = "asignaturaId", required = false) Long asignaturaId,
                                                                      @RequestParam(value = "titulo", required = false) String titulo,
                                                                      Authentication auth) {
         FidquestDocumentoIngestaResponse response = documentIngestionService.ingestPdf(
