@@ -1,12 +1,10 @@
 services:
   backend:
     build: .
-    ports:
-      - "8081:8081"
+    network_mode: host
     env_file:
       - .env
     volumes:
       - fidlearn-uploads:/app/uploads
-
 volumes:
   fidlearn-uploads:
