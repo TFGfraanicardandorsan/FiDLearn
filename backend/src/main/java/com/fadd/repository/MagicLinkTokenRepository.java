@@ -11,7 +11,7 @@ import java.util.Optional;
 public interface MagicLinkTokenRepository extends JpaRepository<MagicLinkToken, Long> {
     Optional<MagicLinkToken> findByTokenHash(String tokenHash);
 
-    Optional<MagicLinkToken> findByTokenHashAndUsedAtIsNullAndExpiresAtAfter(String tokenHash, Instant now);
+    Optional<MagicLinkToken> findByTokenHashAndExpiresAtAfter(String tokenHash, Instant now);
 
     Optional<MagicLinkToken> findTopByUsedByOrderByUsedAtDesc(String usedBy);
 }

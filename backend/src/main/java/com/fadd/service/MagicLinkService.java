@@ -89,15 +89,10 @@ public class MagicLinkService {
 
         String tokenHash = sha256Hex(rawToken.trim());
         MagicLinkToken token = magicLinkTokenRepository
-                .findByTokenHashAndUsedAtIsNullAndExpiresAtAfter(tokenHash, Instant.now())
+                .findByTokenHashAndExpiresAtAfter(tokenHash, Instant.now())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token invalido o expirado"));
 
         Persona persona = createGuestPersona();
-
-        token.setUsedAt(Instant.now());
-        token.setUsedBy(persona.getUsername());
-        token.setUsedIp(ipAddress);
-        magicLinkTokenRepository.save(token);
 
         auditService.logSuccess(persona.getUsername(), "MAGIC_LINK_LOGIN",
                 "Magic link campaña: " + token.getCampaign(), ipAddress);

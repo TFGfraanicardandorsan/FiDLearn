@@ -5,7 +5,6 @@ import com.fadd.dto.UsageEventView;
 import com.fadd.dto.UsageDashboardMetricsResponse;
 import com.fadd.dto.UsageSummaryResponse;
 import com.fadd.enums.UsageEventType;
-import com.fadd.models.MagicLinkToken;
 import com.fadd.models.Persona;
 import com.fadd.models.UsageEvent;
 import com.fadd.repository.MagicLinkTokenRepository;
@@ -24,7 +23,6 @@ import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 @Service
 public class UsageEventService {
@@ -62,11 +60,7 @@ public class UsageEventService {
         event.setUserAgent(userAgent);
 
         String campaign = normalizeCampaign(request.getCampaign());
-        if (campaign == null) {
-            Optional<MagicLinkToken> magicLinkToken =
-                    magicLinkTokenRepository.findTopByUsedByOrderByUsedAtDesc(username);
-            magicLinkToken.map(MagicLinkToken::getCampaign).ifPresent(event::setCampaign);
-        } else {
+        if (campaign != null) {
             event.setCampaign(campaign);
         }
 
