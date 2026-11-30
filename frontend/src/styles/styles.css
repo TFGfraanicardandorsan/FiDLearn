@@ -3,6 +3,13 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply m-0 min-w-[320px] bg-slate-50 font-sans text-slate-900 antialiased dark:bg-black dark:text-white; }
+  button, a, input, select, textarea { @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-950; }
+  button:not(:disabled), [role='button']:not([aria-disabled='true']) { cursor: pointer; }
+}
+
 /* Animación para el selector de emojis */
 .animate-fade-in {
   animation: fadeIn 0.2s ease;
@@ -16,6 +23,12 @@
 /* Dark mode transitions */
 html {
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.sidebar-scroll { scrollbar-width: thin; scrollbar-color: #14365d transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
 html.easy-reading-mode,

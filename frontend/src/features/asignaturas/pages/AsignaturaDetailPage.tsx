@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext';
 import Loading from '../../../shared/components/Loading';
 import { AsistenciaPanel } from '../modules/asistencia';
@@ -14,147 +14,125 @@ import { LogrosPanel } from '../modules/logros';
 import { ProgresoPanel } from '../modules/progreso';
 import { TutoriasPanel } from '../modules/tutorias';
 import { GruposPanel } from '../modules/grupos';
-import  { ALL_TABS, type Tab } from '../constants/tabs';
-import { normalizeRole } from '../utils/visibleTabs';
 import { EstudiantePanel } from '../modules/estudiantes';
-import PanelProfesor from '../modules/profesores/components/ProfesorPanel';
+import { isTab, tabLabel, type Tab } from '../constants/tabs';
+import { getVisibleTabs, normalizeRole } from '../utils/visibleTabs';
 import { useAsignaturaBase } from '../hooks/useAsignaturaBase';
-import AsignaturaForm from '../components/AsignaturaForm';
 import { useAsignaturaGrupos } from '../modules/grupos/hooks/useAsignaturaGrupos';
+import AsignaturaForm from '../components/AsignaturaForm';
+import CourseHeader from '../components/CourseHeader';
+import CourseNav from '../components/CourseNav';
 import Info from '../modules/info/components/Info';
 import InfoAdmin from '../modules/info/components/InfoAdmin';
+import { AppIcon } from '../../../shared/components/AppIcon';
 
-  export default function AsignaturaDetailPage() {
+export default function AsignaturaDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const isNew = id === 'new';
+  const asignaturaId = Number(id);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const {
+    asignatura, setAsignatura, gradosList, meId, form, update, loading, error, saving,
+    handleSubmitAsignatura, navigate, editing, setEditing, cancelEditing,
+  } = useAsignaturaBase(id, isNew);
+  const gruposHook = useAsignaturaGrupos(asignaturaId);
 
-    const params = useParams<{ id: string }>();
-    const id = params.id;
-    const isNew = id === 'new';
-    const { asignatura, setAsignatura, gradosList,meId,form,update,loading,
-      error,saving,handleSubmitAsignatura,navigate } = useAsignaturaBase(id, isNew);
-    const gruposHook = useAsignaturaGrupos(Number(id));
+  const { user } = useAuth();
+  const role = normalizeRole(user?.role);
+  const isAdmin = role === 'ROLE_ADMIN';
+  const isEstudiante = role === 'ROLE_ESTUDIANTE';
+  const canManageContent = isAdmin || role === 'ROLE_PROFESOR';
 
-    const [tab, setTab] = useState<Tab>(isNew ? 'info' : 'anuncios');
-    const auth = useAuth();
-    const user = auth.user;
+  const tabs = useMemo(() => getVisibleTabs(role), [role]);
+  const requested = searchParams.get('seccion');
+  const tab: Tab = isTab(requested) && tabs.some((t) => t.key === requested) ? requested : 'info';
+  const activeTab = tabs.find((t) => t.key === tab);
 
-    // Role check
-    const isAdmin = user && user.role === 'ROLE_ADMIN';
-    const isProfesor = user && user.role === 'ROLE_PROFESOR';
-    const isEstudiante = user && user.role === 'ROLE_ESTUDIANTE';
-    const canManageContent = isAdmin || isProfesor;
-    const role = normalizeRole(user?.role);
-    // TABS
-    const TABS = ALL_TABS.filter((t) => !t.roles || (role && t.roles.includes(role)));
+  // La sección vive en la URL: se puede compartir, recargar y usar «atrás».
+  const selectTab = (next: Tab) => {
+    if (next !== 'info') setEditing(false);
+    setSearchParams(next === 'info' ? {} : { seccion: next });
+  };
+
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [tab]);
 
   if (loading) return <Loading />;
 
-  // ===== NEW ASIGNATURA FORM =====
   if (isNew) {
-    return (
-    <AsignaturaForm form={form} update={update} gradosList={gradosList} saving={saving} error={error} handleSubmitAsignatura={handleSubmitAsignatura} navigate={navigate} />
-    )
+    return <AsignaturaForm form={form} update={update} gradosList={gradosList} saving={saving} error={error} handleSubmitAsignatura={handleSubmitAsignatura} navigate={navigate} />;
   }
 
-  // ===== VIRTUAL CLASSROOM VIEW =====
-  return (
-    <div>
-      {/* Course header */}
-     <PanelProfesor asignatura={asignatura} isAdmin={!!isAdmin} setAsignatura={setAsignatura} />
-
-      {/* Tabs */}
-      <div className="mb-8 flex gap-1 overflow-x-auto rounded-xl bg-white dark:bg-navy-950 p-1.5 shadow-sm border border-gray-100 dark:border-navy-900 transition-colors no-scrollbar">
-        {TABS.map(function (t) {
-          const isActive = tab === t.key;
-          return (
-            <button
-              key={t.key}
-              onClick={function () { setTab(t.key); }}
-              className={'flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-xs font-bold transition-all duration-200 ' +
-                (isActive
-                  ? 'bg-sky-500 text-white shadow-md shadow-sky-500/30'
-                  : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-navy-900 hover:text-navy-900 dark:hover:text-white')}
-            >
-              <span className="text-base">{t.icon}</span> {t.label}
-            </button>
-          );
-        })}
+  if (!asignatura) {
+    return (
+      <div className="mx-auto max-w-md py-16 text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-navy-900"><AppIcon name="book" className="h-6 w-6" /></div>
+        <p className="font-semibold text-navy-900 dark:text-white">{error || 'No encontramos esta asignatura.'}</p>
+        <Link to="/asignaturas" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-sky-600 hover:underline"><AppIcon name="arrow-left" className="h-4 w-4" /> Volver a asignaturas</Link>
       </div>
+    );
+  }
 
-      {error && (
-        <div className="mb-6 rounded-xl bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-400 border border-red-100 dark:border-red-900/50 shadow-sm animate-shake">
-          <strong>Error:</strong> {error}
-        </div>
-      )}
+  const panel = (() => {
+    switch (tab) {
+      case 'info':
+        return isAdmin && editing
+          ? <InfoAdmin form={form} update={update} gradosList={gradosList} saving={saving} handleSubmitAsignatura={handleSubmitAsignatura} onCancel={cancelEditing} />
+          : <Info asignatura={asignatura} isAdmin={isAdmin} role={role} setAsignatura={setAsignatura} tabs={tabs} onNavigate={selectTab} />;
+      case 'anuncios':
+        return <AnunciosPanel asignaturaId={asignaturaId} canManageContent={canManageContent} gradosList={gradosList} grupos={gruposHook.grupos} />;
+      case 'materiales':
+        return <CarpetasPanel asignaturaId={asignaturaId} canManageContent={canManageContent} />;
+      case 'horarios':
+        return <HorariosPanel asignaturaId={asignaturaId} canManageContent={canManageContent} aula={asignatura.aula} siglas={asignatura.siglas} />;
+      case 'tareas':
+      case 'evaluaciones':
+      case 'simulacros':
+        return <TareasPanel key={tab} asignaturaId={asignaturaId} canManageContent={canManageContent} mode={tab} />;
+      case 'foro':
+        return <ForoPanel asignaturaId={asignaturaId} />;
+      case 'grupos':
+        return <GruposPanel asignaturaId={asignaturaId} canManageContent={canManageContent} meId={Number(meId)} isEstudiante={isEstudiante} />;
+      case 'calificaciones':
+        return <EntregasPanel asignaturaId={asignaturaId} isEstudiante={isEstudiante} profesoresIds={asignatura.profesorIds || []} />;
+      case 'asistencia':
+        return <AsistenciaPanel asignaturaId={asignaturaId} canManageContent={canManageContent} isEstudiante={isEstudiante} meId={meId} estudianteIds={asignatura.estudianteIds || []} />;
+      case 'progreso':
+        return <ProgresoPanel asignaturaId={asignaturaId} />;
+      case 'rubricas':
+        return <RubricasPanel asignaturaId={asignaturaId} canManageContent={canManageContent} />;
+      case 'logros':
+        return <LogrosPanel asignaturaId={asignaturaId} isAdmin={isAdmin} />;
+      case 'tutorias':
+        return <TutoriasPanel asignaturaId={asignaturaId} canManageContent={canManageContent} />;
+      case 'estudiantes':
+        return isAdmin ? <EstudiantePanel asignaturaId={asignaturaId} asignatura={asignatura} setAsignatura={setAsignatura} /> : null;
+      default:
+        return null;
+    }
+  })();
 
-      {/* ===== INFO TAB ADMIN ===== */}
-      {tab === 'info' && isAdmin && (!asignatura || !asignatura.gradoId) && (
-        <InfoAdmin form={form} update={update} gradosList={gradosList} saving={saving} handleSubmitAsignatura={handleSubmitAsignatura} />
-      )}
-      {/* ===== INFO TAB ===== */}
-      {tab === 'info' && (!isAdmin || (asignatura && asignatura.gradoId)) && (
-        <Info asignatura={asignatura} />  )}        
+  return (
+    <div className="mx-auto max-w-7xl">
+      <CourseHeader asignatura={asignatura} canEdit={isAdmin} onEdit={() => { selectTab('info'); setEditing(true); }} />
 
-      {/* ===== ANUNCIOS TAB (módulo) ===== */}
-      {tab === 'anuncios' && id && !isNew && (
-        <AnunciosPanel asignaturaId={Number(id)} canManageContent={!!canManageContent}
-          gradosList={gradosList} grupos={gruposHook.grupos} /> )}
+      <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <CourseNav tabs={tabs} active={tab} role={role} onSelect={selectTab} />
 
-      {/* ===== MATERIALES TAB ===== */}
-      {tab === 'materiales' && id && !isNew && (
-        <CarpetasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} /> )}
-
-      {/* ===== HORARIOS TAB (módulo) ===== */}
-      {tab === 'horarios' && id && !isNew && (
-        <HorariosPanel asignaturaId={Number(id)} canManageContent={!!canManageContent}
-          aula={asignatura?.aula} siglas={asignatura?.siglas} /> )}
-
-      {/* ===== TAREAS TAB (módulo) ===== */}
-      {tab === 'tareas' && id && !isNew && (
-        <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="tareas" /> )}
-
-      {/* ===== EVALUACIONES TAB ===== */}
-      {tab === 'evaluaciones' && id && !isNew && (
-        <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="evaluaciones" /> )}
-
-      {/* ===== SIMULACROS TAB ===== */}
-      {tab === 'simulacros' && id && !isNew && (
-        <TareasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} mode="simulacros" /> )}
-
-      {/* ===== FOROS TAB ===== */}
-      {tab === 'foro' && id && !isNew && ( <ForoPanel asignaturaId={Number(id)} /> )}
-
-      {/* ===== GRUPOS TAB ===== */}
-      {tab === 'grupos' && id && !isNew && (
-        <GruposPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} meId={Number(meId)} isEstudiante = {!!isEstudiante} /> )}
-
-      {/* ===== CALIFICACIONES TAB ===== */}
-      {tab === 'calificaciones' && id && !isNew && (
-        <EntregasPanel asignaturaId={Number(id)} isEstudiante={!!isEstudiante} profesoresIds={asignatura?.profesorIds || []} /> )}
-
-      {/* ===== ASISTENCIA TAB ===== */}
-      {tab === 'asistencia' && id && !isNew && (
-        <AsistenciaPanel asignaturaId={Number(id)} canManageContent={!!canManageContent}
-          isEstudiante={!!isEstudiante} meId={meId}
-          estudianteIds={asignatura && asignatura.estudianteIds ? asignatura.estudianteIds : []} /> )}
-
-      {/* ===== PROGRESO TAB (módulo) ===== */}
-      {tab === 'progreso' && id && !isNew &&  ( <ProgresoPanel asignaturaId={Number(id)} /> )}
-
-      {/* ===== RUBRICAS TAB ===== */}
-      {tab === 'rubricas' && id && !isNew 
-      && ( <RubricasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} /> )}
-
-      {/* ===== ESTUDIANTES TAB ===== */}
-      {tab === 'estudiantes' && isAdmin && (
-        <EstudiantePanel asignaturaId={Number(id)} asignatura={asignatura} setAsignatura={setAsignatura} /> )}
-
-      {/* ===== LOGROS TAB (módulo) ===== */}
-      {tab === 'logros' && id && !isNew && ( <LogrosPanel asignaturaId={Number(id)} isAdmin={!!isAdmin} />)}
-
-      {/* ====== TUTORÍAS TAB (módulo) ===== */}
-      {tab === 'tutorias' && id && !isNew 
-      && ( <TutoriasPanel asignaturaId={Number(id)} canManageContent={!!canManageContent} /> )}
-
+        <main className="min-w-0">
+          {activeTab && tab !== 'info' && (
+            <div className="mb-5">
+              <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-navy-900 dark:text-white">
+                <AppIcon name={activeTab.icon} className="h-5 w-5 text-sky-500" /> {tabLabel(activeTab, role)}
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{activeTab.hint}</p>
+            </div>
+          )}
+          {error && (
+            <div role="alert" className="mb-5 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400">{error}</div>
+          )}
+          {panel}
+        </main>
+      </div>
     </div>
   );
 }

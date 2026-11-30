@@ -31,6 +31,12 @@ public class AsignaturaController {
         return ResponseEntity.ok(asignaturaService.findById(id));
     }
 
+    /** Asignaturas que imparte o cursa el usuario autenticado (admin: todas). */
+    @GetMapping("/mias")
+    public ResponseEntity<List<AsignaturaDTO>> findMine(Authentication auth) {
+        return ResponseEntity.ok(asignaturaService.findMine(auth.getName()));
+    }
+
     @GetMapping("/search")
     public ResponseEntity<List<AsignaturaDTO>> search(@RequestParam String q) {
         return ResponseEntity.ok(asignaturaService.search(q));

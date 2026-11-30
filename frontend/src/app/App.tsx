@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from '../features/auth/context/AuthContext';
 import { ThemeProvider } from '../shared/context/ThemeContext';
 import PrivateRoute from '../shared/components/PrivateRoute';
@@ -64,6 +64,7 @@ export default function App() {
             <Route path="banks" element={<QuestionBanksPage />} />
             <Route path="banks/:id" element={<QuestionBankDetailPage />} />
           </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

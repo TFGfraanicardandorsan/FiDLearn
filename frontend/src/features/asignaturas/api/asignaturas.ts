@@ -3,8 +3,10 @@ import type { Asignatura } from '../types';
 
 export const asignaturasApi = {
   getAll: () => api.get<Asignatura[]>('/asignaturas'),
+  /** Asignaturas que imparte o cursa el usuario actual (admin: todas). */
+  getMine: () => api.get<Asignatura[]>('/asignaturas/mias'),
   getById: (id: number) => api.get<Asignatura>(`/asignaturas/${id}`),
-  search: (q: string) => api.get<Asignatura[]>(`/asignaturas/search?q=${q}`),
+  search: (q: string) => api.get<Asignatura[]>('/asignaturas/search', { params: { q } }),
   create: (data: Partial<Asignatura>) => api.post<Asignatura>('/asignaturas', data),
   update: (id: number, data: Partial<Asignatura>) => api.put<Asignatura>(`/asignaturas/${id}`, data),
   delete: (id: number) => api.delete(`/asignaturas/${id}`),

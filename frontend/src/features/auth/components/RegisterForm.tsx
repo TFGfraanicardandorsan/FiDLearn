@@ -18,7 +18,7 @@ type Props = {
 };
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 dark:border-navy-700 bg-white dark:bg-navy-900 px-3 py-2 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors';
+  'w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder-gray-400 transition-colors focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-navy-700 dark:bg-navy-900 dark:text-white';
 
 const PasswordIcon = ({ visible }: { visible: boolean }) => {
   if (visible) {
@@ -60,13 +60,12 @@ export default function RegisterForm({
   return (
     <>
       {error && (
-        <div className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/30 p-3 text-sm text-red-700 dark:text-red-400">
+        <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-900/30 dark:text-red-400">
           {error}
         </div>
       )}
 
-      <form onSubmit={onSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
+      <form onSubmit={onSubmit} className="space-y-5"><div><h2 className="text-lg font-bold text-navy-900 dark:text-white">Tus datos</h2><p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Los usaremos para identificarte en tus clases.</p></div><div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Nombre</label>
             <input
@@ -74,6 +73,7 @@ export default function RegisterForm({
               value={form.nombre}
               onChange={(e) => onFieldChange('nombre', e.target.value)}
               required
+              autoComplete="given-name"
               className={inputClass}
             />
           </div>
@@ -84,31 +84,31 @@ export default function RegisterForm({
               value={form.apellido}
               onChange={(e) => onFieldChange('apellido', e.target.value)}
               required
+              autoComplete="family-name"
               className={inputClass}
             />
           </div>
         </div>
 
-        <div>
+        <div className="grid gap-4 sm:grid-cols-2"><div>
           <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Email</label>
           <input
             type="email"
             value={form.email}
             onChange={(e) => onFieldChange('email', e.target.value)}
             required
+            autoComplete="email"
             className={inputClass}
           />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Teléfono</label>
+        </div><div><label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Teléfono <span className="font-normal text-gray-400">(opcional)</span></label>
           <input
             type="tel"
             value={form.telefono}
             onChange={(e) => onFieldChange('telefono', e.target.value)}
             className={inputClass}
+            autoComplete="tel"
           />
-        </div>
+        </div></div><div className="border-t border-gray-200 pt-5 dark:border-navy-900"><h2 className="text-lg font-bold text-navy-900 dark:text-white">Datos de acceso</h2><p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Elige cómo quieres entrar en FiDLearn.</p></div>
 
         <div>
           <label className="mb-1 block text-sm font-medium text-navy-900 dark:text-gray-300">Usuario</label>
@@ -117,6 +117,8 @@ export default function RegisterForm({
             value={form.username}
             onChange={(e) => onFieldChange('username', e.target.value)}
             required
+            autoComplete="username"
+            placeholder="Elige un nombre de usuario"
             className={inputClass}
           />
         </div>
@@ -130,13 +132,14 @@ export default function RegisterForm({
               onChange={(e) => onFieldChange('password', e.target.value)}
               required
               minLength={8}
+              autoComplete="new-password"
               className={inputClass + ' pr-10'}
             />
             <button
               type="button"
               onClick={onToggleShowPassword}
               className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-navy-700 dark:hover:text-gray-300"
-              tabIndex={-1}
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             >
               <PasswordIcon visible={showPassword} />
             </button>
@@ -156,13 +159,14 @@ export default function RegisterForm({
               value={form.confirmPassword}
               onChange={(e) => onFieldChange('confirmPassword', e.target.value)}
               required
+              autoComplete="new-password"
               className={inputClass + ' pr-10'}
             />
             <button
               type="button"
               onClick={onToggleShowConfirmPassword}
               className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-navy-700 dark:hover:text-gray-300"
-              tabIndex={-1}
+              aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             >
               <PasswordIcon visible={showConfirmPassword} />
             </button>
@@ -172,9 +176,9 @@ export default function RegisterForm({
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-sky-500 py-2.5 font-medium text-white hover:bg-sky-600 disabled:opacity-50 transition shadow-sm"
+          className="w-full rounded-xl bg-navy-900 py-3.5 font-bold text-white shadow-sm transition hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-sky-500 dark:hover:bg-sky-600"
         >
-          {loading ? 'Registrando...' : 'Registrarse'}
+          {loading ? 'Creando tu espacio…' : 'Crear mi cuenta'}
         </button>
       </form>
     </>

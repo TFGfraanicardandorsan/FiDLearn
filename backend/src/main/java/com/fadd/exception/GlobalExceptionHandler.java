@@ -21,7 +21,7 @@ public class GlobalExceptionHandler {
 
     // Safe messages that can be exposed to clients (contain no internal details)
     private static final Set<String> SAFE_MESSAGE_PREFIXES = Set.of(
-        "Asignatura no encontrada", "Usuario no encontrado", "Persona no encontrada",
+        "Asignatura no encontrada", "Grado no encontrado", "Usuario no encontrado", "Persona no encontrada",
         "Profesor no encontrado", "Estudiante no encontrado", "Tarea no encontrada",
         "Material no encontrado", "Anuncio no encontrado", "Grupo no encontrado",
         "Carpeta no encontrada", "Clase no encontrada", "Tema no encontrado",

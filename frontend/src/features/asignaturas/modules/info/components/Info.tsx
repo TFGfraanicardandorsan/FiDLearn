@@ -1,42 +1,83 @@
 import type { Asignatura } from '../../../types';
 import EquipoDocente from '../../profesores/components/EquipoDocente';
+import { tabLabel, type Role, type Tab, type TabConfig } from '../../../constants/tabs';
+import { AppIcon } from '../../../../../shared/components/AppIcon';
 
-export default function Info({ asignatura }: { asignatura: Asignatura | null }  ) {
+type Props = {
+  asignatura: Asignatura;
+  isAdmin: boolean;
+  role: Role | null;
+  setAsignatura: (a: Asignatura) => void;
+  /** Secciones visibles, para los accesos rápidos */
+  tabs: TabConfig[];
+  onNavigate: (tab: Tab) => void;
+};
+
+const QUICK_LINKS: Tab[] = ['anuncios', 'materiales', 'tareas', 'calificaciones'];
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-6 rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-lg border border-gray-100 dark:border-navy-900 transition-colors">
-          <div className="border-b border-gray-100 dark:border-navy-900 pb-4">
-            <h3 className="text-xl font-bold text-navy-900 dark:text-white">Información de la asignatura</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Detalles técnicos y académicos</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Nombre:</strong> {asignatura ? asignatura.nombre : ''}</p>
-              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Siglas:</strong> {asignatura ? asignatura.siglas : ''}</p>
-              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors leading-relaxed"><strong>Descripción:</strong> {asignatura && asignatura.descripcion ? asignatura.descripcion : 'Sin descripción'}</p>
-              {asignatura && asignatura.aula && <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Aula:</strong> {asignatura.aula}</p>}
+    <div className="flex items-start justify-between gap-4 py-2.5">
+      <dt className="text-sm text-slate-500 dark:text-slate-400">{label}</dt>
+      <dd className="min-w-0 text-right text-sm font-semibold text-navy-900 dark:text-white">{children}</dd>
+    </div>
+  );
+}
+
+/** Resumen de la asignatura: qué es, a dónde ir y quién la imparte. */
+export default function Info({ asignatura: a, isAdmin, role, setAsignatura, tabs, onNavigate }: Props) {
+  const quick = QUICK_LINKS.map((k) => tabs.find((t) => t.key === k)).filter((t): t is TabConfig => !!t);
+
+  return (
+    <div className="grid gap-6 xl:grid-cols-3">
+      <div className="space-y-6 xl:col-span-2">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-navy-900 dark:bg-navy-950">
+          <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sobre la asignatura</h3>
+          <p className="whitespace-pre-line leading-relaxed text-slate-700 dark:text-slate-300">
+            {a.descripcion || 'El profesorado todavía no ha añadido una descripción.'}
+          </p>
+        </section>
+
+        {quick.length > 0 && (
+          <section>
+            <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Accesos rápidos</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {quick.map((t) => (
+                <button key={t.key} type="button" onClick={() => onNavigate(t.key)}
+                  className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md dark:border-navy-900 dark:bg-navy-950 dark:hover:border-sky-800">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 transition group-hover:bg-sky-500 group-hover:text-white dark:bg-sky-900/30 dark:text-sky-300">
+                    <AppIcon name={t.icon} className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-navy-900 dark:text-white">{tabLabel(t, role)}</span>
+                    <span className="block truncate text-sm text-slate-500 dark:text-slate-400">{t.hint}</span>
+                  </span>
+                  <AppIcon name="chevron-right" className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-sky-500" />
+                </button>
+              ))}
             </div>
-            <div className="space-y-4">
-              {asignatura && asignatura.url && (
-                <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors">
-                  <strong>URL:</strong> <a href={asignatura.url} target="_blank" rel="noopener noreferrer" className="text-sky-500 hover:text-sky-600 font-bold transition-colors">{asignatura.url}</a>
-                </p>
-              )}
-              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Grado:</strong> {asignatura && asignatura.gradoNombre ? asignatura.gradoNombre : 'N/A'}</p>
-              <p className="text-sm text-navy-900 dark:text-gray-300 transition-colors"><strong>Coordinador:</strong> {asignatura && asignatura.creadorNombre ? asignatura.creadorNombre : 'N/A'}</p>
-              <div className="flex gap-4 pt-2">
-                <div className="bg-sky-50 dark:bg-sky-900/10 px-3 py-2 rounded-xl border border-sky-100 dark:border-sky-900/20">
-                  <p className="text-[10px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-widest">Profesores</p>
-                  <p className="text-lg font-bold text-navy-900 dark:text-white">{asignatura && asignatura.profesorIds ? asignatura.profesorIds.length : 0}</p>
-                </div>
-                <div className="bg-navy-50 dark:bg-navy-900/50 px-3 py-2 rounded-xl border border-navy-100 dark:border-navy-900">
-                  <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">Estudiantes</p>
-                  <p className="text-lg font-bold text-navy-900 dark:text-white">{asignatura && asignatura.estudianteIds ? asignatura.estudianteIds.length : 0}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          {/* Equipo Docente section */}
-          <EquipoDocente asignatura={asignatura} />
-        </div>
-  );    
+          </section>
+        )}
+      </div>
+
+      <aside className="space-y-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-navy-900 dark:bg-navy-950">
+          <h3 className="mb-1 text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Datos</h3>
+          <dl className="divide-y divide-slate-100 dark:divide-navy-900">
+            <Fact label="Siglas">{a.siglas}</Fact>
+            <Fact label="Grado">{a.gradoNombre || '—'}</Fact>
+            <Fact label="Aula">{a.aula || 'Virtual'}</Fact>
+            <Fact label="Estudiantes">{a.estudianteIds?.length ?? 0}</Fact>
+            {a.creadorNombre && <Fact label="Alta por">{a.creadorNombre}</Fact>}
+            {a.url && (
+              <Fact label="Web">
+                <a href={a.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sky-600 hover:underline dark:text-sky-400">Abrir <AppIcon name="link" className="h-3.5 w-3.5" /></a>
+              </Fact>
+            )}
+          </dl>
+        </section>
+        <EquipoDocente asignatura={a} isAdmin={isAdmin} setAsignatura={setAsignatura} />
+      </aside>
+    </div>
+  );
 }

@@ -13,8 +13,10 @@ export interface Stats {
 }
 
 export interface UpcomingItem {
+  id: number;
   titulo: string;
   fecha: string;
   tipo: string;
   asignatura: string;
+  asignaturaId: number;
 }

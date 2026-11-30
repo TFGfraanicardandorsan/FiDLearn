@@ -1,228 +1,227 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext';
 import { asignaturasApi } from '../api/asignaturas';
 import type { Asignatura } from '../types';
-import Loading from '@/shared/components/Loading';
+import AsignaturaCard from '../components/AsignaturaCard';
+import ImportAsignaturasModal from '../components/ImportAsignaturasModal';
+import { AppIcon } from '../../../shared/components/AppIcon';
+
+type View = 'mias' | 'todas';
+
+function normalize(text: string | undefined | null) {
+  return (text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+function SkeletonGrid() {
+  return (
+    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Cargando asignaturas">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="h-64 animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-navy-900 dark:bg-navy-950">
+          <div className="h-28 bg-slate-200 dark:bg-navy-900" />
+          <div className="space-y-3 p-5"><div className="h-3 w-3/4 rounded bg-slate-200 dark:bg-navy-900" /><div className="h-3 w-1/2 rounded bg-slate-200 dark:bg-navy-900" /></div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function AsignaturasPage() {
-  const authCtx = useAuth();
-  const user = authCtx.user;
-  const isAdmin = user && user.role === 'ROLE_ADMIN';
-  const [items, setItems] = useState<Asignatura[]>([]);
-  const [search, setSearch] = useState('');
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ROLE_ADMIN';
+  const isEstudiante = user?.role === 'ROLE_ESTUDIANTE';
+  const isProfesor = user?.role === 'ROLE_PROFESOR';
+
+  const [all, setAll] = useState<Asignatura[]>([]);
+  const [mineIds, setMineIds] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [view, setView] = useState<View>(isAdmin ? 'todas' : 'mias');
+  const [query, setQuery] = useState('');
+  const [grado, setGrado] = useState<string>('');
+  const [showImport, setShowImport] = useState(false);
+  const [enrollingId, setEnrollingId] = useState<number | null>(null);
+  const [notice, setNotice] = useState('');
 
-  // CSV import state
-  const [showCsvModal, setShowCsvModal] = useState(false);
-  const [csvFile, setCsvFile] = useState<File | null>(null);
-  const [importing, setImporting] = useState(false);
-  const [importResult, setImportResult] = useState<{ imported: Asignatura[]; error: string | null } | null>(null);
-
-  const load = async () => {
-    setLoading(true);
+  const load = useCallback(async () => {
+    setLoading(true); setError('');
     try {
-      const res = search.trim()
-        ? await asignaturasApi.search(search)
-        : await asignaturasApi.getAll();
-      setItems(res.data);
+      const [allRes, mineRes] = await Promise.all([asignaturasApi.getAll(), asignaturasApi.getMine()]);
+      setAll(allRes.data);
+      setMineIds(new Set(mineRes.data.map((a) => a.id)));
     } catch {
-      /* ignore */
+      setError('No hemos podido cargar las asignaturas.');
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    load();
   }, []);
 
-  const handleSearch = () => load();
+  useEffect(() => { void load(); }, [load]);
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('¿Eliminar esta asignatura?')) return;
+  const grados = useMemo(() => {
+    const map = new Map<string, string>();
+    all.forEach((a) => { if (a.gradoId) map.set(String(a.gradoId), a.gradoNombre || `Grado ${a.gradoId}`); });
+    return [...map.entries()].sort((x, y) => x[1].localeCompare(y[1]));
+  }, [all]);
+
+  const mineCount = isAdmin ? all.length : all.filter((a) => mineIds.has(a.id)).length;
+
+  const visible = useMemo(() => {
+    const q = normalize(query.trim());
+    return all.filter((a) => {
+      if (view === 'mias' && !isAdmin && !mineIds.has(a.id)) return false;
+      if (grado && String(a.gradoId) !== grado) return false;
+      if (!q) return true;
+      return [a.nombre, a.siglas, a.descripcion, a.gradoNombre, a.aula].some((f) => normalize(f).includes(q));
+    });
+  }, [all, mineIds, view, grado, query, isAdmin]);
+
+  const membershipOf = (a: Asignatura): 'imparte' | 'inscrito' | null => {
+    if (!mineIds.has(a.id) || isAdmin) return null;
+    return isProfesor ? 'imparte' : 'inscrito';
+  };
+
+  const handleEnroll = async (a: Asignatura) => {
+    setEnrollingId(a.id); setNotice(''); setError('');
     try {
-      await asignaturasApi.delete(id);
-      setItems((prev) => prev.filter((a) => a.id !== id));
-    } catch {
-      alert('Error al eliminar');
+      const res = await asignaturasApi.inscribirse(a.id);
+      setAll((prev) => prev.map((x) => (x.id === a.id ? res.data : x)));
+      setMineIds((prev) => new Set(prev).add(a.id));
+      setNotice(`Te has inscrito en ${a.nombre}. Ya la tienes en «Mis asignaturas».`);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'No se ha podido completar la inscripción.');
+    } finally {
+      setEnrollingId(null);
     }
   };
 
-  const handleImportCsv = () => {
-    if (!csvFile) return;
-    setImporting(true);
-    setImportResult(null);
-    asignaturasApi.importCsv(csvFile)
-      .then((res) => {
-        setImportResult({ imported: res.data, error: null });
-        load();
-      })
-      .catch((err) => {
-        const msg = err.response?.data?.message || err.message || 'Error al importar';
-        setImportResult({ imported: [], error: msg });
-      })
-      .finally(() => {
-        setImporting(false);
-      });
+  const handleDelete = async (a: Asignatura) => {
+    if (!confirm(`¿Eliminar «${a.nombre}»? Se borrarán también sus grupos, carpetas y valoraciones. Esta acción no se puede deshacer.`)) return;
+    try {
+      await asignaturasApi.delete(a.id);
+      setAll((prev) => prev.filter((x) => x.id !== a.id));
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'No se ha podido eliminar la asignatura. Puede que tenga contenido asociado.');
+    }
   };
 
+  const subtitle = isAdmin
+    ? 'Gestiona el catálogo académico: crea, importa y organiza asignaturas.'
+    : isProfesor
+      ? 'Las asignaturas que impartes y el resto del catálogo del centro.'
+      : 'Tus asignaturas y el catálogo para inscribirte en nuevas.';
+
+  const tabs: { key: View; label: string; count: number }[] = [
+    { key: 'mias', label: isProfesor ? 'Las que imparto' : 'Mis asignaturas', count: mineCount },
+    { key: 'todas', label: isEstudiante ? 'Catálogo' : 'Todas', count: all.length },
+  ];
+
+  const filtersActive = query.trim() !== '' || grado !== '';
+
   return (
-    <div>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-2xl font-bold text-navy-900">Asignaturas</h2>
+    <div className="mx-auto max-w-7xl">
+      {/* Cabecera */}
+      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-3xl">Asignaturas</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
+        </div>
         {isAdmin && (
           <div className="flex gap-2">
-            <button
-              onClick={() => { setShowCsvModal(true); setImportResult(null); setCsvFile(null); }}
-              className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 transition"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
-              Importar CSV
+            <button type="button" onClick={() => setShowImport(true)} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-navy-900 shadow-sm transition hover:bg-slate-50 dark:border-navy-800 dark:bg-navy-950 dark:text-white dark:hover:bg-navy-900">
+              <AppIcon name="upload" className="h-4 w-4" /> Importar CSV
             </button>
-            <Link
-              to="/asignaturas/new"
-              className="inline-flex items-center rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-white hover:bg-sky-600 transition"
-            >
-              + Nueva asignatura
+            <Link to="/asignaturas/new" className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-sky-600">
+              <AppIcon name="plus" className="h-4 w-4" /> Nueva asignatura
             </Link>
           </div>
         )}
-      </div>
+      </header>
 
-      {/* Search bar */}
-      <div className="mb-4 flex gap-2">
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-          placeholder="Buscar asignaturas..."
-          className="flex-1 rounded-lg border border-gray-300 px-3 py-2 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
-        />
-        <button
-          onClick={handleSearch}
-          className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium hover:bg-gray-200 transition"
-        >
-          Buscar
-        </button>
-      </div>
-
-      {loading ? (<Loading />) : items.length === 0 ? (
-        <p className="py-12 text-center text-gray-500">No se encontraron asignaturas</p>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((a) => (
-            <div key={a.id} className="rounded-xl bg-white p-5 shadow-sm hover:shadow-md transition">
-              <div className="mb-3">
-                <h3 className="font-semibold text-navy-900">{a.nombre} <span className="text-xs text-sky-600">[{a.siglas}]</span></h3>
-              </div>
-              <p className="mb-3 line-clamp-2 text-sm text-gray-500">{a.descripcion || 'Sin descripción'}</p>
-              {a.aula && (
-                <p className="mb-3 text-xs text-sky-500 font-medium">Aula: {a.aula}</p>
-              )}
-              {a.creadorNombre && (
-                <p className="mb-3 text-xs text-gray-400">Creador: {a.creadorNombre}</p>
-              )}
-              <div className="flex gap-2">
-                <Link
-                  to={`/asignaturas/${a.id}`}
-                  className="rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-medium hover:bg-gray-200 transition"
-                >
-                  Ver detalle
-                </Link>
-                {isAdmin && !a.gradoId && (
-                  <button
-                    onClick={() => handleDelete(a.id)}
-                    className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100 transition"
-                  >
-                    Eliminar
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* ===== CSV IMPORT MODAL ===== */}
-      {showCsvModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={() => setShowCsvModal(false)}>
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-800" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Importar asignaturas desde CSV</h3>
-              <button onClick={() => setShowCsvModal(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      {/* Barra de filtros */}
+      <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center">
+        {!isAdmin && (
+          <div role="tablist" aria-label="Vista" className="inline-flex shrink-0 rounded-xl bg-slate-100 p-1 dark:bg-navy-900">
+            {tabs.map((t) => (
+              <button key={t.key} role="tab" type="button" aria-selected={view === t.key} onClick={() => setView(t.key)}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${view === t.key ? 'bg-white text-navy-900 shadow-sm dark:bg-navy-950 dark:text-white' : 'text-slate-500 hover:text-navy-900 dark:text-slate-400 dark:hover:text-white'}`}>
+                {t.label}
+                <span className={`rounded-full px-2 py-0.5 text-xs ${view === t.key ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' : 'bg-slate-200 text-slate-600 dark:bg-navy-800 dark:text-slate-300'}`}>{t.count}</span>
               </button>
-            </div>
-
-            <div className="mb-4 rounded-lg bg-green-50 p-4 text-sm text-green-800 dark:bg-green-900/30 dark:text-green-300">
-              <p className="mb-2 font-semibold">Formato del CSV (separado por ;)</p>
-              <code className="block rounded bg-white p-2 text-xs dark:bg-gray-900 dark:text-gray-300">
-                nombre;siglas;descripcion;url;aula
-              </code>
-              <p className="mt-2 text-xs">
-                <strong>Campos obligatorios:</strong> nombre, siglas<br />
-                <strong>Campos opcionales:</strong> descripcion, url, aula
-              </p>
-            </div>
-
-            <div className="mb-4">
-              <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Seleccionar archivo CSV</label>
-              <input
-                type="file"
-                accept=".csv,text/csv"
-                onChange={(e) => {
-                  const files = e.target.files;
-                  setCsvFile(files && files.length > 0 ? files[0] : null);
-                }}
-                className="block w-full text-sm text-gray-500 file:mr-4 file:rounded-lg file:border-0 file:bg-green-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-green-700 dark:text-gray-300"
-              />
-            </div>
-
-            <div className="flex gap-3">
-              <button
-                onClick={handleImportCsv}
-                disabled={!csvFile || importing}
-                className="flex-1 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {importing ? 'Importando...' : 'Importar'}
-              </button>
-              <button
-                onClick={() => setShowCsvModal(false)}
-                className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 transition dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
-              >
-                Cerrar
-              </button>
-            </div>
-
-            {importResult && (
-              <div className="mt-4 space-y-3">
-                {importResult.imported.length > 0 && (
-                  <div className="rounded-lg bg-green-50 p-3 dark:bg-green-900/30">
-                    <p className="text-sm font-semibold text-green-800 dark:text-green-300">
-                      ✅ {importResult.imported.length} asignatura(s) importada(s) correctamente
-                    </p>
-                    <ul className="mt-1 list-disc pl-5 text-xs text-green-700 dark:text-green-400">
-                      {importResult.imported.map((a) => (
-                        <li key={a.id}>{a.nombre} [{a.siglas}]{a.descripcion ? ` - ${a.descripcion}` : ''}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {importResult.error && (
-                  <div className="rounded-lg bg-red-50 p-3 dark:bg-red-900/30">
-                    <p className="text-sm font-semibold text-red-800 dark:text-red-300">
-                      ❌ Error
-                    </p>
-                    <p className="mt-1 text-xs text-red-700 dark:text-red-400">{importResult.error}</p>
-                  </div>
-                )}
-              </div>
-            )}
+            ))}
           </div>
+        )}
+        <div className="relative flex-1">
+          <AppIcon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por nombre, siglas, grado o aula…" aria-label="Buscar asignaturas"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm shadow-sm placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-navy-800 dark:bg-navy-950 dark:text-white" />
+        </div>
+        {grados.length > 1 && (
+          <select value={grado} onChange={(e) => setGrado(e.target.value)} aria-label="Filtrar por grado"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-navy-900 shadow-sm focus:border-sky-500 focus:outline-none dark:border-navy-800 dark:bg-navy-950 dark:text-white lg:w-64">
+            <option value="">Todos los grados</option>
+            {grados.map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}
+          </select>
+        )}
+      </div>
+
+      {notice && (
+        <div role="status" className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-900/20 dark:text-emerald-300">
+          <span className="inline-flex items-center gap-2"><AppIcon name="check" className="h-4 w-4" />{notice}</span>
+          <button type="button" onClick={() => setNotice('')} aria-label="Cerrar aviso"><AppIcon name="x" className="h-4 w-4" /></button>
         </div>
       )}
+      {error && (
+        <div role="alert" className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-300">
+          <span>{error}</span>
+          <button type="button" onClick={() => void load()} className="font-semibold underline">Reintentar</button>
+        </div>
+      )}
+
+      {loading ? (
+        <SkeletonGrid />
+      ) : visible.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center dark:border-navy-800 dark:bg-navy-950">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-500 dark:bg-sky-900/30"><AppIcon name="book" className="h-6 w-6" /></div>
+          {filtersActive ? (
+            <>
+              <p className="font-semibold text-navy-900 dark:text-white">Ninguna asignatura coincide con tu búsqueda</p>
+              <button type="button" onClick={() => { setQuery(''); setGrado(''); }} className="mt-3 text-sm font-semibold text-sky-600 hover:underline">Quitar filtros</button>
+            </>
+          ) : view === 'mias' && !isAdmin ? (
+            <>
+              <p className="font-semibold text-navy-900 dark:text-white">{isProfesor ? 'Aún no tienes asignaturas asignadas' : 'Aún no estás inscrito en ninguna asignatura'}</p>
+              <p className="mx-auto mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">{isProfesor ? 'Administración te asignará a tus asignaturas. Mientras, puedes consultar el catálogo.' : 'Explora el catálogo e inscríbete en las asignaturas que vas a cursar.'}</p>
+              <button type="button" onClick={() => setView('todas')} className="mt-4 rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-sky-600">{isEstudiante ? 'Explorar catálogo' : 'Ver todas'}</button>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold text-navy-900 dark:text-white">Todavía no hay asignaturas</p>
+              {isAdmin && <p className="mt-1 text-sm text-slate-500">Crea la primera o impórtalas desde un CSV.</p>}
+            </>
+          )}
+        </div>
+      ) : (
+        <>
+          <p className="mb-3 text-xs font-medium text-slate-500 dark:text-slate-400">{visible.length} {visible.length === 1 ? 'asignatura' : 'asignaturas'}</p>
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {visible.map((a) => (
+              <AsignaturaCard
+                key={a.id}
+                asignatura={a}
+                membership={membershipOf(a)}
+                canEnroll={!!isEstudiante}
+                enrolling={enrollingId === a.id}
+                onEnroll={() => void handleEnroll(a)}
+                canDelete={!!isAdmin}
+                onDelete={() => void handleDelete(a)}
+              />
+            ))}
+          </div>
+        </>
+      )}
+
+      <ImportAsignaturasModal open={showImport} onClose={() => setShowImport(false)} onImported={() => void load()} />
     </div>
   );
 }

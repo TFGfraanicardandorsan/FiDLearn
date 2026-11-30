@@ -47,7 +47,7 @@ export function useAsignaturaProfesores(asignatura: Asignatura | null, setAsigna
     }
   }
 
-  async function quitarProfesor(p: Usuario) {
+  async function quitarProfesor(p: { id: number }) {
     if (!asignatura) return null;
 
     setAsignandoProfesor(true);

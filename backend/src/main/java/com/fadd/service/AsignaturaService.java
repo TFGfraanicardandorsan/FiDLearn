@@ -15,238 +15,325 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Servicio académico de asignaturas: CRUD, equipo docente, matrícula de
+ * estudiantes (manual, por CSV y auto-inscripción) e importación masiva.
+ */
 @Service
 public class AsignaturaService {
+
+    private static final int MAX_CSV_LINES = 500;
 
     private final AsignaturaRepository asignaturaRepository;
     private final PersonaRepository personaRepository;
     private final GradoRepository gradoRepository;
-
     private final LogroService logroService;
 
-    public AsignaturaService(AsignaturaRepository asignaturaRepository, PersonaRepository personaRepository, GradoRepository gradoRepository, LogroService logroService) {
+    public AsignaturaService(AsignaturaRepository asignaturaRepository, PersonaRepository personaRepository,
+                             GradoRepository gradoRepository, LogroService logroService) {
         this.asignaturaRepository = asignaturaRepository;
         this.personaRepository = personaRepository;
         this.gradoRepository = gradoRepository;
         this.logroService = logroService;
     }
 
+    // ===== Consultas =====
+
+    @Transactional(readOnly = true)
     public List<AsignaturaDTO> findAll() {
-        return asignaturaRepository.findAll().stream().map(this::toDTO).collect(Collectors.toList());
+        return toSortedDTOs(asignaturaRepository.findAll());
     }
 
+    @Transactional(readOnly = true)
     public AsignaturaDTO findById(Long id) {
-        Asignatura a = asignaturaRepository.findById(id != null ? id : 0L)
-                .orElseThrow(() -> new RuntimeException("Asignatura no encontrada con id: " + id));
-        return toDTO(a);
+        return toDTO(getAsignatura(id));
     }
 
+    @Transactional(readOnly = true)
     public List<AsignaturaDTO> search(String query) {
-        return asignaturaRepository.findByNombreContainingIgnoreCase(query).stream()
-                .map(this::toDTO).collect(Collectors.toList());
+        if (query == null || query.isBlank()) return findAll();
+        String q = query.trim();
+        return toSortedDTOs(asignaturaRepository
+                .findByNombreContainingIgnoreCaseOrSiglasContainingIgnoreCase(q, q));
     }
+
+    /**
+     * Asignaturas del usuario: las que imparte (profesor) o en las que está
+     * matriculado (estudiante). Un administrador ve todas.
+     */
+    @Transactional(readOnly = true)
+    public List<AsignaturaDTO> findMine(String username) {
+        Persona persona = getPersonaByUsername(username);
+        if (persona.getRole() == Usuarios.Role.ROLE_ADMIN) return findAll();
+        return toSortedDTOs(asignaturaRepository.findByMiembro(persona.getId()));
+    }
+
+    // ===== CRUD =====
 
     @Transactional
     public AsignaturaDTO create(AsignaturaDTO dto, String username) {
-        Persona creador = personaRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + username));
-
-        Grado grado = gradoRepository.findById(dto.getGradoId() != null ? dto.getGradoId() : 0L)
-                .orElseThrow(() -> new RuntimeException("Grado no encontrado con id: " + dto.getGradoId()));
-
+        Persona creador = getPersonaByUsername(username);
         Asignatura a = new Asignatura();
-        a.setNombre(InputSanitizer.sanitize(dto.getNombre()));
-        a.setSiglas(InputSanitizer.sanitize(dto.getSiglas()));
-        a.setDescripcion(InputSanitizer.sanitize(dto.getDescripcion()));
-        a.setAula(InputSanitizer.sanitize(dto.getAula()));
-        a.setUrl(InputSanitizer.sanitizeUrl(dto.getUrl()));
+        applyEditableFields(a, dto);
         a.setCreador(creador);
-        a.setGrado(grado);
+        a.setGrado(getGrado(dto.getGradoId()));
         return toDTO(asignaturaRepository.save(a));
     }
 
     @Transactional
     public AsignaturaDTO update(Long id, AsignaturaDTO dto) {
-        Asignatura a = asignaturaRepository.findById(id != null ? id : 0L)
-                .orElseThrow(() -> new RuntimeException("Asignatura no encontrada con id: " + id));
-        a.setNombre(InputSanitizer.sanitize(dto.getNombre()));
-        a.setSiglas(InputSanitizer.sanitize(dto.getSiglas()));
-        a.setDescripcion(InputSanitizer.sanitize(dto.getDescripcion()));
-        a.setAula(InputSanitizer.sanitize(dto.getAula()));
-        a.setUrl(InputSanitizer.sanitizeUrl(dto.getUrl()));
-        
-        if (dto.getGradoId() != null) {
-            Grado grado = gradoRepository.findById(dto.getGradoId())
-                    .orElseThrow(() -> new RuntimeException("Grado no encontrado con id: " + dto.getGradoId()));
-            a.setGrado(grado);
-        }
-        
+        Asignatura a = getAsignatura(id);
+        applyEditableFields(a, dto);
+        if (dto.getGradoId() != null) a.setGrado(getGrado(dto.getGradoId()));
         return toDTO(asignaturaRepository.save(a));
     }
 
     @Transactional
     public void delete(Long id) {
-        if (!asignaturaRepository.existsById(id != null ? id : 0L))
-            throw new RuntimeException("Asignatura no encontrada con id: " + id);
-        asignaturaRepository.deleteById(id != null ? id : 0L);
+        Asignatura a = getAsignatura(id);
+        // Liberamos las relaciones N:M antes de borrar para evitar huérfanos en tablas puente
+        a.getProfesores().clear();
+        a.getEstudiantes().clear();
+        asignaturaRepository.delete(a);
     }
 
-    // ===== Profesor assignment (admin only) =====
+    // ===== Equipo docente (admin) =====
 
     @Transactional
     public AsignaturaDTO addProfesor(Long asignaturaId, Long personaId) {
-        Asignatura a = asignaturaRepository.findById(asignaturaId != null ? asignaturaId : 0L)
-                .orElseThrow(() -> new RuntimeException("Asignatura no encontrada"));
-        Persona p = personaRepository.findById(personaId != null ? personaId : 0L)
-                .orElseThrow(() -> new RuntimeException("Persona no encontrada"));
+        Asignatura a = getAsignatura(asignaturaId);
+        Persona p = getPersona(personaId);
         if (p.getRole() != Usuarios.Role.ROLE_PROFESOR) {
             throw new RuntimeException("El usuario no tiene rol de profesor");
         }
-        a.getProfesores().add(p);
+        if (!containsPersona(a.getProfesores(), p.getId())) a.getProfesores().add(p);
         return toDTO(asignaturaRepository.save(a));
     }
 
     @Transactional
     public AsignaturaDTO removeProfesor(Long asignaturaId, Long personaId) {
-        Asignatura a = asignaturaRepository.findById(asignaturaId != null ? asignaturaId : 0L)
-                .orElseThrow(() -> new RuntimeException("Asignatura no encontrada"));
+        Asignatura a = getAsignatura(asignaturaId);
         a.getProfesores().removeIf(p -> p.getId().equals(personaId));
         return toDTO(asignaturaRepository.save(a));
     }
 
-    // ===== Estudiante assignment (admin only) =====
+    // ===== Matrícula (admin) =====
 
     @Transactional
     public AsignaturaDTO addEstudiante(Long asignaturaId, Long personaId) {
-        Asignatura a = asignaturaRepository.findById(asignaturaId != null ? asignaturaId : 0L)
-                .orElseThrow(() -> new RuntimeException("Asignatura no encontrada"));
-        Persona p = personaRepository.findById(personaId != null ? personaId : 0L)
-                .orElseThrow(() -> new RuntimeException("Persona no encontrada"));
+        Asignatura a = getAsignatura(asignaturaId);
+        Persona p = getPersona(personaId);
         if (p.getRole() != Usuarios.Role.ROLE_ESTUDIANTE) {
             throw new RuntimeException("El usuario no tiene rol de estudiante");
         }
-        a.getEstudiantes().add(p);
+        if (!containsPersona(a.getEstudiantes(), p.getId())) a.getEstudiantes().add(p);
         return toDTO(asignaturaRepository.save(a));
     }
 
     @Transactional
     public AsignaturaDTO removeEstudiante(Long asignaturaId, Long personaId) {
-        Asignatura a = asignaturaRepository.findById(asignaturaId != null ? asignaturaId : 0L)
-                .orElseThrow(() -> new RuntimeException("Asignatura no encontrada"));
+        Asignatura a = getAsignatura(asignaturaId);
         a.getEstudiantes().removeIf(p -> p.getId().equals(personaId));
         return toDTO(asignaturaRepository.save(a));
     }
 
+    /**
+     * Matricula en bloque a partir de un CSV cuya primera columna es el email.
+     * Ignora emails desconocidos, usuarios que no son estudiantes y duplicados.
+     */
     @Transactional
     public AsignaturaDTO importEstudiantesCsv(Long asignaturaId, InputStream inputStream) {
-        Asignatura a = asignaturaRepository.findById(asignaturaId != null ? asignaturaId : 0L)
-                .orElseThrow(() -> new RuntimeException("Asignatura no encontrada"));
-
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, "UTF-8"))) {
+        Asignatura a = getAsignatura(asignaturaId);
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             String line;
             boolean header = true;
+            int lineCount = 0;
             while ((line = reader.readLine()) != null) {
                 if (header) { header = false; continue; }
-                String[] parts = line.split(";", -1);
-                if (parts.length == 1 && line.contains(",")) {
-                    parts = line.split(",", -1);
+                if (++lineCount > MAX_CSV_LINES) {
+                    throw new RuntimeException("El CSV excede el límite máximo de " + MAX_CSV_LINES + " líneas");
                 }
+                String[] parts = splitCsvLine(line);
                 if (parts.length < 1 || parts[0].trim().isEmpty()) continue;
 
-                String email = parts[0].trim();
-                personaRepository.findByEmail(email).ifPresent(p -> {
-                    if (p.getRole() == Usuarios.Role.ROLE_ESTUDIANTE) {
+                personaRepository.findByEmail(parts[0].trim()).ifPresent(p -> {
+                    if (p.getRole() == Usuarios.Role.ROLE_ESTUDIANTE && !containsPersona(a.getEstudiantes(), p.getId())) {
                         a.getEstudiantes().add(p);
                     }
                 });
             }
             return toDTO(asignaturaRepository.save(a));
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             throw new RuntimeException("Error al procesar el CSV de estudiantes");
         }
     }
 
-    // ===== Self-enrollment for students =====
+    // ===== Auto-inscripción (estudiantes) =====
 
     @Transactional
     public AsignaturaDTO inscribirse(Long asignaturaId, String username) {
-        Asignatura a = asignaturaRepository.findById(asignaturaId != null ? asignaturaId : 0L)
-                .orElseThrow(() -> new RuntimeException("Asignatura no encontrada"));
-        Persona p = personaRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        Asignatura a = getAsignatura(asignaturaId);
+        Persona p = getPersonaByUsername(username);
+        if (p.getRole() != Usuarios.Role.ROLE_ESTUDIANTE) {
+            throw new RuntimeException("Solo los estudiantes pueden inscribirse en una asignatura");
+        }
+        if (containsPersona(a.getEstudiantes(), p.getId())) {
+            return toDTO(a); // idempotente: ya estaba inscrito
+        }
         a.getEstudiantes().add(p);
         Asignatura saved = asignaturaRepository.save(a);
-        // achievements: first course and course-count milestones
-        try {
-            Persona reloaded = personaRepository.findById(p.getId()).orElse(p);
-            int cursos = reloaded.getAsignaturasInscritas() != null ? reloaded.getAsignaturasInscritas().size() : 0;
-            if (cursos >= 1) logroService.otorgarLogro(p.getId(), "PRIMER_CURSO");
-            if (cursos >= 3) logroService.otorgarLogro(p.getId(), "TRES_CURSOS");
-            if (cursos >= 5) logroService.otorgarLogro(p.getId(), "PLENO_CURSOS");
-        } catch (Exception ex) {
-            // ignore
-        }
+        otorgarLogrosDeInscripcion(p.getId(), username);
         return toDTO(saved);
     }
 
     @Transactional
     public AsignaturaDTO desinscribirse(Long asignaturaId, String username) {
-        Asignatura a = asignaturaRepository.findById(asignaturaId != null ? asignaturaId : 0L)
-                .orElseThrow(() -> new RuntimeException("Asignatura no encontrada"));
+        Asignatura a = getAsignatura(asignaturaId);
         a.getEstudiantes().removeIf(p -> p.getUsername().equals(username));
         return toDTO(asignaturaRepository.save(a));
     }
 
-    // ===== CSV Import =====
+    // ===== Importación masiva de asignaturas =====
 
+    /**
+     * Formato: nombre;siglas;descripcion;url;aula;grado
+     * La columna grado es opcional y admite el id o el nombre del grado. Si se
+     * omite se usa el primer grado disponible.
+     */
     @Transactional
     public List<AsignaturaDTO> importFromCsv(InputStream inputStream, String adminUsername) {
-        Persona admin = personaRepository.findByUsername(adminUsername)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + adminUsername));
+        Persona admin = getPersonaByUsername(adminUsername);
+        List<Grado> grados = gradoRepository.findAll();
+        if (grados.isEmpty()) {
+            throw new RuntimeException("Error al procesar el CSV: no hay grados disponibles para asignar las asignaturas");
+        }
+        Grado defaultGrado = grados.get(0);
 
-        List<AsignaturaDTO> imported = new ArrayList<>();
-        final int MAX_LINES = 500;
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, "UTF-8"))) {
+        List<Asignatura> pendientes = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             String line;
-            boolean header = true;
-            int lineCount = 0;
+            int lineNumber = 0;
             while ((line = reader.readLine()) != null) {
-                if (header) { header = false; continue; } // skip header
-                lineCount++;
-                if (lineCount > MAX_LINES) {
-                    throw new RuntimeException("El CSV excede el límite máximo de " + MAX_LINES + " líneas");
+                lineNumber++;
+                if (lineNumber == 1) continue; // cabecera
+                if (lineNumber - 1 > MAX_CSV_LINES) {
+                    throw new RuntimeException("El CSV excede el límite máximo de " + MAX_CSV_LINES + " líneas");
                 }
-                String[] parts = line.split(";", -1);
-                if (parts.length < 1 || parts[0].trim().isEmpty()) continue;
+                String[] parts = splitCsvLine(line);
+                String nombre = column(parts, 0);
+                if (nombre.isEmpty()) continue;
+                String siglas = column(parts, 1);
+                if (siglas.isEmpty()) {
+                    throw new RuntimeException("Error al procesar el CSV: la línea " + lineNumber + " no tiene siglas");
+                }
 
                 Asignatura a = new Asignatura();
-                a.setNombre(InputSanitizer.sanitize(parts[0].trim()));
-                a.setSiglas(parts.length > 1 ? InputSanitizer.sanitize(parts[1].trim()) : "");
-                a.setDescripcion(parts.length > 2 ? InputSanitizer.sanitize(parts[2].trim()) : "");
-                a.setUrl(parts.length > 3 ? InputSanitizer.sanitizeUrl(parts[3].trim()) : "");
-                a.setAula(parts.length > 4 ? InputSanitizer.sanitize(parts[4].trim()) : "");
+                a.setNombre(InputSanitizer.sanitize(nombre));
+                a.setSiglas(normalizeSiglas(siglas));
+                a.setDescripcion(InputSanitizer.sanitize(column(parts, 2)));
+                a.setUrl(InputSanitizer.sanitizeUrl(column(parts, 3)));
+                a.setAula(InputSanitizer.sanitize(column(parts, 4)));
                 a.setCreador(admin);
-                
-                // For CSV import, we use the first available grado as default if not specified
-                // Ideally, CSV should have a grado_id column
-                Grado defaultGrado = gradoRepository.findAll().stream().findFirst()
-                        .orElseThrow(() -> new RuntimeException("No hay grados disponibles para asignar a la asignatura"));
-                a.setGrado(defaultGrado);
-                
-                imported.add(toDTO(asignaturaRepository.save(a)));
+                a.setGrado(resolveGrado(grados, column(parts, 5)).orElse(defaultGrado));
+                pendientes.add(a);
             }
         } catch (RuntimeException e) {
             throw e;
         } catch (Exception e) {
             throw new RuntimeException("Error al procesar el CSV");
         }
-        return imported;
+        return asignaturaRepository.saveAll(pendientes).stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    // ===== Helpers =====
+
+    private Asignatura getAsignatura(Long id) {
+        return asignaturaRepository.findById(id != null ? id : 0L)
+                .orElseThrow(() -> new RuntimeException("Asignatura no encontrada con id: " + id));
+    }
+
+    private Persona getPersona(Long id) {
+        return personaRepository.findById(id != null ? id : 0L)
+                .orElseThrow(() -> new RuntimeException("Persona no encontrada"));
+    }
+
+    private Persona getPersonaByUsername(String username) {
+        return personaRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + username));
+    }
+
+    private Grado getGrado(Long id) {
+        return gradoRepository.findById(id != null ? id : 0L)
+                .orElseThrow(() -> new RuntimeException("Grado no encontrado con id: " + id));
+    }
+
+    private void applyEditableFields(Asignatura a, AsignaturaDTO dto) {
+        a.setNombre(InputSanitizer.sanitize(trim(dto.getNombre())));
+        a.setSiglas(normalizeSiglas(dto.getSiglas()));
+        a.setDescripcion(InputSanitizer.sanitize(trim(dto.getDescripcion())));
+        a.setAula(InputSanitizer.sanitize(trim(dto.getAula())));
+        a.setUrl(InputSanitizer.sanitizeUrl(trim(dto.getUrl())));
+    }
+
+    private void otorgarLogrosDeInscripcion(Long personaId, String username) {
+        try {
+            int cursos = asignaturaRepository.findByMiembro(personaId).size();
+            if (cursos >= 1) logroService.otorgarLogro(personaId, "PRIMER_CURSO");
+            if (cursos >= 3) logroService.otorgarLogro(personaId, "TRES_CURSOS");
+            if (cursos >= 5) logroService.otorgarLogro(personaId, "PLENO_CURSOS");
+        } catch (Exception ex) {
+            // Los logros nunca deben bloquear la inscripción
+        }
+    }
+
+    static Optional<Grado> resolveGrado(List<Grado> grados, String value) {
+        if (value == null || value.isBlank()) return Optional.empty();
+        String v = value.trim();
+        return grados.stream()
+                .filter(g -> String.valueOf(g.getId()).equals(v) || (g.getNombre() != null && g.getNombre().equalsIgnoreCase(v)))
+                .findFirst();
+    }
+
+    static String normalizeSiglas(String siglas) {
+        String s = InputSanitizer.sanitize(trim(siglas));
+        return s == null ? null : s.toUpperCase(Locale.ROOT);
+    }
+
+    static String[] splitCsvLine(String line) {
+        String[] parts = line.split(";", -1);
+        if (parts.length == 1 && line.contains(",")) parts = line.split(",", -1);
+        return parts;
+    }
+
+    private static String column(String[] parts, int index) {
+        return parts.length > index && parts[index] != null ? parts[index].trim() : "";
+    }
+
+    private static String trim(String value) {
+        return value == null ? null : value.trim();
+    }
+
+    private static boolean containsPersona(List<Persona> personas, Long id) {
+        return personas != null && personas.stream().anyMatch(p -> p.getId() != null && p.getId().equals(id));
+    }
+
+    private List<AsignaturaDTO> toSortedDTOs(List<Asignatura> asignaturas) {
+        return asignaturas.stream()
+                .sorted(Comparator.comparing(Asignatura::getNombre, String.CASE_INSENSITIVE_ORDER))
+                .map(this::toDTO)
+                .collect(Collectors.toList());
     }
 
     private AsignaturaDTO toDTO(Asignatura a) {
@@ -266,14 +353,11 @@ public class AsignaturaService {
         dto.setCreadorId(a.getCreador() != null ? a.getCreador().getId() : null);
         dto.setCreadorNombre(a.getCreador() != null ? a.getCreador().getNombreCompleto() : null);
         dto.setProfesorIds(profesorIds);
-        
         if (a.getProfesores() != null) {
-            List<ProfesorDTO> detalles = a.getProfesores().stream()
+            dto.setProfesoresDetalle(a.getProfesores().stream()
                     .map(p -> new ProfesorDTO(p.getId(), p.getNombre(), p.getApellido(), p.getEmail()))
-                    .collect(Collectors.toList());
-            dto.setProfesoresDetalle(detalles);
+                    .collect(Collectors.toList()));
         }
-
         dto.setEstudianteIds(estudianteIds);
         dto.setGradoId(a.getGrado() != null ? a.getGrado().getId() : null);
         dto.setGradoNombre(a.getGrado() != null ? a.getGrado().getNombre() : null);

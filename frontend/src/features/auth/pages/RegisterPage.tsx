@@ -9,10 +9,10 @@ export default function RegisterPage() {
     toggleShowConfirmPassword,error,loading,handleSubmit } = useRegister();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-navy-900 to-sky-600 dark:from-black dark:to-navy-950 px-4 py-8 transition-colors">
+    <div className="min-h-screen bg-slate-50 px-4 py-8 dark:bg-black sm:px-6 lg:py-12">
       <button
         onClick={toggle}
-        className="fixed top-4 right-4 rounded-full bg-white/20 dark:bg-navy-900/50 p-2.5 text-white backdrop-blur-sm hover:bg-white/30 dark:hover:bg-navy-800/50 transition"
+        className="fixed right-4 top-4 z-20 rounded-xl bg-white p-2.5 text-gray-600 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 dark:bg-navy-900 dark:text-white dark:ring-navy-800"
         title={dark ? 'Modo claro' : 'Modo oscuro'}
       >
         {dark ? (
@@ -26,13 +26,7 @@ export default function RegisterPage() {
         )}
       </button>
 
-      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-navy-950 p-8 shadow-xl transition-colors">
-        <div className="mb-6 text-center">
-          <div className="flex justify-center mb-6">
-            <img src="/logo.png" alt="FiDLearn" className="h-24 w-auto object-contain" />
-          </div>
-          <p className="mt-2 text-gray-500 dark:text-gray-400">Aula Virtual — Crea tu cuenta</p>
-        </div>
+      <div className="mx-auto w-full max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl dark:border-navy-900 dark:bg-navy-950"><div className="bg-navy-950 px-6 py-8 text-white sm:px-10"><img src="/logo.png" alt="FiDLearn" className="h-14 w-auto object-contain brightness-0 invert" /><p className="mt-8 text-sm font-bold uppercase tracking-[0.18em] text-sky-300">Nueva cuenta</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Prepara tu espacio de aprendizaje</h1><p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">Completa tus datos una sola vez. Después entrarás directamente en tu panel de estudiante.</p></div><div className="p-6 sm:p-10">
 
         <RegisterForm
           form={form}
@@ -46,12 +40,12 @@ export default function RegisterPage() {
           onSubmit={handleSubmit}
         />
 
-        <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
+        <p className="mt-8 border-t border-gray-200 pt-6 text-center text-sm text-gray-500 dark:border-navy-900 dark:text-gray-400">
           ¿Ya tienes cuenta?{' '}
           <Link to="/login" className="font-medium text-sky-600 dark:text-sky-400 hover:text-sky-500">
-            Inicia sesión
+            Volver al inicio de sesión
           </Link>
-        </p>
+        </p></div>
       </div>
     </div>
   );

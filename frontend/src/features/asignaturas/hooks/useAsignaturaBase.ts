@@ -17,6 +17,7 @@ export function useAsignaturaBase(id?: string, isNew?: boolean) {
   const [error, setError] = useState("");
 
   const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const [form, setForm] = useState<Partial<Asignatura>>({
     nombre: "",
@@ -40,7 +41,7 @@ export function useAsignaturaBase(id?: string, isNew?: boolean) {
           setAsignatura(r.data);
           setForm(r.data);
         })
-        .catch(() => setError("Asignatura no encontrada"))
+        .catch(() => setError("No encontramos esta asignatura o no tienes acceso."))
         .finally(() => setLoading(false));
     }
 
@@ -71,19 +72,27 @@ export function useAsignaturaBase(id?: string, isNew?: boolean) {
 
     try {
       if (isNew) {
-        await asignaturasApi.create(form);
+        const res = await asignaturasApi.create(form);
+        navigate(`/asignaturas/${res.data.id}`);
       } else {
-        await asignaturasApi.update(Number(id), form);
+        const res = await asignaturasApi.update(Number(id), form);
+        setAsignatura(res.data);
+        setForm(res.data);
+        setEditing(false);
       }
-
-      navigate("/asignaturas");
     } catch (err: any) {
-      setError(err?.response?.data?.message || "Error");
+      setError(err?.response?.data?.message || "No se ha podido guardar la asignatura");
     } finally {
       setSaving(false);
     }
   }
 
-  return { asignatura, setAsignatura, gradosList,meId,form,
-    update,loading,error,saving,handleSubmitAsignatura,navigate };
+  function cancelEditing() {
+    if (asignatura) setForm(asignatura);
+    setError("");
+    setEditing(false);
+  }
+
+  return { asignatura, setAsignatura, gradosList, meId, form, update, loading, error,
+    saving, handleSubmitAsignatura, navigate, editing, setEditing, cancelEditing };
 }
