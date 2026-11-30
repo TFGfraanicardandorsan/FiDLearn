@@ -52,6 +52,9 @@ public class AuthService {
         if (usuarioRepository.existsByUsername(request.getUsername())) {
             throw new IllegalArgumentException("El nombre de usuario ya existe");
         }
+        if (request.getEmail() != null && personaRepository.existsByEmail(request.getEmail())) {
+            throw new IllegalArgumentException("Ya existe un usuario con el email indicado");
+        }
 
         // Validate password against US security policy
         List<String> pwErrors = passwordPolicyValidator.validate(

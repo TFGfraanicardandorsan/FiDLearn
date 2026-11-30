@@ -1,5 +1,7 @@
 package com.fadd.models;
 
+import org.hibernate.annotations.TenantId;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,8 +20,13 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "questions")
+@Table(name = "questions", uniqueConstraints = @UniqueConstraint(name = "uk_questions_tenant_hash", columnNames = {"tenant_id", "hash"}))
 public class Question {
+
+    /** Institución propietaria (multi-tenant). Hibernate la asigna al guardar y filtra por ella al consultar. */
+    @TenantId
+    @Column(name = "tenant_id", nullable = false, updatable = false, length = 64)
+    private String tenantId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -48,7 +55,7 @@ public class Question {
     @Column(name = "source")
     private String source;
 
-    @Column(name = "hash", unique = true, nullable = false, length = 64)
+    @Column(name = "hash", nullable = false, length = 64)
     private String hash;
 
     @JsonIgnore

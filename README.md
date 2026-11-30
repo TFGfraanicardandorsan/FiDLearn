@@ -156,6 +156,51 @@ Estructura moderna de React:
 
 Nota: Este proyecto usa `pnpm` (versión fijada en `frontend/package.json`). No ejecutar `npm install` en `frontend` y no eliminar `pnpm-lock.yaml`.
 
+### Base de datos local con Docker
+Para desarrollar sin tocar ninguna base de datos compartida:
+```bash
+docker compose up -d db        # PostgreSQL 16 + pgvector en localhost:5433
+DB_URL=jdbc:postgresql://localhost:5433/fidlearn DB_USERNAME=fidlearn DB_PASSWORD=fidlearn ./mvnw spring-boot:run
+```
+Las variables de entorno tienen prioridad sobre `backend/.env`. **Ojo:** `./mvnw test` arranca el contexto completo y usa la base de datos configurada; ejecútalo con estas variables para no aplicar migraciones a una base compartida.
+
+---
+
+## 🐳 Despliegue
+
+Todo el stack (PostgreSQL, backend y frontend servido por nginx) se levanta con Docker Compose:
+```bash
+cp .env.example .env           # rellena secretos y URLs
+docker compose up -d --build   # http://localhost:8080
+```
+nginx sirve el frontend y reenvía `/api`, `/ws`, `/uploads` y el flujo SSO al backend, así que todo funciona en un único origen (sin CORS). La construcción de las imágenes necesita varios GB libres de disco.
+
+**Alojamiento:** para vender a administraciones públicas españolas, la base de datos y los servidores deben estar en la UE (ENS y RGPD). Revisa la región del proveedor antes de dar de alta clientes.
+
+### Migraciones de base de datos (Flyway)
+El esquema se versiona en `backend/src/main/resources/db/migration`. Hibernate **no** modifica la base de datos (`ddl-auto=validate`): solo comprueba al arrancar que las entidades coinciden con el esquema.
+
+- Para cambiar el esquema, añade un fichero `V<n>__descripcion.sql` con el siguiente número. Nunca edites una migración ya aplicada.
+- Las bases de datos creadas antes de Flyway se marcan automáticamente como versión 1 y solo se aplican las migraciones posteriores. Haz una copia de seguridad antes del primer arranque.
+
+### Multi-institución
+Cada universidad o colegio es una **institución** con sus datos completamente aislados: todas las tablas llevan `tenant_id` y Hibernate filtra cada consulta por la institución activa.
+
+- **Cómo se elige la institución:** con sesión iniciada, por el token. Antes del login, por `?institucion=codigo` en la URL, por subdominio (`VITE_BASE_DOMAIN`) o por el dominio propio configurado para el centro.
+- **Alta de un centro** (administrador de la institución operadora `default`):
+  ```http
+  POST /api/plataforma/instituciones
+  { "codigo": "uni-ejemplo", "nombre": "Universidad de Ejemplo", "colorPrimario": "#0B2545",
+    "adminUsername": "admin", "adminPassword": "…", "adminNombre": "…", "adminApellido": "…", "adminEmail": "…" }
+  ```
+  Crea la institución, su primer administrador y su catálogo de logros.
+
+### Inicio de sesión institucional (SSO)
+Google y Microsoft (OIDC) se activan rellenando sus credenciales en `.env` (ver `.env.example`). El login solo muestra los proveedores configurados. El SSO **no crea cuentas**: localiza, dentro de la institución, al usuario con el email verificado por el proveedor. Microsoft exige el id del directorio del centro (no `common`) para impedir suplantaciones.
+
+### Integración continua
+`.github/workflows/ci.yml` ejecuta en cada push y PR los tests del backend contra un PostgreSQL efímero (lo que también valida todas las migraciones), el build del frontend y la construcción de las imágenes Docker.
+
 ---
 
 ## 📄 Licencia

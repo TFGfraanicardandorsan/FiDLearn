@@ -28,6 +28,13 @@ export default defineConfig({
         target: backendUrl,
         changeOrigin: true,
       },
+      // Flujo SSO (OIDC): inicio y vuelta del proveedor pasan por el mismo origen
+      '/oauth2': {
+        target: backendUrl,
+      },
+      '/login/oauth2': {
+        target: backendUrl,
+      },
       '/ws': {
         target: backendUrl,
         changeOrigin: true,

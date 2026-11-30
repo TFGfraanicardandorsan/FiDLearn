@@ -1,5 +1,7 @@
 package com.fadd.fidquest.entity;
 
+import org.hibernate.annotations.TenantId;
+
 import com.fadd.fidquest.enums.EstadoPartidaFidquest;
 import com.fadd.models.Asignatura;
 import com.fadd.models.Persona;
@@ -32,6 +34,11 @@ import java.util.List;
 @Entity
 @Table(name = "fidquest_partidas")
 public class PartidaFidquest {
+
+    /** Institución propietaria (multi-tenant). Hibernate la asigna al guardar y filtra por ella al consultar. */
+    @TenantId
+    @Column(name = "tenant_id", nullable = false, updatable = false, length = 64)
+    private String tenantId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

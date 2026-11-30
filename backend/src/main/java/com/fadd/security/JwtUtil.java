@@ -7,6 +7,7 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
+import com.fadd.tenant.TenantContext;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
@@ -16,6 +17,9 @@ import java.util.function.Function;
 
 @Component
 public class JwtUtil {
+
+    /** Claim con la institución a la que pertenece la sesión. */
+    public static final String TENANT_CLAIM = "tenant";
 
     @Value("${jwt.secret}")
     private String secret;
@@ -32,6 +36,7 @@ public class JwtUtil {
         Map<String, Object> claims = new HashMap<>();
         claims.put("roles", userDetails.getAuthorities().stream()
                 .map(Object::toString).toList());
+        claims.put(TENANT_CLAIM, TenantContext.get());
         return createToken(claims, userDetails.getUsername());
     }
 
@@ -47,6 +52,11 @@ public class JwtUtil {
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
+    }
+
+    /** Institución del token (null en tokens emitidos antes de la multi-institución). */
+    public String extractTenant(String token) {
+        return extractClaim(token, c -> c.get(TENANT_CLAIM, String.class));
     }
 
     public Date extractExpiration(String token) {

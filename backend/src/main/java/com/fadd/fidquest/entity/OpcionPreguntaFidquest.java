@@ -1,5 +1,7 @@
 package com.fadd.fidquest.entity;
 
+import org.hibernate.annotations.TenantId;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,6 +25,11 @@ import lombok.Setter;
     @UniqueConstraint(name = "uk_fidquest_opcion_pregunta_indice", columnNames = {"pregunta_id", "indice"})
 })
 public class OpcionPreguntaFidquest {
+
+    /** Institución propietaria (multi-tenant). Hibernate la asigna al guardar y filtra por ella al consultar. */
+    @TenantId
+    @Column(name = "tenant_id", nullable = false, updatable = false, length = 64)
+    private String tenantId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

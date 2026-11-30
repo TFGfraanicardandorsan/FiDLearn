@@ -1,5 +1,7 @@
 package com.fadd.models;
 
+import org.hibernate.annotations.TenantId;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,6 +16,11 @@ import java.util.UUID;
 @Table(name = "salas",
        uniqueConstraints = @UniqueConstraint(columnNames = {"sala_id"}))
 public class Salas {
+
+    /** Institución propietaria (multi-tenant). Hibernate la asigna al guardar y filtra por ella al consultar. */
+    @TenantId
+    @Column(name = "tenant_id", nullable = false, updatable = false, length = 64)
+    private String tenantId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

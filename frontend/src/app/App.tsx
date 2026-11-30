@@ -5,6 +5,7 @@ import PrivateRoute from '../shared/components/PrivateRoute';
 import Layout from '../shared/layouts/Layout';
 import LoginPage from '../features/auth/pages/LoginPage';
 import RegisterPage from '../features/auth/pages/RegisterPage';
+import SsoCallbackPage from '../features/auth/pages/SsoCallbackPage';
 import UsuariosPage from '../features/auth/pages/UsuariosPage';
 import AnunciosPage from '../features/anuncios/pages/AnunciosPage';
 import ValoracionesPage from '../features/valoraciones/pages/ValoracionesPage';
@@ -35,6 +36,7 @@ export default function App() {
           {/* Public */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/login/sso" element={<SsoCallbackPage />} />
 
           {/* Protected */}
           <Route

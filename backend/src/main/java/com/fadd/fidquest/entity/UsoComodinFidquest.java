@@ -1,5 +1,7 @@
 package com.fadd.fidquest.entity;
 
+import org.hibernate.annotations.TenantId;
+
 import com.fadd.fidquest.enums.TipoComodinFidquest;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
@@ -29,6 +31,11 @@ import java.time.LocalDateTime;
     @UniqueConstraint(name = "uk_fidquest_uso_comodin_partida_tipo", columnNames = {"partida_id", "tipo"})
 })
 public class UsoComodinFidquest {
+
+    /** Institución propietaria (multi-tenant). Hibernate la asigna al guardar y filtra por ella al consultar. */
+    @TenantId
+    @Column(name = "tenant_id", nullable = false, updatable = false, length = 64)
+    private String tenantId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

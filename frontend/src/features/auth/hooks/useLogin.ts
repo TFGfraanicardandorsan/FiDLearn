@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { BACKEND_URL } from '../../../config/env';
+import { rememberTenantForSso } from '../../../config/tenant';
 
-type SSOProvider = 'google' | 'microsoft' | 'saml';
+type SSOProvider = 'google' | 'microsoft';
 
 export default function useLogin() {
   const { login } = useAuth();
@@ -32,20 +34,12 @@ export default function useLogin() {
     }
   };
 
-  const handleSSO = async (provider: SSOProvider) => {
+  /** Navegación completa al proveedor; la vuelta la gestiona /login/sso. */
+  const handleSSO = (provider: SSOProvider) => {
     setError('');
     setLoading(true);
-    try {
-      // placeholder: en el futuro iniciar flujo SSO (redirect, popup, etc.)
-      // por ahora lanzamos un error controlado para indicar que no está implementado
-      throw new Error(`SSO (${provider}) no implementado aún`);
-    } catch (err: unknown) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const msg = (err as any)?.message || 'Error en SSO';
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
+    rememberTenantForSso();
+    window.location.assign(`${BACKEND_URL}/oauth2/authorization/${provider}`);
   };
 
   return { username,setUsername,password,setPassword,showPassword,toggleShowPassword,

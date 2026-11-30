@@ -15,6 +15,8 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (data: LoginRequest) => Promise<void>;
+  /** Completa una sesión obtenida fuera del formulario (vuelta del SSO). */
+  completeLogin: (res: AuthResponse) => void;
   register: (data: RegisterRequest) => Promise<void>;
   logout: () => void;
   updateEasyReadingMode: (enabled: boolean) => Promise<void>;
@@ -152,6 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: !!token,
         isLoading,
         login,
+        completeLogin: handleAuthResponse,
         register,
         logout,
         updateEasyReadingMode,

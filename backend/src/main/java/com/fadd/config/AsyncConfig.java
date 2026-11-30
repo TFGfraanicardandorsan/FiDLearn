@@ -5,6 +5,8 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
+import com.fadd.tenant.TenantTaskDecorator;
+
 import java.util.concurrent.Executor;
 
 @Configuration
@@ -18,6 +20,7 @@ public class AsyncConfig {
         executor.setMaxPoolSize(10);
         executor.setQueueCapacity(50);
         executor.setThreadNamePrefix("NotifExec-");
+        executor.setTaskDecorator(new TenantTaskDecorator()); // la tarea hereda la institución de quien la lanza
         executor.initialize();
         return executor;
     }

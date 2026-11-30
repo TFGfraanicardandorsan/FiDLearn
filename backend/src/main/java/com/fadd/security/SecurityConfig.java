@@ -2,6 +2,7 @@ package com.fadd.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -18,9 +19,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import com.fadd.tenant.InstitucionService;
+import com.fadd.tenant.TenantFilter;
 
 import java.util.List;
 
@@ -31,10 +36,22 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
     private final CustomUserDetailsService userDetailsService;
+    private final JwtUtil jwtUtil;
+    private final InstitucionService institucionService;
+    private final SsoProperties ssoProperties;
+    private final SsoClientRegistrations ssoClientRegistrations;
+    private final SsoAuthenticationHandler ssoHandler;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthFilter, CustomUserDetailsService userDetailsService) {
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthFilter, CustomUserDetailsService userDetailsService,
+                          JwtUtil jwtUtil, @Lazy InstitucionService institucionService, SsoProperties ssoProperties,
+                          SsoClientRegistrations ssoClientRegistrations, SsoAuthenticationHandler ssoHandler) {
         this.jwtAuthFilter = jwtAuthFilter;
         this.userDetailsService = userDetailsService;
+        this.jwtUtil = jwtUtil;
+        this.institucionService = institucionService;
+        this.ssoProperties = ssoProperties;
+        this.ssoClientRegistrations = ssoClientRegistrations;
+        this.ssoHandler = ssoHandler;
     }
 
     @Bean
@@ -57,6 +74,7 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/api/auth/**").permitAll()
+                            .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                             .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/actuator/info").permitAll()
@@ -70,7 +88,17 @@ public class SecurityConfig {
                             .anyRequest().authenticated();
                 })
                 .authenticationProvider(authenticationProvider())
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                // La institución se resuelve antes que cualquier autenticación (JWT u OAuth2):
+                // el usuario siempre se busca dentro de su institución
+                .addFilterBefore(new TenantFilter(jwtUtil, institucionService), LogoutFilter.class);
+
+        if (ssoProperties.anyEnabled()) {
+            http.oauth2Login(oauth -> oauth
+                    .clientRegistrationRepository(ssoClientRegistrations)
+                    .successHandler(ssoHandler)
+                    .failureHandler(ssoHandler));
+        }
 
         return http.build();
     }
@@ -86,7 +114,7 @@ public class SecurityConfig {
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of(
                 "Authorization", "Content-Type", "Accept", "Origin",
-                "X-Requested-With", "Cache-Control"));
+                "X-Requested-With", "Cache-Control", TenantFilter.HEADER));
         configuration.setAllowCredentials(true);
         configuration.setExposedHeaders(List.of("Authorization"));
 

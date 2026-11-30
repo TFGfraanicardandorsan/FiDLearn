@@ -1,5 +1,7 @@
 package com.fadd.models;
 
+import org.hibernate.annotations.TenantId;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -12,15 +14,20 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "logros")
+@Table(name = "logros", uniqueConstraints = @UniqueConstraint(name = "uk_logros_tenant_codigo", columnNames = {"tenant_id", "codigo"}))
 public class Logro {
+
+    /** Institución propietaria (multi-tenant). Hibernate la asigna al guardar y filtra por ella al consultar. */
+    @TenantId
+    @Column(name = "tenant_id", nullable = false, updatable = false, length = 64)
+    private String tenantId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotBlank
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String codigo;
 
     @NotBlank

@@ -2,6 +2,7 @@ package com.fadd.config;
 
 import com.fadd.models.Persona;
 import com.fadd.repository.PersonaRepository;
+import com.fadd.tenant.TenantContext;
 import org.springframework.context.event.EventListener;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
@@ -42,7 +43,8 @@ public class WebSocketEventListener {
         var user = accessor.getUser();
         if (user instanceof UsernamePasswordAuthenticationToken authToken) {
             String username = authToken.getName();
-            Optional<Persona> persona = personaRepository.findByUsername(username);
+            String tenant = authToken.getDetails() instanceof String t ? t : TenantContext.DEFAULT_TENANT;
+            Optional<Persona> persona = TenantContext.callAs(tenant, () -> personaRepository.findByUsername(username));
             persona.ifPresent(p -> {
                 String sessionId = accessor.getSessionId();
                 if (sessionId != null) {

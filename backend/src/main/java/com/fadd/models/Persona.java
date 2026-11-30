@@ -40,7 +40,7 @@ public class Persona extends Usuarios {
     @Digits(fraction = 0, integer = 15)
     private String telefono;
 
-    @Column(name = "email", unique = true)
+    @Column(name = "email")
     @NotBlank
     @Pattern(regexp = "^[\\w.%-]+@[-.\\w]+\\.[A-Za-z]{2,6}$")
     private String email;
