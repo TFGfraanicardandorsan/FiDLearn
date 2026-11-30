@@ -204,9 +204,15 @@ class PartidaFidquestServiceTest {
             return drafts(12);
         }
 
+        /** El contexto real sale del índice vectorial; en el test basta con un texto fijo. */
+        @Override
+        public String resolveGameContext(Long documentId, String query) {
+            return "Contexto de prueba";
+        }
+
         @Override
         public FidquestQuestionBatchDraft generateQuestions(Long documentId, String query, DificultadFidquest dificultad,
-                int count, String progressionHint, String previousQuestionsHint) {
+                int count, String progressionHint, String previousQuestionsHint, String precomputedContext) {
             fallbackBatchCalls++;
             queries.add(query);
             return new FidquestQuestionBatchDraft(drafts(count));
