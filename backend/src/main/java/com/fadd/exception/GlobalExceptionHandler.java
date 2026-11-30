@@ -1,5 +1,7 @@
 package com.fadd.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -18,6 +20,8 @@ import java.util.Set;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // Safe messages that can be exposed to clients (contain no internal details)
     private static final Set<String> SAFE_MESSAGE_PREFIXES = Set.of(
@@ -38,13 +42,22 @@ public class GlobalExceptionHandler {
     );
 
     private String sanitizeMessage(String message) {
-        if (message == null) return "Error interno del servidor";
+        return sanitizeMessage(message, null);
+    }
+
+    /** Devuelve un mensaje apto para el cliente; si hay que ocultarlo, registra el error real. */
+    private String sanitizeMessage(String message, Throwable ex) {
+        if (message == null) {
+            log.error("Error sin mensaje devuelto como 'Error interno del servidor'", ex);
+            return "Error interno del servidor";
+        }
         for (String prefix : SAFE_MESSAGE_PREFIXES) {
             if (message.startsWith(prefix) || message.contains(prefix)) {
                 return message;
             }
         }
         // If the message doesn't match known safe patterns, hide internal details
+        log.error("Error interno ocultado al cliente: {}", message, ex);
         return "Error interno del servidor";
     }
 
@@ -61,7 +74,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleRuntimeException(RuntimeException ex) {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now().toString());
-        body.put("message", sanitizeMessage(ex.getMessage()));
+        body.put("message", sanitizeMessage(ex.getMessage(), ex));
         body.put("status", HttpStatus.BAD_REQUEST.value());
         return ResponseEntity.badRequest().body(body);
     }
@@ -70,7 +83,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleIllegalArgument(IllegalArgumentException ex) {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now().toString());
-        body.put("message", sanitizeMessage(ex.getMessage()));
+        body.put("message", sanitizeMessage(ex.getMessage(), ex));
         body.put("status", HttpStatus.CONFLICT.value());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
@@ -117,6 +130,7 @@ public class GlobalExceptionHandler {
             body.put("status", HttpStatus.NOT_FOUND.value());
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
         }
+        log.error("Excepción no controlada", ex);
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now().toString());
         body.put("message", "Error interno del servidor");

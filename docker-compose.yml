@@ -1,0 +1,58 @@
+# Entorno completo de FiDLearn: base de datos, backend y frontend.
+#   docker compose up -d db          -> solo la base de datos (desarrollo local, puerto 5433)
+#   docker compose up -d --build     -> todo el stack en http://localhost:8080
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: fidlearn
+      POSTGRES_USER: ${DB_USERNAME:-fidlearn}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-fidlearn}
+    ports:
+      - "5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-d", "fidlearn"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/fidlearn
+      DB_USERNAME: ${DB_USERNAME:-fidlearn}
+      DB_PASSWORD: ${DB_PASSWORD:-fidlearn}
+      JWT_SECRET: ${JWT_SECRET:-}   # obligatorio: base64 de 32+ bytes (ver .env.example)
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      BACKEND_PUBLIC_URL: ${BACKEND_PUBLIC_URL:-http://localhost:8080}
+      FIDQUEST_AI_ENABLED: ${FIDQUEST_AI_ENABLED:-false}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MICROSOFT_TENANT: ${MICROSOFT_TENANT:-common}
+    volumes:
+      - uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  db-data:
+  uploads:
