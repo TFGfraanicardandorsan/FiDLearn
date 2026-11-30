@@ -195,3 +195,11 @@ html.easy-reading-mode select {
 .modal-input { padding:10px 12px; border-radius:8px; border:1px solid #e6e9ef; width:100%; font-size:14px }
 .modal-textarea { padding:10px 12px; border-radius:8px; border:1px solid #e6e9ef; width:100%; min-height:120px; resize:vertical; font-size:14px }
 .modal-actions { display:flex; gap:10px; justify-content:flex-end; padding:14px 20px; border-top:1px solid #eef2f7 }
+
+/* Impresión / PDF (informes de seguimiento): solo el contenido, sin navegación */
+@media print {
+  aside[class*="w-72"], header.sticky { display: none !important; }
+  .lg\:pl-72 { padding-left: 0 !important; }
+  #main-content { padding: 0 !important; }
+  body { background: #fff !important; }
+}

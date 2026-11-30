@@ -25,6 +25,7 @@ import CourseNav from '../components/CourseNav';
 import Info from '../modules/info/components/Info';
 import InfoAdmin from '../modules/info/components/InfoAdmin';
 import { AppIcon } from '../../../shared/components/AppIcon';
+import RiesgoAsignaturaPanel from '../../seguimiento/components/RiesgoAsignaturaPanel';
 
 export default function AsignaturaDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -104,6 +105,8 @@ export default function AsignaturaDetailPage() {
         return <LogrosPanel asignaturaId={asignaturaId} isAdmin={isAdmin} />;
       case 'tutorias':
         return <TutoriasPanel asignaturaId={asignaturaId} canManageContent={canManageContent} />;
+      case 'riesgo':
+        return canManageContent ? <RiesgoAsignaturaPanel asignaturaId={asignaturaId} /> : null;
       case 'estudiantes':
         return isAdmin ? <EstudiantePanel asignaturaId={asignaturaId} asignatura={asignatura} setAsignatura={setAsignatura} /> : null;
       default:

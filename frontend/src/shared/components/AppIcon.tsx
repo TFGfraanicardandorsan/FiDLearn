@@ -4,7 +4,7 @@ type IconName =
   | 'settings' | 'help' | 'logout' | 'chevron-right' | 'arrow-left' | 'check'
   | 'search' | 'plus' | 'upload' | 'trash' | 'edit' | 'map-pin' | 'link' | 'x'
   | 'megaphone' | 'clock' | 'trending' | 'info' | 'user-check' | 'file-text'
-  | 'flask' | 'target' | 'chevron-down';
+  | 'flask' | 'target' | 'chevron-down' | 'alert' | 'download' | 'printer' | 'mail';
 
 type Props = { name: IconName; className?: string };
 
@@ -45,6 +45,10 @@ const paths: Record<IconName, JSX.Element> = {
   flask: <><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></>,
   target: <><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></>,
   'chevron-down': <path d="m6 9 6 6 6-6"/>,
+  alert: <><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></>,
+  download: <><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></>,
+  printer: <><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,
 };
 
 export type { IconName };

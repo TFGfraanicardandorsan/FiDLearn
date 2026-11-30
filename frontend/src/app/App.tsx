@@ -25,6 +25,7 @@ import SalasPage from '../features/salas/pages/SalasPage';
 import ChatPage from '../features/chat/pages/ChatPage';
 import AsignaturasPage from '../features/asignaturas/pages/AsignaturasPage';
 import AsignaturaDetailPage from '../features/asignaturas/pages/AsignaturaDetailPage';
+import SeguimientoPage from '../features/seguimiento/pages/SeguimientoPage';
 
 
 export default function App() {
@@ -55,6 +56,7 @@ export default function App() {
             <Route path="mensajes" element={<MensajesPage />} />
             <Route path="chat" element={<ChatPage />} />
             <Route path="calificaciones" element={<CalificacionesGlobalPage />} />
+            <Route path="seguimiento" element={<SeguimientoPage />} />
             <Route path="logros" element={<LogrosPage />} />
             <Route path="perfil" element={<ProfileSettingsPage />} />
             <Route path="usuarios" element={<UsuariosPage />} />

@@ -17,6 +17,7 @@ const allNavItems: NavItem[] = [
   { to: '/anuncios', label: 'Avisos', icon: 'bell', section: 'Comunicación', roles: null },
   { to: '/fidquest', label: 'FiDQuest', icon: 'game', section: 'Explora', roles: null },
   { to: '/logros', label: 'Mis logros', icon: 'award', section: 'Explora', roles: null },
+  { to: '/seguimiento', label: 'Seguimiento', icon: 'alert', section: 'Gestión', roles: ['ROLE_ADMIN', 'ROLE_PROFESOR'] },
   { to: '/usuarios', label: 'Usuarios', icon: 'users', section: 'Gestión', roles: ['ROLE_ADMIN', 'ROLE_PROFESOR'] },
   { to: '/grados', label: 'Grados', icon: 'school', section: 'Gestión', roles: ['ROLE_ADMIN'] },
   { to: '/clases', label: 'Clases', icon: 'calendar', section: 'Gestión', roles: ['ROLE_ADMIN', 'ROLE_PROFESOR'] },

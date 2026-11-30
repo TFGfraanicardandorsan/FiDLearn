@@ -21,7 +21,8 @@ export type Tab =
   | 'rubricas'
   | 'logros'
   | 'tutorias'
-  | 'estudiantes';
+  | 'estudiantes'
+  | 'riesgo';
 
 export type TabGroup = 'inicio' | 'aprender' | 'evaluacion' | 'seguimiento' | 'comunidad' | 'gestion';
 
@@ -63,6 +64,7 @@ export const ALL_TABS: TabConfig[] = [
   { key: 'asistencia', label: 'Asistencia', studentLabel: 'Mi asistencia', hint: 'Registro de clases', icon: 'user-check', group: 'seguimiento' },
   { key: 'progreso', label: 'Progreso', studentLabel: 'Mi progreso', hint: 'Avance en la asignatura', icon: 'trending', group: 'seguimiento' },
   { key: 'logros', label: 'Logros', hint: 'Insignias conseguidas', icon: 'award', group: 'seguimiento' },
+  { key: 'riesgo', label: 'Alumnos en riesgo', hint: 'Alerta temprana: quién necesita ayuda y por qué', icon: 'alert', group: 'seguimiento', roles: ['ROLE_PROFESOR', 'ROLE_ADMIN'] },
 
   { key: 'foro', label: 'Foro', studentLabel: 'Foro de clase', hint: 'Dudas y debate', icon: 'message', group: 'comunidad' },
   { key: 'grupos', label: 'Grupos', studentLabel: 'Mi grupo', hint: 'Teoría y prácticas', icon: 'users', group: 'comunidad' },

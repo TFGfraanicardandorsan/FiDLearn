@@ -10,8 +10,8 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 		"org.springframework.ai.model.ollama.autoconfigure.OllamaChatAutoConfiguration",
 		"org.springframework.ai.model.ollama.autoconfigure.OllamaEmbeddingAutoConfiguration",
 		"org.springframework.ai.vectorstore.pgvector.autoconfigure.PgVectorStoreAutoConfiguration" })
-@EntityScan(basePackages = {"com.fadd.models", "com.fadd.fidquest.entity"})
-@EnableJpaRepositories(basePackages = {"com.fadd.repository", "com.fadd.fidquest.repository"})
+@EntityScan(basePackages = {"com.fadd.models", "com.fadd.fidquest.entity", "com.fadd.seguimiento"})
+@EnableJpaRepositories(basePackages = {"com.fadd.repository", "com.fadd.fidquest.repository", "com.fadd.seguimiento"})
 
 public class FidlearnApplication {
 
