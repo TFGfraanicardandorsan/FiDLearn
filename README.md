@@ -1,165 +1,59 @@
-# 🚀 FiDLearn: Plataforma Educativa Digital de Próxima Generación
+<p align="center">
+  <img src="docs/fidlearn.svg" width="100%" alt="FiDLearn · Plataforma educativa" />
+</p>
 
-![FiDLearn Banner](https://img.shields.io/badge/FiDLearn-Digital_Learning-blueviolet?style=for-the-badge&logo=react)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.3-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+<p align="center">
+  <a href="https://github.com/TFGfraanicardandorsan/FiDLearn/wiki">Wiki</a> ·
+  <a href="docs/guia.md">Guía de uso</a> ·
+  <a href="docs/instalacion.md">Instalación local</a> ·
+  <a href="docs/arquitectura.md">Arquitectura</a> ·
+  <a href="docs/fidquest.md">FiDQuest</a> ·
+  <a href="CONTRIBUTING.md">Contribuir</a>
+</p>
 
-FiDLearn es un ecosistema educativo integral diseñado para modernizar la experiencia de aprendizaje. Combina la potencia de un backend robusto en **Spring Boot 4** con una interfaz dinámica y reactiva construida en **React + Vite**, ofreciendo herramientas avanzadas para la gestión académica, comunicación en tiempo real y aulas virtuales.
+**FiDLearn** reúne el trabajo de una asignatura en un mismo espacio. El profesorado puede publicar materiales, organizar tareas y evaluar con rúbricas. El alumnado puede consultar los criterios antes de entregar, seguir su progreso y practicar con cuestionarios generados a partir de sus apuntes.
 
----
+> **English** · FiDLearn is a learning platform for coursework, assessment and student collaboration. Its FiDQuest module turns PDF study materials into practice quizzes using Ollama and PostgreSQL with pgvector. [English overview and setup](docs/english.md)
 
-## ✨ Funcionalidades Destacadas
+## Una semana de clase con FiDLearn
 
-### 🎥 Aulas Virtuales con Control de Acceso Inteligente
-Integración avanzada con **Jitsi Meet** para videollamadas. No es solo un embebido simple; incluye un flujo de seguridad propio:
-- **Tokens Dinámicos**: Generación de JWTs firmados para acceso seguro.
-- **Control de Presencia**: El sistema rastrea cuándo un alumno se une (`UNIDO`) o abandona (`ABANDONADO`) la sesión.
-- **Prevención de Duplicados**: Sistema que evita que un usuario genere múltiples tokens simultáneos, garantizando la integridad de la sesión.
+| Momento | Docente | Estudiante |
+| --- | --- | --- |
+| Antes de clase | Publica apuntes y un anuncio en la asignatura. | Consulta el calendario y descarga el material. |
+| Durante la actividad | Organiza grupos y explica la rúbrica. | Plantea dudas en el foro y prepara la entrega. |
+| Al evaluar | Revisa las entregas y comunica las notas. | Consulta las calificaciones, los comentarios y el progreso. |
+| Al repasar | Prepara preguntas y simulacros. | Practica con FiDQuest o solicita una tutoría. |
 
-### 🛡️ Moderación de Contenido por IA Heurística
-Un servicio de moderación inteligente (`ContentModerationService`) que protege el entorno educativo:
-- **Detección de Lenguaje Ofensivo**: Análisis multilingüe (español/inglés).
-- **Desafío al Leet Speak**: Capaz de detectar insultos camuflados con números o caracteres especiales (ej. `1d10t4`).
-- **Análisis de Sentimiento Negativo**: Bloquea ataques personales y comportamientos disruptivos en valoraciones y foros.
+Las opciones visibles dependen del rol y de la asignatura. Las salas virtuales requieren un servicio Jitsi compatible.
 
-### 💬 Ecosistema de Comunicación en Tiempo Real
-- **Chat Basado en WebSockets**: Mensajería instantánea para grupos de asignaturas y chats privados.
-- **Sistema de Notificaciones**: Alertas en tiempo real para nuevas tareas, anuncios y mensajes.
-- **Foros de Discusión**: Espacios estructurados para el debate académico.
+## Probar FiDQuest
 
-### 📊 Gestión Académica y Evaluación
-- **Bancos de Preguntas**: Gestión centralizada de reactivos para evaluaciones dinámicas.
-- **Configuración de Exámenes**: Herramientas para diseñar evaluaciones personalizadas con diferentes criterios.
-- **Gestión de Tutorías**: Sistema completo de solicitud, validación de solapamientos y confirmación de citas.
-- **Rúbricas de Evaluación**: Calificación basada en criterios detallados y niveles de desempeño.
-- **Generación de PDFs**: Exportación automática de horarios y reportes académicos.
+Abre **FiDQuest**, sube un PDF de ejemplo con texto seleccionable y espera a que se procese. Genera un cuestionario, inicia una partida y contrasta las respuestas con el documento. La [guía de FiDQuest](docs/fidquest.md) explica cómo comprobar cada paso y qué hacer si falla la generación.
 
-### 🏆 Gamificación y Progreso
-- **Sistema de Logros**: Recompensas visuales por hitos alcanzados.
-- **Seguimiento de Progreso**: Visualización detallada del avance del estudiante en sus asignaturas.
+## Ejecutar en local
 
-### 🔍 Trazabilidad y Cumplimiento Normativo
-- **Audit Logs**: Registro detallado de acciones por usuario (`AuditLog`), incluyendo IPs y resultados de operaciones.
-- **Seguridad**: Implementación de trazabilidad según normativas académicas, garantizando que cada interacción quede registrada para auditorías.
+Necesitas Java 21, Node.js compatible con pnpm 11.1.2, PostgreSQL con pgvector y Ollama para el recorrido de IA. El repositorio incluye Maven Wrapper y el archivo de bloqueo de pnpm.
 
----
-
-## 🏗️ Arquitectura del Proyecto
-
-El proyecto sigue una arquitectura de **Cliente-Servidor** desacoplada, optimizada para escalabilidad y mantenibilidad.
-
-### Diagrama de Arquitectura
-```mermaid
-graph TD
-    subgraph Frontend [React + Vite + Tailwind]
-        UI[Componentes UI]
-        State[Context API / State]
-        API_Client[Axios Client]
-    end
-
-    subgraph Backend [Spring Boot 4.0]
-        Controller[REST Controllers]
-        WS[WebSocket Endpoints]
-        Service[Business Logic Layer]
-        Security[Spring Security + JWT]
-        Repo[Spring Data JPA]
-    end
-
-    subgraph Infrastructure
-        DB[(PostgreSQL)]
-        Jitsi[Jitsi Video Bridge]
-        SMTP[Servidor Correo]
-    end
-
-    UI --> State
-    State --> API_Client
-    API_Client -- HTTP/REST --> Controller
-    API_Client -- WS --> WS
-    Controller --> Service
-    WS --> Service
-    Service --> Security
-    Service --> Repo
-    Repo --> DB
-    Service --> Jitsi
-    Service --> SMTP
+```bash
+git clone https://github.com/TFGfraanicardandorsan/FiDLearn.git
+cd FiDLearn
 ```
 
-### Tecnologías Core
+**Antes de arrancar**, sigue la [configuración de la base de datos, claves y modelos](docs/instalacion.md). Después, desde la raíz y en terminales independientes, ejecuta cada comando.
 
-| Capa | Tecnología |
-| :--- | :--- |
-| **Backend** | Java 21, Spring Boot 4, Spring Security, JPA/Hibernate |
-| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, Headless UI |
-| **Persistencia** | PostgreSQL |
-| **Seguridad** | JWT (JSON Web Tokens), BCrypt |
-| **Comunicación** | WebSockets (STOMP), Jitsi API |
-| **Documentación** | Swagger / OpenAPI (en proceso) |
+| Servicio | Comando | Comprobación |
+| --- | --- | --- |
+| API · Spring Boot 4 | `cd backend && sh mvnw spring-boot:run` | [Salud de la API](http://localhost:8081/actuator/health) |
+| Web · React 18 y TypeScript | `cd frontend && pnpm install --frozen-lockfile && pnpm run dev` | [Inicio de sesión](http://localhost:5173/login) |
 
----
+## Explorar el código
 
-## 📂 Estructura del Repositorio
+- [Interfaz](frontend/src/features) · módulos de asignaturas, salas, chat y FiDQuest. [Mapa de rutas](frontend/src/app/App.tsx).
+- [Servidor](backend/src/main/java/com/fadd) · controladores, servicios, seguridad y persistencia. [Configuración](backend/src/main/resources/application.properties).
+- [Pruebas](backend/src/test/java/com/fadd) · casos de negocio. [Cómo ejecutar las comprobaciones](CONTRIBUTING.md).
 
-### Backend (`/backend`)
-Organizado siguiendo el patrón de capas estándar de Spring:
-- `config/`: Configuraciones de seguridad, CORS y WebSockets.
-- `controller/`: Endpoints REST y controladores de WebSocket.
-- `models/`: Entidades de dominio (JPA).
-- `service/`: Lógica de negocio (Moderación, Jitsi, Tutorías, etc.).
-- `repository/`: Interfaces de acceso a datos.
+## Uso y derechos
 
-### Frontend (`/frontend`)
-Estructura moderna de React:
-- `src/api/`: Definición de servicios y endpoints para consumo de API.
-- `src/components/`: Componentes reutilizables organizados por funcionalidad (chat, tareas, etc.).
-- `src/pages/`: Vistas principales de la aplicación.
-- `src/context/`: Proveedores de estado global (Auth, UI).
+Para demostraciones, usa cuentas ficticias y materiales que puedas compartir. Revisa los [límites de la configuración local](SECURITY.md) antes de utilizar datos reales.
 
----
-
-## 🚀 Instalación y Configuración
-
-### Requisitos Previos
-- **Java 21**
-- **Node.js 18+**
-- **PostgreSQL 16**
-- **Maven**
-
-### Configuración del Backend
-1. Crea una base de datos PostgreSQL llamada `fidlearn`.
-2. Configura las variables de entorno o edita `backend/src/main/resources/application.properties`:
-   ```properties
-   DB_URL=jdbc:postgresql://localhost:5432/fidlearn
-   DB_USERNAME=tu_usuario
-   DB_PASSWORD=tu_contraseña
-   JWT_SECRET=tu_secreto_super_seguro
-   ```
-3. Ejecuta el servidor:
-   ```bash
-   cd backend
-   ./mvnw spring-boot:run
-   ```
-
-### Configuración del Frontend
-1. Instala las dependencias (usar `pnpm`):
-    ```bash
-    cd frontend
-    corepack enable
-    corepack prepare pnpm@11.1.2 --activate
-    pnpm install
-    ```
-2. Inicia el servidor de desarrollo:
-    ```bash
-    pnpm run dev
-    ```
-
-Nota: Este proyecto usa `pnpm` (versión fijada en `frontend/package.json`). No ejecutar `npm install` en `frontend` y no eliminar `pnpm-lock.yaml`.
-
----
-
-## 📄 Licencia
-Este proyecto es parte del ecosistema FiDLearn. Todos los derechos reservados.
-
----
-*Desarrollado con ❤️ para la educación digital.*
+FiDLearn · Todos los derechos reservados.
